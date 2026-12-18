@@ -2,6 +2,15 @@
 
 2026-12-18。獨立 Git，main，首次發布版本 v001。先讀 AGENTS.md、README.md、docs/RIGHTS.md，核對 git status -sb 與 git log -5 --oneline。
 
+## 測試網址與版本清單
+
+| 環境 | 最新測試網址 | 實測版本 | 核對時間與狀態 |
+| --- | --- | --- | --- |
+| 本機預覽（Local） | [http://127.0.0.1:4404/](http://127.0.0.1:4404/) | v001 | 2026-12-18 23:13（UTC+8）可開啟 |
+| GitHub Pages | [https://peterkuo.github.io/webClock/](https://peterkuo.github.io/webClock/) | v001 | 2026-12-18 23:13（UTC+8）已部署，提交 ec8d600 |
+
+已同步 webapp-kit 的清單規範。兩邊的畫面版號與 version.js 一致，核對的 10 個程式與資源檔內容相同。本機未發布的變更限於文件與規則快照基準。
+
 ## 使用情境與決策
 
 - 使用者指定沿用 webapp-kit，為手機和平板做像實物的簡約時鐘，提供多款經典造型。以共用庫 new.mjs 建立，已採用手動更新規範。
@@ -16,7 +25,7 @@
 
 - index.html、style.css 管理版面與原生對話框。faces.js 以 Canvas 分層畫固定外殼和讀數。翻頁款用 makeFlipBoard 管理常駐數字與變動中的葉片，style.css 以透視和陰影表現正反兩面，縮圖仍為靜態。輝光管用玻璃封口、支架、疊放電極、橘色放電光與前方蜂巢網，較小的畫布省略密網以免干擾。紅色 LED 用同一批筆段分層畫紅暈及亮芯。app.js 按裝置時間對齊秒或分鐘，分頁恢復時重新讀取。設定存在 webClock.*，儲存失敗仍可使用。locales.js 有 18 語系。網址、手動選擇、首選語言、英文依序決定顯示語言。
 - version.js 供畫面與手動檢查版號使用。sw.js 使用 scope 專屬的 manual 快取，初次快取後僅在問號按「檢查並更新」才查版。整批成功後若仍在說明視窗就重新載入，已離開說明則下次開啟套用。下載的 HTML 固定在原版。新增資源時同步核對 sw.js、tools/preview.mjs 與打包。主畫面圖示由 node tools/icons.mjs 重建。
-- 在根目錄執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`、`node tools/preview.mjs 4404`。預覽 http://127.0.0.1:4404/ 。同版本反覆開發可改用新連接埠避免舊快取。download.js 的快捷鍵與問號連結下載 offline.html 為 webClock.html。保留單檔與 MIT 全文，勿手改成品。
+- 在根目錄執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`、`node tools/preview.mjs 4404`。預覽網址見上表。同版本反覆開發可改用新連接埠避免舊快取。download.js 的快捷鍵與問號連結下載 offline.html 為 webClock.html。保留單檔與 MIT 全文，勿手改成品。
 
 ## 驗證
 

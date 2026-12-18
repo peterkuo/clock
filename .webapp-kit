@@ -24,6 +24,6 @@
     "tools/publish.mjs": "19ed0e2d02d461a8b612ef3c80c0ffccfc354ec11f51c6986e9dc7e67585a7e6",
     "tools/verify.mjs": "d045330cd4b0d7a266182fd08254c914625ddf152dd8d549ad6a100dbd6e0ae0",
     "version.js": "446473e722f98b55c33294a870b76b4ed9219352a9824fb9dbbcbede90c6bbe7",
-    "docs/WEBAPP-RULES.md": "398f3837b44bcf37d20a15f5825a8f5c3c53a8518ae168b24b45b9c8c180b38e"
+    "docs/WEBAPP-RULES.md": "d9c36b4d9d02d79b3c5add3ab1d2da951002f35cc95a0a363d7f7692f64f11fb"
   }
 }
