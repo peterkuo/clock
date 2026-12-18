@@ -55,3 +55,50 @@ test('cache and home screen assets are local', () => {
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
+
+const { clockTime, styles, wideFace } = createRequire(import.meta.url)('../faces.js');
+
+test('midnight, noon and 24-hour rollover use the local device time', () => {
+  function readAt(h,m,s,fullDay=false) {
+    const {hours,minutes,seconds,period} = clockTime(new Date(2026,11,31,h,m,s),fullDay);
+    return [hours,minutes,seconds,period];
+  }
+  assert.deepEqual(readAt(0,0,0),['12','00','00','AM']);
+  assert.deepEqual(readAt(12,1,2),['12','01','02','PM']);
+  assert.deepEqual(readAt(23,59,59),['11','59','59','PM']);
+  assert.deepEqual(readAt(23,59,60,true),['00','00','00','']);
+  for (let h=0;h<24;h++) assert.equal(Number(readAt(h,0,0,true)[0]),h);
+});
+
+test('hands move by the correct fractions even after a large time jump', () => {
+  const at = (h,m,s) => clockTime(new Date(2026,0,1,h,m,s),true).angles;
+  assert.deepEqual(at(12,0,0),[0,0,0]);
+  assert.deepEqual(at(3,30,0),[3.5/12,.5,0]);
+  assert.deepEqual(at(18,0,30),[(6+1/120)/12,.5/60,.5]);
+  assert.deepEqual(at(23,59,60),[0,0,0]);
+});
+
+test('all five faces have distinct names and translated actions', () => {
+  assert.deepEqual(styles.filter(wideFace),['flip','lcd']);
+  assert.equal(styles.length,5);
+  for (const t of Object.values(messages)) {
+    assert.equal(new Set(styles.map(key=>t[key])).size,styles.length);
+    for (const key of [...styles,'faces','night','expand','exit','help','settings','close']) assert.ok(t[key].trim());
+  }
+});
+
+test('a new release removes only older caches in its own scope', async () => {
+  const removed = [], listeners = {};
+  const scope = 'https://example.org/webClock/';
+  const prefix = 'webapp:' + scope + ':';
+  const self = {registration:{scope}, addEventListener(type,handler){listeners[type]=handler;}};
+  const caches = {
+    keys:async()=>[prefix+'v001',prefix+'v002','webapp:https://example.org/other/:v001'],
+    delete:async key=>removed.push(key)
+  };
+  runInNewContext(read('sw.js'),{self,caches,importScripts(){},RELEASE:'v002'});
+  let done;
+  listeners.activate({waitUntil(promise){done=promise;}});
+  await done;
+  assert.deepEqual(removed,[prefix+'v001']);
+});

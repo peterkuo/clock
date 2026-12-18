@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webClock — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f3f1eb">
+  <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose a wooden wall clock, a station dial, Roman numerals, flip cards or an LCD display. Works offline.">
   <title>webClock</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -14,31 +14,57 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./faces.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <main dir="ltr">
     <header>
-      <strong dir="ltr">webClock</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <strong>webClock</strong>
+      <small id="version"></small>
+      <button id="night" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.1a9 9 0 1 0 11 11.1Z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+      <button id="expand"><svg viewBox="0 0 24 24"><path d="M3.5 9V4.5a1 1 0 0 1 1-1H9m6 0h4.5a1 1 0 0 1 1 1V9m0 6v4.5a1 1 0 0 1-1 1H15m-6 0H4.5a1 1 0 0 1-1-1V15"/></svg></button>
+      <button id="settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+      <button id="help" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.4 9a2.65 2.65 0 1 1 4.3 2.15c-1.25.86-1.7 1.16-1.7 2.45m0 3.05v.1"/></svg></button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div id="display">
+      <div id="stage">
+        <button id="clock" aria-describedby="date">
+          <canvas id="dial" aria-hidden="true"></canvas>
+          <canvas id="hands" aria-hidden="true"></canvas>
+        </button>
+      </div>
+      <div id="reading">
+        <time id="digital"></time>
+        <time id="date" dir="auto"></time>
+      </div>
+    </div>
+    <div id="faces" role="group"></div>
   </main>
-  <dialog aria-labelledby="guide">
+  <dialog id="options" aria-labelledby="preferences">
+    <form method="dialog">
+      <h2 id="preferences" data-text="settings">Settings</h2>
+      <button class="close">×</button>
+    </form>
+    <label><span data-text="seconds">Seconds</span><input type="checkbox" role="switch" id="seconds"></label>
+    <label><span data-text="date">Date</span><input type="checkbox" role="switch" id="calendar"></label>
+    <label><span data-text="format">24-hour time</span><input type="checkbox" role="switch" id="format"></label>
+    <label><span data-text="awake">Keep screen on</span><input type="checkbox" role="switch" id="awake"></label>
+    <p id="warning" role="status" data-text="warning" hidden></p>
+    <label><span data-text="language">Language</span><select id="language"></select></label>
+  </dialog>
+  <dialog id="instructions" aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
+      <button class="close">×</button>
     </form>
+    <p data-text="usage"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webClock.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
