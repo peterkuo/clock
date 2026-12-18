@@ -1643,7 +1643,7 @@ async function keepAwake() {
 }
 
 function applyTheme() {
-  document.documentElement.classList.toggle('luminous',active==='led' || active==='nixie');
+  document.documentElement.classList.toggle('luminous',['led','nixie','flip'].includes(active));
   document.documentElement.classList.toggle('dark',prefs.night);
   el('night').setAttribute('aria-pressed',prefs.night);
   document.querySelector('meta[name="theme-color"]').content =

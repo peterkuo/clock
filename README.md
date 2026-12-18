@@ -7,7 +7,7 @@ A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop bro
 ## Using the clock
 
 - Select a miniature, swipe across the clock or press the left and right arrow keys to change faces.
-- Red LED and Nixie use a pure black background at both brightness levels. Turn off seconds for four large digits. Open a preview such as [Red LED](http://127.0.0.1:4403/?face=led) without changing the last face you picked.
+- Red LED, Nixie and Flip use a pure black background at both brightness levels. Turn off seconds for four large digits. Open a preview such as [Red LED](http://127.0.0.1:4403/?face=led) without changing the last face you picked.
 - Tap the clock to hide the controls. Tap again or press Escape to return. The expand button also requests browser full screen where available.
 - Tap the moon to dim the clock. Use the sliders button to change seconds, 12/24-hour format, screen wake lock and language. The [flip clock](http://127.0.0.1:4403/?face=flip) turns only the digits that change. With seconds off, it turns once a minute. Reduced motion switches digits instantly.
 - Keeping the screen on depends on device and browser support. A lock or app switch can suspend updates. The clock reads the current device time when you return. It does not set alarms or synchronize the device clock.
