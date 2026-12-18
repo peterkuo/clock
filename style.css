@@ -6,11 +6,15 @@
   --thumb:clamp(36px, min(6.35vw, 7.4dvh), 74px);
   color:var(--ink); background:var(--wall)
 }
-:root.dark {
+:root.dark, :root.luminous {
   color-scheme:dark;
   --ink:#eee7dc; --soft:#bbb4a8; --accent:#f79a71; --line:#fff2;
   --wall:#1b1b1a; --bright:#302e2a; --panel:#2e2c29
 }
+:root.luminous { --wall:#000000 }
+.luminous body { background:var(--wall) }
+.luminous #clock { box-shadow:none }
+.luminous .open-case #dial,.luminous .sample canvas { filter:none }
 * { box-sizing:border-box }
 body { margin:0; background:radial-gradient(ellipse at 35% 15%,var(--bright),transparent 85%),linear-gradient(155deg,transparent 45%,#79532309) }
 main {

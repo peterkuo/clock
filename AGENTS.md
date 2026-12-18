@@ -3,6 +3,6 @@
 使用繁體中文（台灣）溝通。這是獨立的 GitHub Pages Web App。先讀全域指示指定的共用庫，或相鄰的 ../webapp-kit/AGENTS.md 及其共用章節。無法存取時，讀[完整規則快照](docs/WEBAPP-RULES.md)並告知版本可能落後。
 
 - 查閱 README.md、docs/HANDOFF.md、docs/RIGHTS.md 和 Git 工作區。保留既有修改。新偏好依共用流程維護。
-- 使用者要手機、平板都適用的極簡時鐘，像實體物件，易懂而安定。只顯示裝置當地時間，不顯示日期，鐘面下方不另放讀數。保留指針與數字的經典造型、橫直向、點一下收起控制項與直覺切換。功能取捨以讀時優先。
-- 鐘面與縮圖由 faces.js 管理，翻頁鐘的動態卡片搭配 style.css 的立體旋轉。時間由當下的 Date 換算。修改後執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`，用 `node tools/preview.mjs 4402` 預覽。離線成品 offline.html 要一起提交。按階段本機存檔。
+- 使用者要手機、平板都適用的極簡時鐘，像實體物件，易懂而安定。只顯示裝置當地時間，不顯示日期，鐘面下方不另放讀數。保留指針與數字的經典造型、橫直向、點一下收起控制項與直覺切換。紅色 LED 與輝光管固定使用純黑背景，夜間模式仍可調暗鐘面。功能取捨以讀時優先。
+- 鐘面與縮圖由 faces.js 管理，翻頁鐘的動態卡片搭配 style.css 的立體旋轉。時間由當下的 Date 換算。修改後執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`，用 `node tools/preview.mjs 4403` 預覽。離線成品 offline.html 要一起提交。按階段本機存檔。
 - 收到明確「存檔並發布」才依共用流程發布。確認此 App 的 GitHub 目的地、可見性、授權與 Pages 設定，乾淨的 main 使用 `node tools/publish.mjs`，不可跳過版本更新。另行等待 Pages 部署並核對線上版號及離線檔。

@@ -111,6 +111,7 @@ function resize() {
 }
 function selectFace(index,remember=true) {
   active = styles[(index+styles.length)%styles.length];
+  applyTheme();
   board.reset();
   el('flaps').hidden = active!=='flip';
   el('hands').hidden = active==='flip';
@@ -206,15 +207,17 @@ async function keepAwake() {
   finally { requesting = false; }
 }
 
-function nightMode() {
+function applyTheme() {
+  document.documentElement.classList.toggle('luminous',active==='led' || active==='nixie');
   document.documentElement.classList.toggle('dark',prefs.night);
   el('night').setAttribute('aria-pressed',prefs.night);
-  document.querySelector('meta[name="theme-color"]').content = prefs.night ? '#1b1b1a' : '#f3f1eb';
+  document.querySelector('meta[name="theme-color"]').content =
+    getComputedStyle(document.documentElement).getPropertyValue('--wall').trim();
 }
 el('night').onclick = () => {
   prefs.night = !prefs.night;
   save('night',prefs.night);
-  nightMode();
+  applyTheme();
 };
 for (const key of ['seconds','format','awake']) {
   el(key).checked = prefs[key];
@@ -235,7 +238,6 @@ for (const dialog of [options,instructions]) {
   };
 }
 translate();
-nightMode();
 selectFace(Math.max(0,styles.indexOf(savedFace)),false);
 new ResizeObserver(revealFace).observe(faces);
 new ResizeObserver(resize).observe(clock);
