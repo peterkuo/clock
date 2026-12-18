@@ -19,10 +19,11 @@ function save(key,value) {
 }
 
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || matchLanguage(readPref('language'));
-let t, currentDay, active, live, timer;
-const savedFace = readPref('face');
+let t, active, live, timer;
+const requestedFace = new URLSearchParams(location.search).get('face');
+const savedFace = styles.includes(requestedFace) ? requestedFace : readPref('face');
 const buttons = [];
-const prefs = {seconds:true, calendar:true, format:true, awake:false, night:false};
+const prefs = {seconds:true, format:true, awake:false, night:false};
 for (const key of Object.keys(prefs)) {
   const pref = readPref(key);
   if (pref !== null) prefs[key] = pref === 'true';
@@ -40,7 +41,7 @@ for (const [index,name] of styles.entries()) {
   drawCase(c,name);
   drawTime(c,name,clockTime(new Date(2000,0,1,10,9,33),true),!wideFace(name));
   sample.append(canvas);
-  button.append(sample,document.createElement('span'));
+  button.append(sample);
   button.onclick = () => selectFace(index);
   faces.append(button);
   buttons.push(button);
@@ -61,10 +62,8 @@ function translate() {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   buttons.forEach((button,i) => {
     button.setAttribute('aria-label',t[styles[i]]);
-    button.lastChild.textContent = t[styles[i]];
-    button.lastChild.dir = 'auto';
+    button.title = t[styles[i]];
   });
-  currentDay = null;
   if (active) tick();
 }
 language.onchange = () => {
@@ -97,13 +96,6 @@ function render(now) {
   lastMinute = minute;
   previousDigits = digits;
   const readout = time.hours + ':' + time.minutes + (time.period ? ' ' + time.period : '');
-  if (el('digital').textContent !== readout) el('digital').textContent = readout;
-  if (currentDay !== now.toDateString()) {
-    currentDay = now.toDateString();
-    const dateFormat = new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',month:'short',day:'numeric'});
-    const date = dateFormat.format(now);
-    el('date').textContent = date.replace(/日(?=週|周|星)/,'日 ');
-  }
   const label = readout + ' · ' + (main.classList.contains('focus') ? t.exit : t.expand);
   if (clock.getAttribute('aria-label') !== label) clock.setAttribute('aria-label',label);
 }
@@ -118,22 +110,36 @@ function tick() {
 let caseName;
 function resize() {
   const pixels = Math.min(2400, Math.max(500,Math.round(clock.clientWidth * Math.max(devicePixelRatio,1.7))));
-  if (caseName === active && el('dial').width === pixels) return tick();
-  caseName = active;
+  const name = active==='nixie' ? active + prefs.seconds : active;
+  if (caseName === name && el('dial').width === pixels) return tick();
+  caseName = name;
   lastMinute = null;
-  drawCase(prepare(el('dial'),active,pixels),active);
+  drawCase(prepare(el('dial'),active,pixels),active,prefs.seconds);
   live = prepare(el('hands'),active,pixels);
   tick();
 }
-function selectFace(index) {
+function selectFace(index,remember=true) {
   active = styles[(index+styles.length)%styles.length];
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
-  el('display').classList.toggle('landscape',wide);
-  el('digital').hidden = wide;
+  clock.classList.toggle('open-case',active==='sunburst' || active==='nixie');
   buttons.forEach((button,i) => button.setAttribute('aria-pressed',styles[i] === active));
-  save('face',active);
+  if (remember) {
+    save('face',active);
+    const url = new URL(location.href);
+    if (url.searchParams.has('face') && location.protocol !== 'file:') {
+      url.searchParams.delete('face');
+      history.replaceState(null,'',url);
+    }
+  }
+  revealFace();
   resize();
+}
+function revealFace() {
+  const button = buttons[styles.indexOf(active)];
+  if (button && !main.classList.contains('focus')) {
+    button.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
 }
 function switchBy(direction) {
   const fromPicker = buttons.includes(document.activeElement);
@@ -162,6 +168,7 @@ clock.onpointerup = e => {
 function focusMode(on) {
   main.classList.toggle('focus',on);
   clock.focus({preventScroll:true});
+  revealFace();
   resize();
 }
 clock.onclick = e => {
@@ -215,14 +222,13 @@ el('night').onclick = () => {
   save('night',prefs.night);
   nightMode();
 };
-for (const key of ['seconds','calendar','format','awake']) {
+for (const key of ['seconds','format','awake']) {
   el(key).checked = prefs[key];
   el(key).onchange = () => {
     prefs[key] = el(key).checked;
     save(key,prefs[key]);
-    el('date').hidden = !prefs.calendar;
     if (key==='awake') keepAwake();
-    tick();
+    resize();
   };
 }
 el('settings').onclick = () => options.showModal();
@@ -236,10 +242,10 @@ for (const dialog of [options,instructions]) {
 }
 translate();
 nightMode();
-el('date').hidden = !prefs.calendar;
-selectFace(Math.max(0,styles.indexOf(savedFace)));
+selectFace(Math.max(0,styles.indexOf(savedFace)),false);
+new ResizeObserver(revealFace).observe(faces);
 new ResizeObserver(resize).observe(clock);
-function resume() { currentDay=null; lastMinute=null; tick(); keepAwake(); }
+function resume() { lastMinute=null; tick(); keepAwake(); }
 window.addEventListener('pageshow',resume);
 document.addEventListener('visibilitychange',resume);
 window.addEventListener('focus',resume);

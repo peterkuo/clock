@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f3f1eb">
-  <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose a wooden wall clock, a station dial, Roman numerals, flip cards or an LCD display. Works offline.">
+  <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose from eight analog and digital faces including red LED, Nixie tubes and a sunburst clock. Works offline.">
   <title>webClock</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
@@ -33,17 +33,11 @@
       <button id="settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
       <button id="help" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.4 9a2.65 2.65 0 1 1 4.3 2.15c-1.25.86-1.7 1.16-1.7 2.45m0 3.05v.1"/></svg></button>
     </header>
-    <div id="display">
-      <div id="stage">
-        <button id="clock" aria-describedby="date">
-          <canvas id="dial" aria-hidden="true"></canvas>
-          <canvas id="hands" aria-hidden="true"></canvas>
-        </button>
-      </div>
-      <div id="reading">
-        <time id="digital"></time>
-        <time id="date" dir="auto"></time>
-      </div>
+    <div id="stage">
+      <button id="clock">
+        <canvas id="dial" aria-hidden="true"></canvas>
+        <canvas id="hands" aria-hidden="true"></canvas>
+      </button>
     </div>
     <div id="faces" role="group"></div>
   </main>
@@ -53,7 +47,6 @@
       <button class="close">×</button>
     </form>
     <label><span data-text="seconds">Seconds</span><input type="checkbox" role="switch" id="seconds"></label>
-    <label><span data-text="date">Date</span><input type="checkbox" role="switch" id="calendar"></label>
     <label><span data-text="format">24-hour time</span><input type="checkbox" role="switch" id="format"></label>
     <label><span data-text="awake">Keep screen on</span><input type="checkbox" role="switch" id="awake"></label>
     <p id="warning" role="status" data-text="warning" hidden></p>

@@ -22,11 +22,13 @@ const messages = {
     "faces": "Clock faces",
     "settings": "Settings",
     "seconds": "Seconds",
-    "date": "Date",
     "format": "24-hour time",
     "awake": "Keep screen on",
     "warning": "Your device may still lock. Check its screen timeout setting.",
-    "usage": "The clock follows your device’s local time. Swipe or use ← → to change faces. Tap the clock to hide or show controls. Use the moon to dim the display. The clock refreshes when you return from another app or unlock the screen."
+    "usage": "The clock follows your device’s local time. Swipe or use ← → to change faces. Tap the clock to hide or show controls. Use the moon to dim the display. The clock refreshes when you return from another app or unlock the screen.",
+    "led": "Red LED",
+    "nixie": "Nixie tubes",
+    "sunburst": "Sunburst"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -49,11 +51,13 @@ const messages = {
     "faces": "鐘面",
     "settings": "設定",
     "seconds": "顯示秒數",
-    "date": "顯示日期",
     "format": "24 小時制",
     "awake": "保持螢幕開啟",
     "warning": "裝置仍可能鎖定，請檢查系統的自動鎖定設定。",
-    "usage": "時鐘跟著裝置的當地時間走。左右滑動鐘面或按方向鍵 ← → 換款式。輕點鐘面可收起或叫出控制項，點月亮可調暗畫面。解鎖或從其他 App 回來時會自動校時。"
+    "usage": "時鐘跟著裝置的當地時間走。左右滑動鐘面或按方向鍵 ← → 換款式。輕點鐘面可收起或叫出控制項，點月亮可調暗畫面。解鎖或從其他 App 回來時會自動校時。",
+    "led": "紅色 LED",
+    "nixie": "輝光管",
+    "sunburst": "放射鐘"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -76,11 +80,13 @@ const messages = {
     "faces": "表盘",
     "settings": "设置",
     "seconds": "显示秒数",
-    "date": "显示日期",
     "format": "24 小时制",
     "awake": "保持屏幕常亮",
     "warning": "设备仍可能锁屏，请检查系统的自动锁定设置。",
-    "usage": "时钟跟随设备的本地时间。左右滑动表盘或按方向键 ← → 切换样式。轻点表盘可隐藏或显示控件，点月亮可调暗画面。解锁或从其他应用返回时会自动校时。"
+    "usage": "时钟跟随设备的本地时间。左右滑动表盘或按方向键 ← → 切换样式。轻点表盘可隐藏或显示控件，点月亮可调暗画面。解锁或从其他应用返回时会自动校时。",
+    "led": "红色 LED",
+    "nixie": "辉光管",
+    "sunburst": "放射钟"
   },
   "ja": {
     "name": "日本語",
@@ -103,11 +109,13 @@ const messages = {
     "faces": "文字盤",
     "settings": "設定",
     "seconds": "秒を表示",
-    "date": "日付を表示",
     "format": "24時間表示",
     "awake": "画面を常時点灯",
     "warning": "端末がロックされる場合があります。自動ロックの設定をご確認ください。",
-    "usage": "端末の現地時刻を表示します。左右のスワイプか矢印キーで時計を切り替えます。時計をタップすると操作ボタンの表示が切り替わり、月をタップすると画面が暗くなります。ロック解除時や他のアプリから戻ったときに時刻を更新します。"
+    "usage": "端末の現地時刻を表示します。左右のスワイプか矢印キーで時計を切り替えます。時計をタップすると操作ボタンの表示が切り替わり、月をタップすると画面が暗くなります。ロック解除時や他のアプリから戻ったときに時刻を更新します。",
+    "led": "赤色 LED",
+    "nixie": "ニキシー管",
+    "sunburst": "放射時計"
   },
   "ko": {
     "name": "한국어",
@@ -130,11 +138,13 @@ const messages = {
     "faces": "시계 모양",
     "settings": "설정",
     "seconds": "초 표시",
-    "date": "날짜 표시",
     "format": "24시간제",
     "awake": "화면 켜 두기",
     "warning": "기기가 잠길 수 있습니다. 자동 잠금 설정을 확인하세요.",
-    "usage": "기기의 현지 시간을 표시합니다. 좌우로 밀거나 화살표 키로 시계 모양을 바꾸세요. 시계를 누르면 버튼이 숨겨지거나 표시됩니다. 달을 누르면 화면이 어두워집니다. 잠금을 해제하거나 다른 앱에서 돌아오면 시간이 갱신됩니다."
+    "usage": "기기의 현지 시간을 표시합니다. 좌우로 밀거나 화살표 키로 시계 모양을 바꾸세요. 시계를 누르면 버튼이 숨겨지거나 표시됩니다. 달을 누르면 화면이 어두워집니다. 잠금을 해제하거나 다른 앱에서 돌아오면 시간이 갱신됩니다.",
+    "led": "빨간 LED",
+    "nixie": "닉시관",
+    "sunburst": "햇살"
   },
   "es": {
     "name": "Español",
@@ -157,11 +167,13 @@ const messages = {
     "faces": "Esferas",
     "settings": "Ajustes",
     "seconds": "Segundos",
-    "date": "Fecha",
     "format": "Formato de 24 horas",
     "awake": "Mantener la pantalla encendida",
     "warning": "El dispositivo podría bloquearse. Revisa los ajustes de bloqueo automático.",
-    "usage": "Se muestra la hora local del dispositivo. Desliza o usa ← → para cambiar de esfera. Toca el reloj para ocultar o mostrar los controles y la luna para atenuar la pantalla. La hora se actualiza al desbloquear o volver de otra app."
+    "usage": "Se muestra la hora local del dispositivo. Desliza o usa ← → para cambiar de esfera. Toca el reloj para ocultar o mostrar los controles y la luna para atenuar la pantalla. La hora se actualiza al desbloquear o volver de otra app.",
+    "led": "LED rojo",
+    "nixie": "Tubos Nixie",
+    "sunburst": "Sol"
   },
   "pt": {
     "name": "Português",
@@ -184,11 +196,13 @@ const messages = {
     "faces": "Mostradores",
     "settings": "Configurações",
     "seconds": "Segundos",
-    "date": "Data",
     "format": "Formato de 24 horas",
     "awake": "Manter a tela ligada",
     "warning": "O dispositivo ainda pode bloquear. Confira os ajustes de bloqueio automático.",
-    "usage": "O relógio usa a hora local do dispositivo. Deslize ou use ← → para trocar de mostrador. Toque no relógio para ocultar ou mostrar os controles e na lua para escurecer a tela. A hora é atualizada ao desbloquear ou voltar de outro app."
+    "usage": "O relógio usa a hora local do dispositivo. Deslize ou use ← → para trocar de mostrador. Toque no relógio para ocultar ou mostrar os controles e na lua para escurecer a tela. A hora é atualizada ao desbloquear ou voltar de outro app.",
+    "led": "LED vermelho",
+    "nixie": "Tubos Nixie",
+    "sunburst": "Sol"
   },
   "fr": {
     "name": "Français",
@@ -211,11 +225,13 @@ const messages = {
     "faces": "Cadrans",
     "settings": "Réglages",
     "seconds": "Secondes",
-    "date": "Date",
     "format": "Format 24 heures",
     "awake": "Garder l’écran allumé",
     "warning": "L’appareil peut se verrouiller. Vérifiez le délai de verrouillage automatique.",
-    "usage": "L’horloge suit l’heure locale de l’appareil. Balayez ou utilisez ← → pour changer de cadran. Touchez l’horloge pour masquer ou afficher les commandes et la lune pour assombrir l’écran. L’heure se met à jour au déverrouillage ou au retour d’une autre appli."
+    "usage": "L’horloge suit l’heure locale de l’appareil. Balayez ou utilisez ← → pour changer de cadran. Touchez l’horloge pour masquer ou afficher les commandes et la lune pour assombrir l’écran. L’heure se met à jour au déverrouillage ou au retour d’une autre appli.",
+    "led": "LED rouge",
+    "nixie": "Tubes Nixie",
+    "sunburst": "Soleil"
   },
   "de": {
     "name": "Deutsch",
@@ -238,11 +254,13 @@ const messages = {
     "faces": "Zifferblätter",
     "settings": "Einstellungen",
     "seconds": "Sekunden",
-    "date": "Datum",
     "format": "24-Stunden-Format",
     "awake": "Bildschirm anlassen",
     "warning": "Das Gerät kann sich trotzdem sperren. Prüfe die automatische Sperre.",
-    "usage": "Die Uhr zeigt die Ortszeit des Geräts. Wische oder nutze ← → zum Wechseln. Tippe auf die Uhr, um die Bedienelemente ein- oder auszublenden. Der Mond dimmt die Anzeige. Nach dem Entsperren oder der Rückkehr aus einer anderen App wird die Zeit aktualisiert."
+    "usage": "Die Uhr zeigt die Ortszeit des Geräts. Wische oder nutze ← → zum Wechseln. Tippe auf die Uhr, um die Bedienelemente ein- oder auszublenden. Der Mond dimmt die Anzeige. Nach dem Entsperren oder der Rückkehr aus einer anderen App wird die Zeit aktualisiert.",
+    "led": "Rote LED",
+    "nixie": "Nixie-Röhren",
+    "sunburst": "Strahlenuhr"
   },
   "it": {
     "name": "Italiano",
@@ -265,11 +283,13 @@ const messages = {
     "faces": "Quadranti",
     "settings": "Impostazioni",
     "seconds": "Secondi",
-    "date": "Data",
     "format": "Formato 24 ore",
     "awake": "Tieni acceso lo schermo",
     "warning": "Il dispositivo potrebbe bloccarsi. Controlla il blocco automatico.",
-    "usage": "L’orologio segue l’ora locale del dispositivo. Scorri o usa ← → per cambiare quadrante. Tocca l’orologio per nascondere o mostrare i comandi e la luna per ridurre la luminosità. L’ora si aggiorna allo sblocco o al ritorno da un’altra app."
+    "usage": "L’orologio segue l’ora locale del dispositivo. Scorri o usa ← → per cambiare quadrante. Tocca l’orologio per nascondere o mostrare i comandi e la luna per ridurre la luminosità. L’ora si aggiorna allo sblocco o al ritorno da un’altra app.",
+    "led": "LED rosso",
+    "nixie": "Tubi Nixie",
+    "sunburst": "Raggiera"
   },
   "ru": {
     "name": "Русский",
@@ -292,11 +312,13 @@ const messages = {
     "faces": "Циферблаты",
     "settings": "Настройки",
     "seconds": "Секунды",
-    "date": "Дата",
     "format": "24-часовой формат",
     "awake": "Не выключать экран",
     "warning": "Устройство может заблокироваться. Проверьте настройки автоблокировки.",
-    "usage": "Часы показывают местное время устройства. Смахните или нажмите ← →, чтобы сменить циферблат. Коснитесь часов, чтобы скрыть или показать кнопки, или луны, чтобы затемнить экран. Время обновится после разблокировки или возврата из другого приложения."
+    "usage": "Часы показывают местное время устройства. Смахните или нажмите ← →, чтобы сменить циферблат. Коснитесь часов, чтобы скрыть или показать кнопки, или луны, чтобы затемнить экран. Время обновится после разблокировки или возврата из другого приложения.",
+    "led": "Красный LED",
+    "nixie": "Газоразрядные индикаторы",
+    "sunburst": "Лучи"
   },
   "tr": {
     "name": "Türkçe",
@@ -319,11 +341,13 @@ const messages = {
     "faces": "Kadranlar",
     "settings": "Ayarlar",
     "seconds": "Saniye",
-    "date": "Tarih",
     "format": "24 saat biçimi",
     "awake": "Ekranı açık tut",
     "warning": "Cihaz kilitlenebilir. Otomatik kilit ayarlarını kontrol edin.",
-    "usage": "Saat cihazın yerel saatini gösterir. Kadran değiştirmek için kaydırın veya ← → tuşlarını kullanın. Denetimleri gizlemek veya göstermek için saate, ekranı karartmak için aya dokunun. Kilidi açınca veya başka bir uygulamadan dönünce saat güncellenir."
+    "usage": "Saat cihazın yerel saatini gösterir. Kadran değiştirmek için kaydırın veya ← → tuşlarını kullanın. Denetimleri gizlemek veya göstermek için saate, ekranı karartmak için aya dokunun. Kilidi açınca veya başka bir uygulamadan dönünce saat güncellenir.",
+    "led": "Kırmızı LED",
+    "nixie": "Nixie tüpleri",
+    "sunburst": "Güneş ışınları"
   },
   "ar": {
     "name": "العربية",
@@ -346,11 +370,13 @@ const messages = {
     "faces": "تصاميم الساعة",
     "settings": "الإعدادات",
     "seconds": "الثواني",
-    "date": "التاريخ",
     "format": "نظام ٢٤ ساعة",
     "awake": "إبقاء الشاشة مضاءة",
     "warning": "قد يظل الجهاز عرضة للقفل. تحقّق من إعدادات القفل التلقائي.",
-    "usage": "تعرض الساعة توقيت الجهاز المحلي. اسحب أو استخدم السهمين لتغيير التصميم. المس الساعة لإخفاء عناصر التحكم أو إظهارها والقمر لتعتيم الشاشة. يتم تحديث الوقت عند فتح القفل أو العودة من تطبيق آخر."
+    "usage": "تعرض الساعة توقيت الجهاز المحلي. اسحب أو استخدم السهمين لتغيير التصميم. المس الساعة لإخفاء عناصر التحكم أو إظهارها والقمر لتعتيم الشاشة. يتم تحديث الوقت عند فتح القفل أو العودة من تطبيق آخر.",
+    "led": "LED أحمر",
+    "nixie": "أنابيب نيكسي",
+    "sunburst": "أشعة الشمس"
   },
   "hi": {
     "name": "हिन्दी",
@@ -373,11 +399,13 @@ const messages = {
     "faces": "घड़ी के रूप",
     "settings": "सेटिंग",
     "seconds": "सेकंड",
-    "date": "तारीख",
     "format": "24 घंटे का प्रारूप",
     "awake": "स्क्रीन चालू रखें",
     "warning": "डिवाइस लॉक हो सकता है। अपने आप लॉक होने की सेटिंग जाँचें।",
-    "usage": "घड़ी डिवाइस का स्थानीय समय दिखाती है। रूप बदलने के लिए स्वाइप करें या ← → दबाएँ। नियंत्रण छिपाने या दिखाने के लिए घड़ी पर और रोशनी कम करने के लिए चाँद पर टैप करें। अनलॉक करने या दूसरे ऐप से लौटने पर समय अपडेट होता है।"
+    "usage": "घड़ी डिवाइस का स्थानीय समय दिखाती है। रूप बदलने के लिए स्वाइप करें या ← → दबाएँ। नियंत्रण छिपाने या दिखाने के लिए घड़ी पर और रोशनी कम करने के लिए चाँद पर टैप करें। अनलॉक करने या दूसरे ऐप से लौटने पर समय अपडेट होता है।",
+    "led": "लाल LED",
+    "nixie": "निक्सी ट्यूब",
+    "sunburst": "सूर्य किरणें"
   },
   "bn": {
     "name": "বাংলা",
@@ -400,11 +428,13 @@ const messages = {
     "faces": "ঘড়ির ধরন",
     "settings": "সেটিংস",
     "seconds": "সেকেন্ড",
-    "date": "তারিখ",
     "format": "২৪ ঘণ্টার বিন্যাস",
     "awake": "স্ক্রিন চালু রাখুন",
     "warning": "ডিভাইস লক হতে পারে। স্বয়ংক্রিয় লকের সেটিংস দেখুন।",
-    "usage": "ঘড়িতে ডিভাইসের স্থানীয় সময় দেখায়। ধরন পাল্টাতে সোয়াইপ করুন বা ← → চাপুন। নিয়ন্ত্রণ লুকাতে বা দেখাতে ঘড়িতে আর আলো কমাতে চাঁদে ট্যাপ করুন। আনলক করলে বা অন্য অ্যাপ থেকে ফিরলে সময় আপডেট হয়।"
+    "usage": "ঘড়িতে ডিভাইসের স্থানীয় সময় দেখায়। ধরন পাল্টাতে সোয়াইপ করুন বা ← → চাপুন। নিয়ন্ত্রণ লুকাতে বা দেখাতে ঘড়িতে আর আলো কমাতে চাঁদে ট্যাপ করুন। আনলক করলে বা অন্য অ্যাপ থেকে ফিরলে সময় আপডেট হয়।",
+    "led": "লাল LED",
+    "nixie": "নিক্সি টিউব",
+    "sunburst": "সূর্যরশ্মি"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -427,11 +457,13 @@ const messages = {
     "faces": "Tampilan jam",
     "settings": "Pengaturan",
     "seconds": "Detik",
-    "date": "Tanggal",
     "format": "Format 24 jam",
     "awake": "Biarkan layar menyala",
     "warning": "Perangkat masih bisa terkunci. Periksa setelan kunci otomatis.",
-    "usage": "Jam mengikuti waktu lokal perangkat. Geser atau gunakan ← → untuk berganti tampilan. Ketuk jam untuk menyembunyikan atau menampilkan kontrol dan bulan untuk meredupkan layar. Waktu diperbarui saat membuka kunci atau kembali dari aplikasi lain."
+    "usage": "Jam mengikuti waktu lokal perangkat. Geser atau gunakan ← → untuk berganti tampilan. Ketuk jam untuk menyembunyikan atau menampilkan kontrol dan bulan untuk meredupkan layar. Waktu diperbarui saat membuka kunci atau kembali dari aplikasi lain.",
+    "led": "LED merah",
+    "nixie": "Tabung Nixie",
+    "sunburst": "Sinar matahari"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -454,11 +486,13 @@ const messages = {
     "faces": "Mặt đồng hồ",
     "settings": "Cài đặt",
     "seconds": "Giây",
-    "date": "Ngày",
     "format": "Định dạng 24 giờ",
     "awake": "Giữ màn hình sáng",
     "warning": "Thiết bị vẫn có thể khóa. Hãy kiểm tra cài đặt tự động khóa.",
-    "usage": "Đồng hồ theo giờ địa phương của thiết bị. Vuốt hoặc dùng ← → để đổi mặt. Chạm đồng hồ để ẩn hoặc hiện nút điều khiển và chạm mặt trăng để giảm sáng. Giờ cập nhật khi mở khóa hoặc trở về từ ứng dụng khác."
+    "usage": "Đồng hồ theo giờ địa phương của thiết bị. Vuốt hoặc dùng ← → để đổi mặt. Chạm đồng hồ để ẩn hoặc hiện nút điều khiển và chạm mặt trăng để giảm sáng. Giờ cập nhật khi mở khóa hoặc trở về từ ứng dụng khác.",
+    "led": "LED đỏ",
+    "nixie": "Ống Nixie",
+    "sunburst": "Tia nắng"
   },
   "th": {
     "name": "ไทย",
@@ -481,11 +515,13 @@ const messages = {
     "faces": "หน้าปัด",
     "settings": "การตั้งค่า",
     "seconds": "วินาที",
-    "date": "วันที่",
     "format": "รูปแบบ 24 ชั่วโมง",
     "awake": "เปิดหน้าจอค้างไว้",
     "warning": "อุปกรณ์อาจล็อกได้ โปรดตรวจสอบการตั้งค่าล็อกอัตโนมัติ",
-    "usage": "นาฬิกาใช้เวลาท้องถิ่นของอุปกรณ์ ปัดหรือใช้ ← → เพื่อเปลี่ยนหน้าปัด แตะนาฬิกาเพื่อซ่อนหรือแสดงปุ่ม และแตะดวงจันทร์เพื่อหรี่แสง เวลาจะอัปเดตเมื่อปลดล็อกหรือกลับจากแอปอื่น"
+    "usage": "นาฬิกาใช้เวลาท้องถิ่นของอุปกรณ์ ปัดหรือใช้ ← → เพื่อเปลี่ยนหน้าปัด แตะนาฬิกาเพื่อซ่อนหรือแสดงปุ่ม และแตะดวงจันทร์เพื่อหรี่แสง เวลาจะอัปเดตเมื่อปลดล็อกหรือกลับจากแอปอื่น",
+    "led": "LED สีแดง",
+    "nixie": "หลอดนิกซี",
+    "sunburst": "รัศมี"
   }
 };
 

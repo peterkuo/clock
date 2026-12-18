@@ -3,7 +3,7 @@
   --ink:#302f2b; --soft:#706d65; --accent:#ae4925; --line:#32241521;
   --wall:#f3f1eb; --bright:#fcfbf6; --panel:#fdfcf8;
   --gap:clamp(12px, 3vmin, 36px);
-  --thumb:clamp(40px, min(13vw, 7.4dvh), 74px);
+  --thumb:clamp(36px, min(6.35vw, 7.4dvh), 74px);
   color:var(--ink); background:var(--wall)
 }
 :root.dark {
@@ -21,7 +21,7 @@ main {
   grid-template-areas:"head" "clock" "picker";
   user-select:none; -webkit-user-select:none
 }
-header,form,#reading,#faces,label { display:flex; align-items:center }
+header,form,#faces,label { display:flex; align-items:center }
 header { grid-area:head; gap:clamp(0px,1vw,12px); padding-inline-start:1vmin }
 strong { font-size:clamp(17px,2.5vmin,23px); letter-spacing:-.045em; font-weight:630 }
 #version { margin-inline-end:auto; font-size:12px; color:var(--soft); letter-spacing:.03em }
@@ -35,13 +35,7 @@ svg { width:clamp(21px,2.7vmin,25px); stroke:currentColor; stroke-width:1.7; fil
 @media (hover:hover) { header button:hover,.close:hover { background:var(--line) } }
 button:active { opacity:.74 }
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px }
-#display {
-  grid-area:clock; align-self:center; height:100%; min-width:0; min-height:0;
-  max-height:calc(100vw + 4rem);
-  display:grid; grid-template-rows:minmax(0,1fr) auto
-}
-#display.landscape { max-height:min(calc(48vw + 4rem), 680px) }
-#stage { min-width:0; min-height:0; container-type:size; display:grid; place-items:center }
+#stage { grid-area:clock; min-width:0; min-height:0; container-type:size; display:grid; place-items:center }
 #clock {
   --size:min(97cqw,91cqh); width:var(--size); aspect-ratio:1; position:relative;
   box-shadow:calc(var(--size)*.016) calc(var(--size)*.04) calc(var(--size)*.067) #39231035,
@@ -53,47 +47,49 @@ button:active { opacity:.74 }
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
 .dark #clock { filter:brightness(.63) }
-#reading { justify-content:center; line-height:1.25; gap:clamp(12px,2.4vmin,22px); font-variant-numeric:tabular-nums }
-#digital { font-size:clamp(22px,3.45vmin,34px); font-weight:550; letter-spacing:.015em }
-#date { color:var(--soft); font-weight:500; font-size:clamp(15px,2.25vmin,22px) }
-main:not(.focus) #digital:not([hidden])+#date { border-inline-start:1px solid var(--line); padding-inline-start:clamp(12px,2.4vmin,22px) }
-#faces { grid-area:picker; justify-content:center; gap:clamp(0px,1.6vw,28px); margin-top:clamp(16px,5dvh,66px) }
+#clock.open-case { box-shadow:none }
+.open-case #dial { filter:drop-shadow(2px 5px 5px #31190040) }
+#faces {
+  grid-area:picker; display:flex; min-width:0; min-height:0; justify-content:safe center;
+  gap:clamp(2px,1.4vw,22px); padding:6px; overflow:auto hidden; scrollbar-width:none;
+  overscroll-behavior:contain; scroll-snap-type:x proximity
+}
+#faces::-webkit-scrollbar { display:none }
 #faces button {
-  flex:0 1 calc(var(--thumb) * 1.63); border-radius:12px; grid-template-columns:minmax(0,1fr); gap:10px;
-  font-weight:530; font-size:clamp(13px,1.7vmin,16px); color:var(--soft)
+  flex:none; width:calc(var(--thumb)*1.55); height:calc(var(--thumb) + 16px);
+  scroll-snap-align:center; border-radius:12px
 }
 .sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative }
 .sample canvas { filter:drop-shadow(1px 3px 3px #23190636) }
 .sample.wide { border-radius:20%; width:calc(1.22 * var(--thumb)) }
 .sample.wide canvas { height:auto }
-@media (max-height:350px) and (orientation:landscape) { #faces { gap:1px } }
 .sample::before { content:""; position:absolute; inset:-5px; border:2px solid transparent; border-radius:inherit }
 .wide.sample::before { inset:8% -5px; border-radius:14% / 26% }
-#faces [aria-pressed=true] { color:var(--accent); font-weight:650 }
 #faces [aria-pressed=true] .sample::before { border-color:var(--accent) }
-@media (hover:hover) { #faces button:hover { color:var(--ink) } #faces button:hover .sample { transform:translateY(-2px) } }
-#faces span:last-child { width:100%; overflow-wrap:anywhere; line-height:1.25 }
-@media (max-width:540px) {
-  #faces { gap:0; justify-content:space-around; margin-top:clamp(12px,3dvh,32px) }
-  #faces button { flex:0 0 19%; font-size:clamp(11px,3.25vw,14px) }
-  :root { --thumb:clamp(37px,11.6vw,56px) }
+@media (hover:hover) { #faces button:hover .sample { transform:translateY(-2px) } }
+@media (max-width:700px) {
+  :root { --thumb:clamp(29px,7.23vw,50px) }
   header { gap:0 } #version { margin-inline-start:7px; font-size:11px }
+  #faces { padding-inline:0; gap:0 }
+  #faces button { width:12.5% }
 }
-@media (max-width:359px) { header { padding:0 } header button { min-width:44px } }
+@media (max-width:379px) {
+  :root { --thumb:36px }
+  #faces button { width:56px }
+  header { padding:0 }
+}
 @media (orientation:landscape) and (max-height:600px) {
-  main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:1fr; padding-block:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom)) }
-  header,#faces { flex-direction:column; margin:0; justify-content:center; gap:1.3dvh; padding:0 }
+  main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom)) }
+  header,#faces { flex-direction:column; margin:0; padding:0 }
+  header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
   #version { margin:0 0 2dvh }
-  #faces button { flex:none; width:100% }
-  #faces span:last-child { display:none }
-  :root { --thumb:min(12dvh,7.5vw) }
-  #digital { font-size:19px }
-  #date { font-size:14px }
+  #faces { overflow:hidden auto; scroll-snap-type:y proximity; gap:2px }
+  #faces button { width:100%; height:calc(var(--thumb) + 14px) }
+  :root { --thumb:min(7vw,clamp(30px,12.5dvh - 18px,50px)) }
 }
 main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,env(safe-area-inset-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
-.focus #display.landscape { max-height:calc(51vw + 4rem) }
-.focus #faces,.focus header,.focus #digital { display:none }
+.focus #faces,.focus header { display:none }
 .focus #clock { --size:min(98cqw,94cqh) }
 .focus #clock.wide { --size:min(100cqw,217cqh) }
 

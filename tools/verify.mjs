@@ -56,7 +56,7 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-const { clockTime, styles, wideFace } = createRequire(import.meta.url)('../faces.js');
+const { clockTime, styles, wideFace, segments, tubeLayout, wireDigits } = createRequire(import.meta.url)('../faces.js');
 
 test('midnight, noon and 24-hour rollover use the local device time', () => {
   function readAt(h,m,s,fullDay=false) {
@@ -78,12 +78,31 @@ test('hands move by the correct fractions even after a large time jump', () => {
   assert.deepEqual(at(23,59,60),[0,0,0]);
 });
 
-test('all five faces have distinct names and translated actions', () => {
-  assert.deepEqual(styles.filter(wideFace),['flip','lcd']);
-  assert.equal(styles.length,5);
+test('all eight faces have distinct names and translated actions', () => {
+  assert.deepEqual(styles.filter(wideFace),['led','nixie','flip','lcd']);
+  assert.equal(styles.length,8);
   for (const t of Object.values(messages)) {
     assert.equal(new Set(styles.map(key=>t[key])).size,styles.length);
     for (const key of [...styles,'faces','night','expand','exit','help','settings','close']) assert.ok(t[key].trim());
+  }
+});
+
+test('single time display with no date preference or duplicate readout', () => {
+  assert.doesNotMatch(read('index.html'), /id="(?:date|calendar|digital|reading)"/);
+  assert.doesNotMatch(read('app.js'), /calendar|DateTimeFormat/);
+  for (const t of Object.values(messages)) assert.equal(t.date,undefined);
+});
+
+test('segment and wire displays cover all digits and both tube layouts', () => {
+  assert.deepEqual(segments.map(s=>s.length),[6,2,5,5,4,5,6,3,7,6]);
+  assert.equal(segments[8],'abcdefg');
+  assert.equal(new Set(segments).size,10);
+  assert.equal(new Set(wireDigits).size,10);
+  for (const seconds of [false,true]) {
+    const layout = tubeLayout(seconds);
+    assert.equal(layout.length,seconds ? 6 : 4);
+    assert.deepEqual(layout,layout.map(x=>1000-x).reverse());
+    assert.ok(layout.every((x,i)=>!i || x-layout[i-1] > (seconds ? 136 : 172)));
   }
 });
 
