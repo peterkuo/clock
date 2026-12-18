@@ -21,6 +21,18 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
+test('canonical, alternate links and sitemap cover all language entries', () => {
+  const home = 'https://peterkuo.github.io/webClock/';
+  const html = read('index.html');
+  assert.ok(html.includes('<link rel="canonical" href="' + home + '">'));
+  const entries = ['x-default', ...Object.keys(messages)].map(lang =>
+    [lang, lang === 'x-default' ? home : home + '?lang=' + lang]);
+  assert.deepEqual([...html.matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)]
+    .map(m => m.slice(1)), entries);
+  assert.deepEqual([...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)]
+    .map(m => m[1]), entries.map(([,url]) => url));
+});
+
 test('one portable file with same version and full license', () => {
   const html = read('offline.html');
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');

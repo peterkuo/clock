@@ -1,5 +1,13 @@
 'use strict';
 
+const canonical = document.querySelector('link[rel="canonical"]');
+const home = canonical.href;
+const requested = matchLanguage(new URLSearchParams(location.search).get('lang'));
+if (requested) canonical.href = home + '?lang=' + requested;
+document.getElementById('language').addEventListener('change', () => {
+  canonical.href = home;
+});
+
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');

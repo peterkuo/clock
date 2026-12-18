@@ -13,4 +13,6 @@
 
 本次輝光管另參考 Dalibor Farny 的[製造說明](https://www.daliborfarny.com/manufacture/)與[蜂巢網格介紹](https://www.daliborfarny.com/project/custom-nixie-tube-for-keysight-technologies/)，僅用於理解結構。翻頁卡片、發光筆段和管內構造均自行繪製，沒有加入第三方資產或服務。
 
-無第三方執行期套件、追蹤服務或網路字型。偏好保存在本機。測試工具與瀏覽器未隨產品散布。正式發布前依 webapp-kit 的 legal.md 再查 webClock 名稱及 TaiOne 同名商標線索 02553111、02520391，並核對實際網站服務與隱私說明。尚未做正式商標檢索。
+無第三方執行期套件、追蹤服務或網路字型。偏好保存在本機。測試工具與瀏覽器未隨產品散布。網站使用 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)，主機基於安全目的記錄訪客 IP。README 已告知，單檔離線使用不需連線。
+
+2026-12-18 於[智慧局商標檢索系統](https://cloud.tipo.gov.tw/S282/S282WV1/)初查 TaiOne 與 webClock 文字近似案。另核對公開資料的 TaiOne 設計字 [02553111](https://www.findcompany.com.tw/trademark/02553111_114053136)（含第 009 類軟體、時間記錄器具）與 [02520391](https://www.findcompany.com.tw/trademark/02520391_114053138)（第 042 類，含程式設計）。有軟體領域重疊，TaiOne 僅作純文字作者署名、著作權聲明，圖示與產品名稱不使用該筆名或他人設計字。[TimeMD WebClock](https://www.timemd.com/features/webclock/) 有同名出勤用途。本工具只顯示裝置時間，不提供打卡服務，未使用其識別或暗示關聯。查核限於公開資料與本次用途，未逐一審查全部近似案件或其他司法管轄區。

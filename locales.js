@@ -2,6 +2,7 @@
 
 const messages = {
   "en": {
+    "androidDevices": "Android phones and tablets",
     "name": "English",
     "language": "Language",
     "auto": "Automatic",
@@ -38,6 +39,7 @@ const messages = {
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version."
   },
   "zh-TW": {
+    "androidDevices": "Android 手機和平板",
     "name": "繁體中文",
     "language": "語言",
     "auto": "自動偵測",
@@ -74,6 +76,7 @@ const messages = {
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"
   },
   "zh-CN": {
+    "androidDevices": "Android 手机和平板",
     "name": "简体中文",
     "language": "语言",
     "auto": "自动检测",
@@ -110,6 +113,7 @@ const messages = {
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。"
   },
   "ja": {
+    "androidDevices": "Android スマートフォンとタブレット",
     "name": "日本語",
     "language": "言語",
     "auto": "自動",
@@ -146,6 +150,7 @@ const messages = {
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。"
   },
   "ko": {
+    "androidDevices": "Android 스마트폰 및 태블릿",
     "name": "한국어",
     "language": "언어",
     "auto": "자동",
@@ -182,6 +187,7 @@ const messages = {
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요."
   },
   "es": {
+    "androidDevices": "Teléfonos y tabletas Android",
     "name": "Español",
     "language": "Idioma",
     "auto": "Automático",
@@ -218,6 +224,7 @@ const messages = {
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva."
   },
   "pt": {
+    "androidDevices": "Celulares e tablets Android",
     "name": "Português",
     "language": "Idioma",
     "auto": "Automático",
@@ -254,6 +261,7 @@ const messages = {
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente."
   },
   "fr": {
+    "androidDevices": "Téléphones et tablettes Android",
     "name": "Français",
     "language": "Langue",
     "auto": "Automatique",
@@ -290,6 +298,7 @@ const messages = {
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente."
   },
   "de": {
+    "androidDevices": "Android-Smartphones und -Tablets",
     "name": "Deutsch",
     "language": "Sprache",
     "auto": "Automatisch",
@@ -326,6 +335,7 @@ const messages = {
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter."
   },
   "it": {
+    "androidDevices": "Telefoni e tablet Android",
     "name": "Italiano",
     "language": "Lingua",
     "auto": "Automatica",
@@ -362,6 +372,7 @@ const messages = {
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente."
   },
   "ru": {
+    "androidDevices": "Телефоны и планшеты Android",
     "name": "Русский",
     "language": "Язык",
     "auto": "Автоматически",
@@ -398,6 +409,7 @@ const messages = {
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз."
   },
   "tr": {
+    "androidDevices": "Android telefonlar ve tabletler",
     "name": "Türkçe",
     "language": "Dil",
     "auto": "Otomatik",
@@ -434,6 +446,7 @@ const messages = {
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin."
   },
   "ar": {
+    "androidDevices": "هواتف Android وأجهزته اللوحية",
     "name": "العربية",
     "language": "اللغة",
     "auto": "تلقائي",
@@ -470,6 +483,7 @@ const messages = {
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث."
   },
   "hi": {
+    "androidDevices": "Android फ़ोन और टैबलेट",
     "name": "हिन्दी",
     "language": "भाषा",
     "auto": "स्वचालित",
@@ -506,6 +520,7 @@ const messages = {
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।"
   },
   "bn": {
+    "androidDevices": "Android ফোন ও ট্যাবলেট",
     "name": "বাংলা",
     "language": "ভাষা",
     "auto": "স্বয়ংক্রিয়",
@@ -542,6 +557,7 @@ const messages = {
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।"
   },
   "id": {
+    "androidDevices": "Ponsel dan tablet Android",
     "name": "Bahasa Indonesia",
     "language": "Bahasa",
     "auto": "Otomatis",
@@ -578,6 +594,7 @@ const messages = {
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru."
   },
   "vi": {
+    "androidDevices": "Điện thoại và máy tính bảng Android",
     "name": "Tiếng Việt",
     "language": "Ngôn ngữ",
     "auto": "Tự động",
@@ -614,6 +631,7 @@ const messages = {
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn."
   },
   "th": {
+    "androidDevices": "โทรศัพท์และแท็บเล็ต Android",
     "name": "ไทย",
     "language": "ภาษา",
     "auto": "อัตโนมัติ",
