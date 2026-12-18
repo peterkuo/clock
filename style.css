@@ -184,10 +184,12 @@ input { appearance:none; flex:none; margin:0; background:#86847e; padding:3px; w
 input::before { content:""; display:block; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 3px #0003 }
 input:checked { background:var(--accent) }
 input:checked::before { margin-inline-start:auto }
-select,#offline { background:var(--line); border-radius:12px; padding:8px 12px; text-align:center }
+select,#offline,#update { background:var(--line); border-radius:12px; padding:8px 12px; text-align:center }
 select { max-width:60%; appearance:auto }
 #warning { color:var(--accent); padding-bottom:12px }
-#offline { margin-top:1rem }
+#update,#offline { width:100%; margin-top:1rem; overflow-wrap:anywhere }
+#update:disabled { opacity:.6 }
+#updateStatus:not(:empty), #offline + p, p[data-text="fixedVersion"] { display:block; margin-top:.5rem; font-size:.94rem }
 footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem; color:var(--soft) }
 footer a,summary { display:block; margin-top:.6em; color:var(--accent); cursor:pointer }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }

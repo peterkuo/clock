@@ -28,7 +28,14 @@ const messages = {
     "usage": "The clock follows your device’s local time. Swipe or use ← → to change faces. Tap the clock to hide or show controls. Use the moon to dim the display. The clock refreshes when you return from another app or unlock the screen.",
     "led": "Red LED",
     "nixie": "Nixie tubes",
-    "sunburst": "Sunburst"
+    "sunburst": "Sunburst",
+    "checkUpdate": "Check and update",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "updates": "The website and Home Screen app update only when you choose. Download the offline HTML first to keep this version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -57,7 +64,14 @@ const messages = {
     "usage": "時鐘跟著裝置的當地時間走。左右滑動鐘面或按方向鍵 ← → 換款式。輕點鐘面可收起或叫出控制項，點月亮可調暗畫面。解鎖或從其他 App 回來時會自動校時。",
     "led": "紅色 LED",
     "nixie": "輝光管",
-    "sunburst": "放射鐘"
+    "sunburst": "放射鐘",
+    "checkUpdate": "檢查並更新",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "updates": "網站和主畫面版都由你手動更新。想保留這一版，請在更新前下載離線 HTML。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -86,7 +100,14 @@ const messages = {
     "usage": "时钟跟随设备的本地时间。左右滑动表盘或按方向键 ← → 切换样式。轻点表盘可隐藏或显示控件，点月亮可调暗画面。解锁或从其他应用返回时会自动校时。",
     "led": "红色 LED",
     "nixie": "辉光管",
-    "sunburst": "放射钟"
+    "sunburst": "放射钟",
+    "checkUpdate": "检查并更新",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "updates": "网站和主屏幕版都由你手动更新。想保留此版本，请在更新前下载离线 HTML。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。"
   },
   "ja": {
     "name": "日本語",
@@ -115,7 +136,14 @@ const messages = {
     "usage": "端末の現地時刻を表示します。左右のスワイプか矢印キーで時計を切り替えます。時計をタップすると操作ボタンの表示が切り替わり、月をタップすると画面が暗くなります。ロック解除時や他のアプリから戻ったときに時刻を更新します。",
     "led": "赤色 LED",
     "nixie": "ニキシー管",
-    "sunburst": "放射時計"
+    "sunburst": "放射時計",
+    "checkUpdate": "更新を確認して適用",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "updates": "ウェブ版とホーム画面のアプリは手動で更新します。今のバージョンを残すには、更新前にオフライン用の HTML をダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。"
   },
   "ko": {
     "name": "한국어",
@@ -144,7 +172,14 @@ const messages = {
     "usage": "기기의 현지 시간을 표시합니다. 좌우로 밀거나 화살표 키로 시계 모양을 바꾸세요. 시계를 누르면 버튼이 숨겨지거나 표시됩니다. 달을 누르면 화면이 어두워집니다. 잠금을 해제하거나 다른 앱에서 돌아오면 시간이 갱신됩니다.",
     "led": "빨간 LED",
     "nixie": "닉시관",
-    "sunburst": "햇살"
+    "sunburst": "햇살",
+    "checkUpdate": "확인 후 업데이트",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "updates": "웹사이트와 홈 화면 앱은 직접 업데이트합니다. 현재 버전을 보관하려면 업데이트 전에 오프라인 HTML을 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요."
   },
   "es": {
     "name": "Español",
@@ -173,7 +208,14 @@ const messages = {
     "usage": "Se muestra la hora local del dispositivo. Desliza o usa ← → para cambiar de esfera. Toca el reloj para ocultar o mostrar los controles y la luna para atenuar la pantalla. La hora se actualiza al desbloquear o volver de otra app.",
     "led": "LED rojo",
     "nixie": "Tubos Nixie",
-    "sunburst": "Sol"
+    "sunburst": "Sol",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "updates": "La web y la aplicación de la pantalla de inicio se actualizan manualmente. Para conservar esta versión, descarga el HTML sin conexión antes de actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva."
   },
   "pt": {
     "name": "Português",
@@ -202,7 +244,14 @@ const messages = {
     "usage": "O relógio usa a hora local do dispositivo. Deslize ou use ← → para trocar de mostrador. Toque no relógio para ocultar ou mostrar os controles e na lua para escurecer a tela. A hora é atualizada ao desbloquear ou voltar de outro app.",
     "led": "LED vermelho",
     "nixie": "Tubos Nixie",
-    "sunburst": "Sol"
+    "sunburst": "Sol",
+    "checkUpdate": "Verificar e atualizar",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "updates": "O site e o app na tela inicial são atualizados manualmente. Para guardar esta versão, baixe o HTML offline antes de atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente."
   },
   "fr": {
     "name": "Français",
@@ -231,7 +280,14 @@ const messages = {
     "usage": "L’horloge suit l’heure locale de l’appareil. Balayez ou utilisez ← → pour changer de cadran. Touchez l’horloge pour masquer ou afficher les commandes et la lune pour assombrir l’écran. L’heure se met à jour au déverrouillage ou au retour d’une autre appli.",
     "led": "LED rouge",
     "nixie": "Tubes Nixie",
-    "sunburst": "Soleil"
+    "sunburst": "Soleil",
+    "checkUpdate": "Vérifier et mettre à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "updates": "Le site et l’application sur l’écran d’accueil se mettent à jour manuellement. Pour conserver cette version, téléchargez le fichier HTML hors ligne avant la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente."
   },
   "de": {
     "name": "Deutsch",
@@ -260,7 +316,14 @@ const messages = {
     "usage": "Die Uhr zeigt die Ortszeit des Geräts. Wische oder nutze ← → zum Wechseln. Tippe auf die Uhr, um die Bedienelemente ein- oder auszublenden. Der Mond dimmt die Anzeige. Nach dem Entsperren oder der Rückkehr aus einer anderen App wird die Zeit aktualisiert.",
     "led": "Rote LED",
     "nixie": "Nixie-Röhren",
-    "sunburst": "Strahlenuhr"
+    "sunburst": "Strahlenuhr",
+    "checkUpdate": "Prüfen und aktualisieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "updates": "Website und Startbildschirm-App werden manuell aktualisiert. Lade vor dem Update die Offline-HTML-Datei herunter, um diese Version zu behalten.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter."
   },
   "it": {
     "name": "Italiano",
@@ -289,7 +352,14 @@ const messages = {
     "usage": "L’orologio segue l’ora locale del dispositivo. Scorri o usa ← → per cambiare quadrante. Tocca l’orologio per nascondere o mostrare i comandi e la luna per ridurre la luminosità. L’ora si aggiorna allo sblocco o al ritorno da un’altra app.",
     "led": "LED rosso",
     "nixie": "Tubi Nixie",
-    "sunburst": "Raggiera"
+    "sunburst": "Raggiera",
+    "checkUpdate": "Verifica e aggiorna",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "updates": "Il sito e l’app sulla schermata Home si aggiornano manualmente. Per conservare questa versione, scarica il file HTML offline prima di aggiornare.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente."
   },
   "ru": {
     "name": "Русский",
@@ -318,7 +388,14 @@ const messages = {
     "usage": "Часы показывают местное время устройства. Смахните или нажмите ← →, чтобы сменить циферблат. Коснитесь часов, чтобы скрыть или показать кнопки, или луны, чтобы затемнить экран. Время обновится после разблокировки или возврата из другого приложения.",
     "led": "Красный LED",
     "nixie": "Газоразрядные индикаторы",
-    "sunburst": "Лучи"
+    "sunburst": "Лучи",
+    "checkUpdate": "Проверить и обновить",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "updates": "Сайт и приложение на главном экране обновляются вручную. Чтобы сохранить эту версию, скачайте автономный HTML-файл до обновления.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз."
   },
   "tr": {
     "name": "Türkçe",
@@ -347,7 +424,14 @@ const messages = {
     "usage": "Saat cihazın yerel saatini gösterir. Kadran değiştirmek için kaydırın veya ← → tuşlarını kullanın. Denetimleri gizlemek veya göstermek için saate, ekranı karartmak için aya dokunun. Kilidi açınca veya başka bir uygulamadan dönünce saat güncellenir.",
     "led": "Kırmızı LED",
     "nixie": "Nixie tüpleri",
-    "sunburst": "Güneş ışınları"
+    "sunburst": "Güneş ışınları",
+    "checkUpdate": "Kontrol et ve güncelle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "updates": "Web sitesi ve ana ekrandaki uygulama elle güncellenir. Bu sürümü saklamak için güncellemeden önce çevrimdışı HTML dosyasını indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin."
   },
   "ar": {
     "name": "العربية",
@@ -376,7 +460,14 @@ const messages = {
     "usage": "تعرض الساعة توقيت الجهاز المحلي. اسحب أو استخدم السهمين لتغيير التصميم. المس الساعة لإخفاء عناصر التحكم أو إظهارها والقمر لتعتيم الشاشة. يتم تحديث الوقت عند فتح القفل أو العودة من تطبيق آخر.",
     "led": "LED أحمر",
     "nixie": "أنابيب نيكسي",
-    "sunburst": "أشعة الشمس"
+    "sunburst": "أشعة الشمس",
+    "checkUpdate": "تحقّق وحدّث",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "updates": "يُحدَّث الموقع وتطبيق الشاشة الرئيسية يدويًا. للاحتفاظ بهذا الإصدار، نزّل ملف HTML للاستخدام دون اتصال قبل التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث."
   },
   "hi": {
     "name": "हिन्दी",
@@ -405,7 +496,14 @@ const messages = {
     "usage": "घड़ी डिवाइस का स्थानीय समय दिखाती है। रूप बदलने के लिए स्वाइप करें या ← → दबाएँ। नियंत्रण छिपाने या दिखाने के लिए घड़ी पर और रोशनी कम करने के लिए चाँद पर टैप करें। अनलॉक करने या दूसरे ऐप से लौटने पर समय अपडेट होता है।",
     "led": "लाल LED",
     "nixie": "निक्सी ट्यूब",
-    "sunburst": "सूर्य किरणें"
+    "sunburst": "सूर्य किरणें",
+    "checkUpdate": "जाँचें और अपडेट करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "updates": "वेबसाइट और होम स्क्रीन ऐप को आप खुद अपडेट करते हैं। यह संस्करण रखने के लिए अपडेट से पहले ऑफ़लाइन HTML डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -434,7 +532,14 @@ const messages = {
     "usage": "ঘড়িতে ডিভাইসের স্থানীয় সময় দেখায়। ধরন পাল্টাতে সোয়াইপ করুন বা ← → চাপুন। নিয়ন্ত্রণ লুকাতে বা দেখাতে ঘড়িতে আর আলো কমাতে চাঁদে ট্যাপ করুন। আনলক করলে বা অন্য অ্যাপ থেকে ফিরলে সময় আপডেট হয়।",
     "led": "লাল LED",
     "nixie": "নিক্সি টিউব",
-    "sunburst": "সূর্যরশ্মি"
+    "sunburst": "সূর্যরশ্মি",
+    "checkUpdate": "যাচাই করে আপডেট করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "updates": "ওয়েবসাইট ও হোম স্ক্রিনের অ্যাপ নিজে আপডেট করুন। এই সংস্করণটি রাখতে আপডেটের আগে অফলাইন HTML ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -463,7 +568,14 @@ const messages = {
     "usage": "Jam mengikuti waktu lokal perangkat. Geser atau gunakan ← → untuk berganti tampilan. Ketuk jam untuk menyembunyikan atau menampilkan kontrol dan bulan untuk meredupkan layar. Waktu diperbarui saat membuka kunci atau kembali dari aplikasi lain.",
     "led": "LED merah",
     "nixie": "Tabung Nixie",
-    "sunburst": "Sinar matahari"
+    "sunburst": "Sinar matahari",
+    "checkUpdate": "Periksa dan perbarui",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "updates": "Situs dan aplikasi di layar utama diperbarui secara manual. Untuk menyimpan versi ini, unduh HTML offline sebelum memperbarui.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -492,7 +604,14 @@ const messages = {
     "usage": "Đồng hồ theo giờ địa phương của thiết bị. Vuốt hoặc dùng ← → để đổi mặt. Chạm đồng hồ để ẩn hoặc hiện nút điều khiển và chạm mặt trăng để giảm sáng. Giờ cập nhật khi mở khóa hoặc trở về từ ứng dụng khác.",
     "led": "LED đỏ",
     "nixie": "Ống Nixie",
-    "sunburst": "Tia nắng"
+    "sunburst": "Tia nắng",
+    "checkUpdate": "Kiểm tra và cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "updates": "Bạn tự cập nhật trang web và ứng dụng trên màn hình chính. Để giữ phiên bản này, hãy tải tệp HTML ngoại tuyến trước khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn."
   },
   "th": {
     "name": "ไทย",
@@ -521,7 +640,14 @@ const messages = {
     "usage": "นาฬิกาใช้เวลาท้องถิ่นของอุปกรณ์ ปัดหรือใช้ ← → เพื่อเปลี่ยนหน้าปัด แตะนาฬิกาเพื่อซ่อนหรือแสดงปุ่ม และแตะดวงจันทร์เพื่อหรี่แสง เวลาจะอัปเดตเมื่อปลดล็อกหรือกลับจากแอปอื่น",
     "led": "LED สีแดง",
     "nixie": "หลอดนิกซี",
-    "sunburst": "รัศมี"
+    "sunburst": "รัศมี",
+    "checkUpdate": "ตรวจสอบและอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "updates": "เว็บไซต์และแอปบนหน้าจอโฮมต้องอัปเดตด้วยตนเอง หากต้องการเก็บเวอร์ชันนี้ไว้ ให้ดาวน์โหลดไฟล์ HTML แบบออฟไลน์ก่อนอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง"
   }
 };
 
