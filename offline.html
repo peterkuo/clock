@@ -55,6 +55,77 @@ button:active { opacity:.74 }
 }
 #clock.wide { --size:min(94cqw,191cqh,1250px); aspect-ratio:2.36; border-radius:7% / 16.52% }
 #clock:active { opacity:1 }
+/* Each digit has a fixed axle and a leaf with two printed sides. */
+#flaps {
+  position:absolute; inset:9% 4% 12%; display:grid; align-items:center;
+  grid-template-columns:1fr 1fr 2.6% 1fr 1fr; gap:1.1%;
+  color:#fffdf3; pointer-events:none; container-type:size;
+}
+#flaps.with-seconds { grid-template-columns:1fr 1fr 2.3% 1fr 1fr 2.3% .74fr .74fr }
+#flaps.with-period:not(.with-seconds) { left:12% }
+.meridiem { position:absolute; right:100%; width:10%; font:bold 4.1cqw Arial,sans-serif }
+.with-seconds .meridiem { right:0; width:23%; top:0; font-size:3.8cqw }
+#flaps:not(.with-seconds) :nth-child(n+7) { display:none }
+.separator { display:grid; gap:7cqw; justify-items:center }
+.separator::before,.separator::after { content:''; width:1.75cqw; aspect-ratio:1; background:#fff6e7; border-radius:50% }
+.tile {
+  position:relative; width:100%; height:100%; container-type:size;
+  --duration:620ms; --depth:290cqh;
+  --stretch:1.05; --edge:max(1px,.8cqh);
+}
+.with-seconds .tile { --stretch:1.24 }
+.with-seconds .tile:nth-last-child(-n+2) { height:72%; --duration:480ms }
+.half,.turn,.hinge { position:absolute; inset:0 }
+.half {
+  height:50%; overflow:hidden; border-radius:8% 8% 3% 3% / 10% 10% 3% 3%;
+  background:linear-gradient(#51514e,#383836 30%,#252524);
+  box-shadow:inset 0 var(--edge) #ffffff26,inset 0 calc(-1 * var(--edge)) #0009;
+}
+.half.bottom {
+  top:50%; border-radius:3% 3% 8% 8% / 3% 3% 10% 10%;
+  background:linear-gradient(#42423f,#343432 40%,#292927);
+}
+.half::before {
+  content:attr(data-digit); position:absolute; inset:0; height:200%; display:grid; place-items:center;
+  font:bold min(151cqw,94cqh)/1 Arial, sans-serif; transform:scaleY(var(--stretch));
+}
+.bottom::before { top:-100% }
+.hinge {
+  z-index:3; top:50%; height:max(1px,1.4cqh); transform:translateY(-50%);
+  background:#0b0b0a; box-shadow:0 1px #ffffff26;
+}
+.hinge::before,.hinge::after {
+  content:''; position:absolute; width:5%; height:10cqh; left:5%; top:50%; transform:translateY(-50%);
+  border-radius:24%; box-shadow:0 1px 2px #000b;
+  background:linear-gradient(#151515,#72706a 28%,#aaa89f 37%,#414140 48%,#0d0d0d 70%,#333);
+}
+.hinge::after { left:auto; right:5% }
+.tile:has(.turn) { z-index:2 }
+.turn { z-index:1 }
+.turn .half { animation:var(--duration) linear both }
+.turn .shade { animation-name:cast-shadow }
+.turn .falling { border:1px solid #090807; box-shadow:inset 0 0 0 1px #fffee130,0 1.5cqh 4cqh #0009 }
+.turn .top { transform-origin:bottom center; animation-name:fall-front }
+.turn .bottom.falling { transform-origin:top center; animation-name:fall-back }
+@keyframes fall-front {
+  0% { transform:perspective(var(--depth)) rotateX(0); animation-timing-function:cubic-bezier(.5,0,.82,.61) }
+  49.9% { transform:perspective(var(--depth)) rotateX(-90deg); filter:brightness(.46); visibility:visible }
+  50%,100% { visibility:hidden; transform:perspective(var(--depth)) rotateX(-90deg) }
+}
+@keyframes fall-back {
+  0%,49.9% { visibility:hidden; transform:perspective(var(--depth)) rotateX(90deg) }
+  50% { visibility:visible; transform:perspective(var(--depth)) rotateX(90deg); filter:brightness(1.35);
+    animation-timing-function:cubic-bezier(.26,.32,.6,.84) }
+  88% { transform:perspective(var(--depth)) rotateX(0); filter:brightness(1) }
+  94% { transform:perspective(var(--depth)) rotateX(6deg) }
+  100% { transform:perspective(var(--depth)) rotateX(0) }
+}
+@keyframes cast-shadow {
+  0% { filter:brightness(1) }
+  50% { filter:brightness(.43) }
+  90%,100% { filter:brightness(.18) }
+}
+@media (prefers-reduced-motion:reduce) { .turn { display:none } }
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
 .dark #clock { filter:brightness(.63) }
@@ -146,6 +217,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <button id="clock">
         <canvas id="dial" aria-hidden="true"></canvas>
         <canvas id="hands" aria-hidden="true"></canvas>
+        <span id="flaps" aria-hidden="true" hidden></span>
       </button>
     </div>
     <div id="faces" role="group"></div>
@@ -925,21 +997,26 @@ function analogHands(c,name,time,seconds) {
 
 // Each string names the lit segments from the top bar clockwise, then the center bar.
 const segments = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
-function segmentDigit(c,n,x,y,scale,led=false) {
+function segmentDigit(c,n,x,y,scale,ledInset=null) {
   c.save();
   c.translate(x,y);
   c.scale(scale,scale);
   c.transform(1,0,-.04,1,0,0);
   function bar(letter,x,y,turn) {
+    const lit = segments[n].includes(letter);
+    const led = ledInset !== null;
+    if (led && !lit) return;
     c.save();
     c.translate(x,y);
     if (turn) c.rotate(tau/4);
-    const lit = segments[n].includes(letter);
-    c.fillStyle = led ? (lit ? '#ff352b' : '#58141842') : (lit ? '#202922' : '#40504610');
-    if (led && lit) shadow(c,17*scale,0,0,'#ff0903');
-    c.beginPath();
-    c.moveTo(-57,0); c.lineTo(-44,-13); c.lineTo(44,-13); c.lineTo(57,0);
-    c.lineTo(44,13); c.lineTo(-44,13); c.closePath(); c.fill();
+    if (!led) {
+      c.fillStyle = lit ? '#202922' : '#40504610';
+      c.beginPath();
+    }
+    const tip=57-ledInset*1.35, w=13-ledInset, side=tip-w;
+    c.moveTo(-tip,0); c.lineTo(-side,-w); c.lineTo(side,-w); c.lineTo(tip,0);
+    c.lineTo(side,w); c.lineTo(-side,w); c.closePath();
+    if (!led) c.fill();
     c.restore();
   }
   bar('a',0,-120); bar('b',60,-60,true); bar('c',60,60,true);
@@ -962,67 +1039,101 @@ function digitalCase(c,name) {
   }
 }
 
-function card(c,x,digit) {
-  rect(c,x-108,-168,216,336,18,gradient(c,-168,168,['#535450','#292a29','#3d3d3b','#2e2e2c']));
-  c.fillStyle = '#fbf8f0';
-  c.font = 'bold 315px Arial, sans-serif';
-  c.fillText(digit,x,15,193);
+// Only consecutive ticks turn the cards. Resume, clock corrections and setting
+// changes go straight to the current time, without replaying missed digits.
+function flipReading(now, fullDay, seconds) {
+  const time = clockTime(now,fullDay);
+  const step = seconds ? 1000 : 60000;
+  return {
+    tick: Math.floor(now.getTime()/step),
+    digits: time.hours + time.minutes + (seconds ? time.seconds : ''),
+    period: time.period
+  };
+}
+function canTurn(previous,next) {
+  return !!previous && previous.tick+1 === next.tick &&
+    previous.digits.length === next.digits.length && !!previous.period === !!next.period;
 }
 
-// Keep the hinges still. The old upper half folds down before the new lower half opens.
-function splitFlap(c,x,digit,old,progress) {
-  card(c,x,digit);
-  if (old && old !== digit && progress < 1) {
-    c.save();
-    c.beginPath();
-    c.rect(x-108,0,216,168);
-    c.clip();
-    card(c,x,old);
-    c.restore();
-    const angle = Math.PI * progress;
-    const upper = progress < .5;
-    c.save();
-    c.scale(1,Math.abs(Math.cos(angle)));
-    c.beginPath();
-    c.rect(x-108,upper ? -168 : 0,216,168);
-    c.clip();
-    card(c,x,upper ? old : digit);
-    c.globalAlpha = .55 * Math.sin(angle);
-    rect(c,x-108,-168,216,336,18,'#000');
-    c.restore();
+function makeFlipBoard(board) {
+  const part = (name,digit='') => {
+    const node = document.createElement('span');
+    node.className = name;
+    node.dataset.digit = digit;
+    return node;
+  };
+  const tiles = [];
+  const period = part('meridiem');
+  board.append(period);
+  for (let i=0;i<6;i++) {
+    if (i===2 || i===4) board.append(part('separator'));
+    const tile = part('tile');
+    tile.append(part('half top'),part('half bottom'),part('hinge'));
+    board.append(tile);
+    tiles.push(tile);
   }
-  rect(c,x-108,0,216,5,0,'#0b0b0a');
-  rect(c,x-108,5,216,2,0,'#ffffff42');
-  for (const pos of [-96,84]) rect(c,x+pos,-15,12,32,3,gradient(c,-15,17,['#111','#888','#111']));
+  let previous;
+  function reset() {
+    previous = null;
+    for (const tile of tiles) tile.querySelector('.turn')?.remove();
+  }
+  function update(now,fullDay,seconds,reduce) {
+    const next = flipReading(now,fullDay,seconds);
+    const animate = !reduce && canTurn(previous,next);
+    board.classList.toggle('with-seconds',seconds);
+    board.classList.toggle('with-period',!fullDay);
+    period.textContent = next.period;
+    for (const [i,tile] of tiles.entries()) {
+      const digit = next.digits[i] || '';
+      const old = previous?.digits[i] || '';
+      if (digit && digit===old && !reduce) continue;
+      tile.querySelector('.turn')?.remove();
+      tile.children[0].dataset.digit = tile.children[1].dataset.digit = digit;
+      if (!digit || !animate || digit===old) continue;
+
+      // New upper card behind the old front. The reverse of the falling
+      // leaf carries the lower half of the new digit over the old bottom.
+      const turn = part('turn');
+      const back = part('half bottom falling',digit);
+      turn.append(part('half bottom shade',old),part('half top falling',old),back);
+      back.onanimationend = () => turn.remove();
+      tile.append(turn);
+    }
+    previous = next;
+  }
+  return {reset,update};
 }
-function digitalDigits(c,name,time,seconds,previous,progress) {
-  const flip = name==='flip';
+
+// The small selector image stays still. The large case uses the hinged board.
+function flipThumbnail(c,time) {
   const digits = time.hours + time.minutes;
-  const ink = flip ? '#fbf8f0' : '#202922';
-  const extra = seconds || time.period;
-  const scale = extra ? .84 : 1;
-  c.save();
-  c.translate(flip ? 37 : 100,205);
-  c.scale(scale,1);
-  for (let i=0; i<4; i++) {
-    const x = flip ? 112+225*i+(i>1?27:0) : 120+172*i+(i>1?44:0);
-    if (flip) splitFlap(c,x,digits[i],previous?.[i],progress);
-    else segmentDigit(c,digits[i],x,0,.9);
+  for (let i=0;i<4;i++) {
+    const x=149+225*i+(i>1 ? 27 : 0);
+    rect(c,x-108,37,216,336,18,gradient(c,37,373,['#535450','#292a29','#3d3d3b','#2e2e2c']));
+    c.fillStyle='#fbf8f0';
+    c.font='bold 315px Arial, sans-serif';
+    c.fillText(digits[i],x,220,193);
+    rect(c,x-108,203,216,7,0,'#0b0b0a');
   }
-  for (const y of [-55,55]) disc(c,flip ? 8 : 13,ink,flip ? 463 : 400,y);
+  for (const y of [150,260]) disc(c,9,'#fbf8f0',500,y);
+}
+function lcdTime(c,time,seconds) {
+  const digits = time.hours + time.minutes;
+  c.save();
+  c.translate(100,205);
+  c.scale(seconds || time.period ? .84 : 1,1);
+  for (let i=0; i<4; i++) {
+    segmentDigit(c,digits[i],120+172*i+(i>1?44:0),0,.9);
+  }
+  for (const y of [-55,55]) disc(c,13,'#202922',400,y);
   c.restore();
-  c.fillStyle=ink;
-  const x = flip ? 888 : 838;
   if (time.period) {
     c.font = 'bold 48px Arial, sans-serif';
-    c.fillText(time.period,x,seconds ? 120 : 208);
+    c.fillStyle='#202922';
+    c.fillText(time.period,838,seconds ? 120 : 208);
   }
-  if (!seconds) return;
-  if (flip) {
-    c.font='bold 119px Arial, sans-serif';
-    c.fillText(time.seconds,x,time.period ? 280 : 212);
-  } else {
-    for (const i of [0,1]) segmentDigit(c,time.seconds[i],x-37+74*i,259,.4);
+  if (seconds) {
+    for (const i of [0,1]) segmentDigit(c,time.seconds[i],801+74*i,259,.4);
   }
 }
 
@@ -1066,33 +1177,62 @@ function ledCase(c) {
   rect(c,3,3,994,405,57,gradient(c,0,403,['#a3a09d','#474443','#252424','#333131']));
   rect(c,7,8,986,396,53,gradient(c,0,396,['#474548','#1a1a1b','#242324']));
   rect(c,25,26,950,360,39,gradient(c,26,382,['#060405','#141212','#666262']));
-  rect(c,29,30,942,352,36,gradient(c,30,382,['#230b0e','#100609','#1b080b']));
-  rect(c,30,31,940,349,35,gradient(c,20,355,['#ffffff19','#ffffff03','#ffffff00'],0,150));
+  rect(c,29,30,942,352,36,gradient(c,30,382,['#14080b','#090204','#140407']));
+  rect(c,30,31,940,349,35,gradient(c,20,355,['#ffffff16','#ffffff02','#ffffff00'],0,150));
 }
 
-// The same segment shapes as the LCD, lit behind a smoked lens.
+// Diffusion in the tinted acrylic lens spreads much farther than the bright
+// core. Draw the whole set together to avoid clipping light at digit edges.
 function ledTime(c,time,seconds) {
   const digits = time.hours + time.minutes;
-  const ink = '#ff352b';
   const left = time.period ? 48 : 0;
   const right = seconds ? 164 : 0;
   const center = 500 + (left-right)/2;
   const span = (860-left-right)/4.42;
   const scale = span/176;
-  for (let i=0; i<4; i++) {
-    const x = center + span * (i-1.5 + (i<2 ? -.21 : .21));
-    segmentDigit(c,digits[i],x,205,scale,true);
+  c.beginPath();
+  c.roundRect(30,31,940,349,35);
+  c.clip();
+  function emit(inset) {
+    c.beginPath();
+    for (let i=0; i<4; i++) {
+      const x = center + span * (i-1.5 + (i<2 ? -.21 : .21));
+      segmentDigit(c,digits[i],x,205,scale,inset);
+    }
+    for (const y of [-53,53]) {
+      const r = (14-inset)*scale;
+      c.moveTo(center+r,205+y*scale);
+      c.arc(center,205+y*scale,r,0,tau);
+    }
+    if (seconds) {
+      for (const i of [0,1]) segmentDigit(c,time.seconds[i],814+81*i,205+scale*133-60,.45,inset);
+    }
+    c.fill();
+    if (time.period && inset===0) {
+      c.font = 'bold 34px Arial, sans-serif';
+      c.fillText(time.period,86,99);
+    }
   }
-  shadow(c,16,0,0,'#ff0c06');
-  for (const y of [-53,53]) disc(c,14*scale,ink,center,205+y*scale);
-  if (time.period) {
-    c.font = 'bold 34px Arial, sans-serif';
-    c.fillStyle = ink;
-    c.fillText(time.period,86,99);
+  c.fillStyle='#ff1308';
+  for (const [blur,glow] of [[94,'#ff0204d6'],[44,'#ff0000ef'],[17,'#ff0401'],[7,'#ff0905']]) {
+    shadow(c,blur*scale,0,0,glow);
+    emit(0);
+  }
+  shadow(c,7*scale,0,0,'#ff4428');
+  c.fillStyle='#ff5a45';
+  emit(2);
+  shadow(c,9*scale,0,0,'#ff7963');
+  c.fillStyle='#ff806a';
+  emit(4);
+  shadow(c);
+  for (const [inset,ink] of [[5,'#ff927a'],[6,'#ff9e88'],[8,'#ffae9a'],[10,'#ffb6a3']]) {
+    c.fillStyle=ink;
+    emit(inset);
   }
   shadow(c);
-  if (seconds) {
-    for (const i of [0,1]) segmentDigit(c,time.seconds[i],814+81*i,205+scale*133-60,.45,true);
+  // A faint, soft reflection at the upper and lower bevels of the lens.
+  for (const y of [32,380]) {
+    rect(c,55,y,890,2,1,gradient(c,0,0,['#ff391700','#ff301465','#ff391700'],55,945));
   }
 }
 
@@ -1103,46 +1243,96 @@ function tubeLayout(seconds) {
 function tubeCase(c,seconds) {
   const positions = tubeLayout(seconds);
   const r = seconds ? 68 : 86;
-  const brass = (x,w) => gradient(c,0,0,['#593820','#f5cc88','#996134','#d49655','#57321d'],x-w,x+w);
-  rect(c,2,328,996,95,20,gradient(c,328,423,['#855435','#311b12','#5d3620','#2a1710']));
-  rect(c,8,329,984,57,14,gradient(c,328,386,['#a57043','#5e3622','#764528']));
-  for (let i=0; i<39; i++) {
-    rect(c,18,339+i*1.8,964,1,0,i%3===0 ? '#ffc58c24' : '#23100b24');
+  const metal = (x,w) => gradient(c,0,0,
+    ['#37271a','#976636','#ffe5a5','#af7134','#64381f','#a46a39','#422517'],x-w,x+w);
+  // Solid wooden plinth, with long grain running under the sockets.
+  rect(c,18,391,964,32,10,'#211811');
+  rect(c,2,329,996,87,13,gradient(c,329,416,['#a36c43','#4f2c19','#78411f','#492515']));
+  c.save();
+  c.clip();
+  for (let i=0; i<124; i++) {
+    const y=337+i*.66;
+    c.strokeStyle=i%4===0?'#ffc27e26':'#20080130';
+    c.lineWidth=.5+Math.sin(i*3.2)*.35;
+    c.beginPath();
+    c.moveTo(0,y);
+    c.bezierCurveTo(420,y+6*Math.sin(i*.1),560,y-7*Math.cos(i*.08),1000,y+2*Math.sin(i));
+    c.stroke();
   }
+  c.restore();
+  rect(c,2,325,996,28,9,gradient(c,325,353,['#422615','#8a5130','#a36d47','#da9560','#382114']));
   for (let i=2; i<positions.length; i+=2) {
     const center = (positions[i-1]+positions[i])/2;
-    for (const y of [150,215]) {
-      disc(c,10,'#472617',center,y);
-      shadow(c,10,0,0,'#ff770f');
-      disc(c,6,'#ffb248',center,y);
+    rect(c,center-10,119,20,211,10,gradient(c,0,0,['#2e2421','#94795e','#191414','#51483e'],center-10,center+10));
+    rect(c,center-15,309,30,27,4,metal(center,15));
+    for (const y of [153,211]) {
+      shadow(c,12,0,0,'#ff5b00');
+      disc(c,7,'#ff5700',center,y);
+      disc(c,4,'#ffcc7f',center,y);
       shadow(c);
     }
   }
   for (const x of positions) {
-    const glass = gradient(c,0,0,['#504743','#151313','#2e201e','#131212','#494243'],x-r,x+r);
-    rect(c,x-7,5,14,27,7,'#95877e');
-    rect(c,x-r,17,r*2,330,[r,r,30,30],glass);
-    rect(c,x-r+6,24,r*2-12,310,[r-6,r-6,11,11],gradient(c,24,309,['#ffffff33','#00000018','#0000007a']));
     c.save();
-    c.beginPath(); c.roundRect(x-r+10,46,2*r-20,272,35); c.clip();
-    c.beginPath();
-    for (let k=-24;k<=24;k++) {
-      c.moveTo(x+k*12,47); c.lineTo(x+k*12+140,320);
-      c.moveTo(x+k*12,47); c.lineTo(x+k*12-140,320);
+    c.translate(x,0);
+    c.scale(r/68,1);
+    // The clear dome and the pinched tip are separate from the metal cage.
+    const glass = new Path2D('M-68 310 V91 Q-68 33 -23 24 Q-7 21 -5 9 Q0 -1 5 9 Q8 21 24 24 Q68 34 68 91 V310 Z');
+    c.fillStyle = gradient(c,0,0,['#342e2b','#ccc9c3bb','#655f57b0','#2a2929a1','#8b847caf','#e3dcd7bf','#373332'],-68,68);
+    c.fill(glass);
+    c.lineWidth=1.8;
+    c.strokeStyle='#352d29a6'; c.stroke(glass);
+    c.save(); c.clip(glass);
+    const crown=c.createRadialGradient(-19,30,1,0,48,65);
+    crown.addColorStop(0,'#fffbeab8');
+    crown.addColorStop(.43,'#e9d4b936');
+    crown.addColorStop(.81,'#403a32a0');
+    crown.addColorStop(1,'#140e0c16');
+    rect(c,-68,0,136,102,0,crown);
+    rect(c,-68,22,136,285,0,gradient(c,20,99,['#fffcec18','#51463867','#1e1412dc']));
+    for (const x of [-34,-30,18,23,34]) {
+      rect(c,x,38+Math.abs(x)/3,1.7,24,1,'#504535');
     }
-    c.strokeStyle='#efd1ab20'; c.lineWidth=1; c.stroke();
+    rect(c,-31,38,59,6,3,gradient(c,38,44,['#2f2520','#b09b79','#312720']));
+    for(const side of [-1,1]) {
+      rect(c,side*39-2,39,4,274,2,metal(side*39,2));
+      rect(c,side*21-4,47,8,19,3,'#252525');
+    }
+    rect(c,-47,48,94,14,6,gradient(c,48,62,['#131414','#b6aea2','#262324']));
+    for(let i=-4;i<=4;i++) rect(c,i*10-1.25,279,2.5,37,1,'#b79364');
+    rect(c,-56,63,112,227,12,gradient(c,0,0,['#161515','#2c2321','#141214','#251e1b','#131212'],-56,56));
+    // Unlit wire numerals sit at slightly different depths in the stack.
+    c.save();
+    c.translate(0,175); c.scale(.94,.96);
+    if (c.canvas.width>200) for (const [index,path] of wireDigits.entries()) {
+      const wire = new Path2D(path);
+      c.translate(.17,.1);
+      c.lineWidth=3.2; c.strokeStyle='#080505b0'; c.stroke(wire);
+      c.lineWidth=1.25; c.strokeStyle=index%2 ? '#7c726957' : '#94887c47'; c.stroke(wire);
+    }
     c.restore();
-    rect(c,x-r+7,82,5,192,2.5,'#fff6df46');
-    rect(c,x+r-10,101,3,174,1.5,'#fff6df38');
-    c.beginPath(); c.arc(x,18+r,r-10,3.58,4.62); c.strokeStyle='#fff9ed80'; c.lineWidth=6; c.stroke();
-    rect(c,x-r-2,310,2*r+4,33,7,'#241913');
-    rect(c,x-r-2,312,2*r+4,20,5,brass(x,r));
+    for (const y of [58,285]) {
+      rect(c,-58,y,116,9,3,gradient(c,y,y+9,['#141213','#bdb4a4','#615347','#211917']));
+      for (const x of [-44,44]) disc(c,3,'#120d0a',x,y+4);
+    }
+    for (const sign of [-1,1]) {
+      rect(c,sign*54-2,63,4,222,2,metal(sign*54,2));
+      rect(c,sign*62-3,55,6,256,3,gradient(c,55,311,['#ffffff22','#fffdf385','#ffffff17','#fff6ee4d']));
+    }
+    c.strokeStyle='#fffdf6a8'; c.lineWidth=3.5; c.lineCap='round';
+    c.stroke(new Path2D('M-60 79 Q-56 37 -18 31 M-2 12 L-6 22 M54 56 Q59 61 60 75'));
+    c.restore();
+    rect(c,-68,305,136,33,9,gradient(c,305,338,['#30231b','#121110','#31241e','#0d0806']));
+    rect(c,-67,307,134,19,3,metal(0,67));
+    for(const y of [309,322,325]) rect(c,-66,y,132,1,0,'#261609ad');
+    rect(c,-59,332,118,1,0,'#e2a06785');
+    c.restore();
   }
 }
 
 const wireDigits = [
   'M0 -99 C66 -99 66 99 0 99 C-66 99 -66 -99 0 -99Z',
-  'M-30 -63 L5 -96 V96',
+  'M-32 -59 Q-8 -72 4 -96 V96 M-25 96 H33',
   'M-45 -55 C-43 -114 43 -113 43 -55 C43 -8 -42 48 -44 95 H46',
   'M-42 -94 H42 L-16 -12 C58 -26 64 98 0 98 Q-32 98 -45 68',
   'M25 98 V-98 L-50 38 H48',
@@ -1152,26 +1342,71 @@ const wireDigits = [
   'M0 0 C-64 -33 -45 -99 0 -99 C45 -99 64 -33 0 0 C-67 32 -51 99 0 99 C51 99 67 32 0 0Z',
   'M-32 96 C37 55 50 -13 43 -54 C30 -120 -44 -107 -44 -39 C-44 23 28 37 43 -24'
 ];
+// Reuse the fine anode grid in front of each lit cathode.
+let anode;
+function tubeMesh() {
+  if (anode) return anode;
+  anode=new Path2D();
+  const r=6.5, h=Math.sqrt(3)*r;
+  for (let col=-6;col<=6;col++) {
+    for(let row=-11;row<=11;row++) {
+      const x=1.5*r*col, y=h*(row+(col%2)*.5);
+      anode.moveTo(x-r,y);
+      anode.lineTo(x-r/2,y-h/2);
+      anode.lineTo(x+r/2,y-h/2);
+      anode.lineTo(x+r,y);
+    }
+  }
+  return anode;
+}
 function tubeTime(c,time,seconds) {
   const digits=time.hours + time.minutes + time.seconds;
+  const small=c.canvas.width<700;
   for (const [i,x] of tubeLayout(seconds).entries()) {
     c.save();
-    c.translate(x,183);
-    if (!seconds) c.scale(1.23,1.06);
+    c.translate(x,175);
+    if (!seconds) c.scale(86/68,1);
     const wire = new Path2D(wireDigits[digits[i]]);
+    c.save();
+    c.scale(.94,.96);
     c.lineCap='round'; c.lineJoin='round';
-    for (const [width,blur,ink] of [[15,36,'#ff4f0c8a'],[9,13,'#ff7619'],[4,4,'#ffeb9e']]) {
-      c.lineWidth = width;
+    // Orange discharge around a thin, darker wire. Keep more luminous area
+    // per stroke on phones, where the individual wires are subpixel.
+    for (const [width,blur,ink] of [[18,42,'#ff39003b'],[12,23,'#ff4600ab'],[8,9,'#ff760c'],[4,4,'#ffde86']]) {
+      c.lineWidth = width + (small ? 2 : 0);
       c.strokeStyle = ink;
-      shadow(c,blur,0,0,'#ff5600');
+      shadow(c,blur,0,0,'#ff4800');
       c.stroke(wire);
     }
+    shadow(c);
+    if (!small) {
+      c.strokeStyle='#a6350f88'; c.lineWidth=1.1;
+      c.stroke(wire);
+    }
+    c.restore();
+    if (!small) {
+      c.save();
+      c.beginPath(); c.rect(-52,-108,104,218); c.clip();
+      const mesh=tubeMesh();
+      c.lineWidth=1.2; c.strokeStyle='#0806084d'; c.stroke(mesh);
+      c.translate(0,-.6); c.lineWidth=.65; c.strokeStyle='#ffeece42'; c.stroke(mesh);
+      c.restore();
+    }
+    // Window reflections run across the glass in front of the grid.
+    rect(c,-60,-112,14,222,7,gradient(c,-112,103,['#fff9de42','#fff9de15','#ffffff03']));
+    rect(c,-50,-120,7,163,4,gradient(c,-120,43,['#fff9de6c','#fff9de21','#ffffff00']));
+    rect(c,-40,-107,2,150,1,gradient(c,-107,43,['#ffffff5f','#ffffff04']));
+    rect(c,47,-99,7,204,3,gradient(c,-92,95,['#ffcf9b0f','#ffcc9761','#ffffff04']));
+    c.translate(0,123); c.scale(1,.32);
+    const pool = c.createRadialGradient(0,0,0,0,0,54);
+    pool.addColorStop(0,'#ff730358'); pool.addColorStop(1,'#ff520000');
+    rect(c,-55,-55,110,110,0,pool);
     c.restore();
   }
   if (time.period) {
     c.font = 'bold 38px Arial, sans-serif';
     c.fillStyle = '#f9cd87';
-    c.fillText(time.period,500,371);
+    c.fillText(time.period,500,385);
   }
 }
 
@@ -1182,15 +1417,16 @@ function drawCase(ctx,name,seconds) {
   else if (wideFace(name)) digitalCase(ctx,name);
   else analogCase(ctx,name);
 }
-function drawTime(ctx,name,time,seconds,previous,progress=1) {
+function drawTime(ctx,name,time,seconds) {
   ctx.save();
   if (name==='led') ledTime(ctx,time,seconds);
   else if (name==='nixie') tubeTime(ctx,time,seconds);
-  else if (wideFace(name)) digitalDigits(ctx,name,time,seconds,previous,progress);
+  else if (name==='flip') flipThumbnail(ctx,time);
+  else if (name==='lcd') lcdTime(ctx,time,seconds);
   else analogHands(ctx,name,time,seconds);
   ctx.restore();
 }
-if (typeof module !== 'undefined') module.exports = { clockTime, styles, wideFace, segments, tubeLayout, wireDigits };
+if (typeof module !== 'undefined') module.exports = { clockTime, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn };
 </script>
 <script>
 'use strict';
@@ -1271,25 +1507,17 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 
-let frame, lastMinute, previousDigits;
+const board = makeFlipBoard(el('flaps'));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+reducedMotion.addEventListener('change',()=>tick());
 function render(now) {
   const time = clockTime(now,prefs.format);
-  const minute = Math.floor(now.getTime()/60000);
-  const digits = time.hours + time.minutes;
-  const flip = active === 'flip' && lastMinute === minute-1 && previousDigits !== digits
-    && now.getSeconds() === 0 && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const old = previousDigits;
-  const start = performance.now();
-  cancelAnimationFrame(frame);
-  function paint() {
-    const progress = flip ? Math.min(1,(performance.now()-start)/340) : 1;
+  if (active==='flip') {
+    board.update(now,prefs.format,prefs.seconds,reducedMotion.matches || document.hidden);
+  } else {
     live.clearRect(0,0,1000,1000);
-    drawTime(live,active,time,prefs.seconds,old,progress);
-    if (progress < 1) frame = requestAnimationFrame(paint);
+    drawTime(live,active,time,prefs.seconds);
   }
-  paint();
-  lastMinute = minute;
-  previousDigits = digits;
   const readout = time.hours + ':' + time.minutes + (time.period ? ' ' + time.period : '');
   const label = readout + ' · ' + (main.classList.contains('focus') ? t.exit : t.expand);
   if (clock.getAttribute('aria-label') !== label) clock.setAttribute('aria-label',label);
@@ -1308,13 +1536,15 @@ function resize() {
   const name = active==='nixie' ? active + prefs.seconds : active;
   if (caseName === name && el('dial').width === pixels) return tick();
   caseName = name;
-  lastMinute = null;
   drawCase(prepare(el('dial'),active,pixels),active,prefs.seconds);
   live = prepare(el('hands'),active,pixels);
   tick();
 }
 function selectFace(index,remember=true) {
   active = styles[(index+styles.length)%styles.length];
+  board.reset();
+  el('flaps').hidden = active!=='flip';
+  el('hands').hidden = active==='flip';
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
   clock.classList.toggle('open-case',active==='sunburst' || active==='nixie');
@@ -1440,7 +1670,7 @@ nightMode();
 selectFace(Math.max(0,styles.indexOf(savedFace)),false);
 new ResizeObserver(revealFace).observe(faces);
 new ResizeObserver(resize).observe(clock);
-function resume() { lastMinute=null; tick(); keepAwake(); }
+function resume() { board.reset(); tick(); keepAwake(); }
 window.addEventListener('pageshow',resume);
 document.addEventListener('visibilitychange',resume);
 window.addEventListener('focus',resume);

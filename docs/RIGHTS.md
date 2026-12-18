@@ -11,4 +11,6 @@
 
 2026-12-18 查看 [La Crosse 紅色 LED 桌鐘](https://www.lacrossetechnology.com/products/617-546)、[Vitra 放射鐘](https://www.vitra.com/en-us/product/details/sunburst-clock/1000)、[Dalibor Farny 輝光管](https://www.daliborfarny.com/project/h-nixie-tube/) 作為類型參考。以程式自行設計繪製，未收錄其圖文、標誌、字型或模型。各參考網站內容由原權利人保有權利，不在本專案授權範圍。
 
+本次輝光管另參考 Dalibor Farny 的[製造說明](https://www.daliborfarny.com/manufacture/)與[蜂巢網格介紹](https://www.daliborfarny.com/project/custom-nixie-tube-for-keysight-technologies/)，僅用於理解結構。翻頁卡片、發光筆段和管內構造均自行繪製，沒有加入第三方資產或服務。
+
 無第三方執行期套件、追蹤服務或網路字型。偏好保存在本機。測試工具與瀏覽器未隨產品散布。正式發布前依 webapp-kit 的 legal.md 再查 webClock 名稱及 TaiOne 同名商標線索 02553111、02520391，並核對實際網站服務與隱私說明。尚未做正式商標檢索。

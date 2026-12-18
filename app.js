@@ -76,25 +76,17 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 
-let frame, lastMinute, previousDigits;
+const board = makeFlipBoard(el('flaps'));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+reducedMotion.addEventListener('change',()=>tick());
 function render(now) {
   const time = clockTime(now,prefs.format);
-  const minute = Math.floor(now.getTime()/60000);
-  const digits = time.hours + time.minutes;
-  const flip = active === 'flip' && lastMinute === minute-1 && previousDigits !== digits
-    && now.getSeconds() === 0 && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const old = previousDigits;
-  const start = performance.now();
-  cancelAnimationFrame(frame);
-  function paint() {
-    const progress = flip ? Math.min(1,(performance.now()-start)/340) : 1;
+  if (active==='flip') {
+    board.update(now,prefs.format,prefs.seconds,reducedMotion.matches || document.hidden);
+  } else {
     live.clearRect(0,0,1000,1000);
-    drawTime(live,active,time,prefs.seconds,old,progress);
-    if (progress < 1) frame = requestAnimationFrame(paint);
+    drawTime(live,active,time,prefs.seconds);
   }
-  paint();
-  lastMinute = minute;
-  previousDigits = digits;
   const readout = time.hours + ':' + time.minutes + (time.period ? ' ' + time.period : '');
   const label = readout + ' · ' + (main.classList.contains('focus') ? t.exit : t.expand);
   if (clock.getAttribute('aria-label') !== label) clock.setAttribute('aria-label',label);
@@ -113,13 +105,15 @@ function resize() {
   const name = active==='nixie' ? active + prefs.seconds : active;
   if (caseName === name && el('dial').width === pixels) return tick();
   caseName = name;
-  lastMinute = null;
   drawCase(prepare(el('dial'),active,pixels),active,prefs.seconds);
   live = prepare(el('hands'),active,pixels);
   tick();
 }
 function selectFace(index,remember=true) {
   active = styles[(index+styles.length)%styles.length];
+  board.reset();
+  el('flaps').hidden = active!=='flip';
+  el('hands').hidden = active==='flip';
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
   clock.classList.toggle('open-case',active==='sunburst' || active==='nixie');
@@ -245,7 +239,7 @@ nightMode();
 selectFace(Math.max(0,styles.indexOf(savedFace)),false);
 new ResizeObserver(revealFace).observe(faces);
 new ResizeObserver(resize).observe(clock);
-function resume() { lastMinute=null; tick(); keepAwake(); }
+function resume() { board.reset(); tick(); keepAwake(); }
 window.addEventListener('pageshow',resume);
 document.addEventListener('visibilitychange',resume);
 window.addEventListener('focus',resume);

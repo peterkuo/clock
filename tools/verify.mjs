@@ -56,7 +56,7 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-const { clockTime, styles, wideFace, segments, tubeLayout, wireDigits } = createRequire(import.meta.url)('../faces.js');
+const { clockTime, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn } = createRequire(import.meta.url)('../faces.js');
 
 test('midnight, noon and 24-hour rollover use the local device time', () => {
   function readAt(h,m,s,fullDay=false) {
@@ -104,6 +104,32 @@ test('segment and wire displays cover all digits and both tube layouts', () => {
     assert.deepEqual(layout,layout.map(x=>1000-x).reverse());
     assert.ok(layout.every((x,i)=>!i || x-layout[i-1] > (seconds ? 136 : 172)));
   }
+});
+
+test('the split-flap clock turns seconds and rolls six cards at midnight', () => {
+  const at = (s, fullDay=true, seconds=true) =>
+    flipReading(new Date(2026,11,31,23,59,s),fullDay,seconds);
+  assert.equal(canTurn(null,at(58)),false);
+  assert.equal(canTurn(at(58),at(59)),true);
+  assert.equal(at(59).digits,'235959');
+  assert.equal(at(60).digits,'000000');
+  assert.equal(canTurn(at(59),at(60)),true);
+  assert.equal(canTurn(at(0,true,false),at(60,true,false)),true);
+  assert.equal(at(60,false,false).digits,'1200');
+  assert.equal(at(60,false,false).period,'AM');
+});
+
+test('do not replay flaps on jumps, repeat renders or setting changes', () => {
+  const now = new Date(2026,11,18,11,59,59);
+  const next = new Date(now.getTime()+1000);
+  const start = flipReading(now,false,true);
+  const end = flipReading(next,false,true);
+  assert.equal(canTurn(start,end),true);
+  assert.equal(canTurn(start,start),false);
+  assert.equal(canTurn(end,start),false);
+  assert.equal(canTurn(start,{...end,tick:end.tick+10}),false);
+  assert.equal(canTurn(start,flipReading(next,true,true)),false);
+  assert.equal(canTurn(start,flipReading(next,false,false)),false);
 });
 
 test('a new release removes only older caches in its own scope', async () => {

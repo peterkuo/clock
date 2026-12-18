@@ -44,6 +44,77 @@ button:active { opacity:.74 }
 }
 #clock.wide { --size:min(94cqw,191cqh,1250px); aspect-ratio:2.36; border-radius:7% / 16.52% }
 #clock:active { opacity:1 }
+/* Each digit has a fixed axle and a leaf with two printed sides. */
+#flaps {
+  position:absolute; inset:9% 4% 12%; display:grid; align-items:center;
+  grid-template-columns:1fr 1fr 2.6% 1fr 1fr; gap:1.1%;
+  color:#fffdf3; pointer-events:none; container-type:size;
+}
+#flaps.with-seconds { grid-template-columns:1fr 1fr 2.3% 1fr 1fr 2.3% .74fr .74fr }
+#flaps.with-period:not(.with-seconds) { left:12% }
+.meridiem { position:absolute; right:100%; width:10%; font:bold 4.1cqw Arial,sans-serif }
+.with-seconds .meridiem { right:0; width:23%; top:0; font-size:3.8cqw }
+#flaps:not(.with-seconds) :nth-child(n+7) { display:none }
+.separator { display:grid; gap:7cqw; justify-items:center }
+.separator::before,.separator::after { content:''; width:1.75cqw; aspect-ratio:1; background:#fff6e7; border-radius:50% }
+.tile {
+  position:relative; width:100%; height:100%; container-type:size;
+  --duration:620ms; --depth:290cqh;
+  --stretch:1.05; --edge:max(1px,.8cqh);
+}
+.with-seconds .tile { --stretch:1.24 }
+.with-seconds .tile:nth-last-child(-n+2) { height:72%; --duration:480ms }
+.half,.turn,.hinge { position:absolute; inset:0 }
+.half {
+  height:50%; overflow:hidden; border-radius:8% 8% 3% 3% / 10% 10% 3% 3%;
+  background:linear-gradient(#51514e,#383836 30%,#252524);
+  box-shadow:inset 0 var(--edge) #ffffff26,inset 0 calc(-1 * var(--edge)) #0009;
+}
+.half.bottom {
+  top:50%; border-radius:3% 3% 8% 8% / 3% 3% 10% 10%;
+  background:linear-gradient(#42423f,#343432 40%,#292927);
+}
+.half::before {
+  content:attr(data-digit); position:absolute; inset:0; height:200%; display:grid; place-items:center;
+  font:bold min(151cqw,94cqh)/1 Arial, sans-serif; transform:scaleY(var(--stretch));
+}
+.bottom::before { top:-100% }
+.hinge {
+  z-index:3; top:50%; height:max(1px,1.4cqh); transform:translateY(-50%);
+  background:#0b0b0a; box-shadow:0 1px #ffffff26;
+}
+.hinge::before,.hinge::after {
+  content:''; position:absolute; width:5%; height:10cqh; left:5%; top:50%; transform:translateY(-50%);
+  border-radius:24%; box-shadow:0 1px 2px #000b;
+  background:linear-gradient(#151515,#72706a 28%,#aaa89f 37%,#414140 48%,#0d0d0d 70%,#333);
+}
+.hinge::after { left:auto; right:5% }
+.tile:has(.turn) { z-index:2 }
+.turn { z-index:1 }
+.turn .half { animation:var(--duration) linear both }
+.turn .shade { animation-name:cast-shadow }
+.turn .falling { border:1px solid #090807; box-shadow:inset 0 0 0 1px #fffee130,0 1.5cqh 4cqh #0009 }
+.turn .top { transform-origin:bottom center; animation-name:fall-front }
+.turn .bottom.falling { transform-origin:top center; animation-name:fall-back }
+@keyframes fall-front {
+  0% { transform:perspective(var(--depth)) rotateX(0); animation-timing-function:cubic-bezier(.5,0,.82,.61) }
+  49.9% { transform:perspective(var(--depth)) rotateX(-90deg); filter:brightness(.46); visibility:visible }
+  50%,100% { visibility:hidden; transform:perspective(var(--depth)) rotateX(-90deg) }
+}
+@keyframes fall-back {
+  0%,49.9% { visibility:hidden; transform:perspective(var(--depth)) rotateX(90deg) }
+  50% { visibility:visible; transform:perspective(var(--depth)) rotateX(90deg); filter:brightness(1.35);
+    animation-timing-function:cubic-bezier(.26,.32,.6,.84) }
+  88% { transform:perspective(var(--depth)) rotateX(0); filter:brightness(1) }
+  94% { transform:perspective(var(--depth)) rotateX(6deg) }
+  100% { transform:perspective(var(--depth)) rotateX(0) }
+}
+@keyframes cast-shadow {
+  0% { filter:brightness(1) }
+  50% { filter:brightness(.43) }
+  90%,100% { filter:brightness(.18) }
+}
+@media (prefers-reduced-motion:reduce) { .turn { display:none } }
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
 .dark #clock { filter:brightness(.63) }
