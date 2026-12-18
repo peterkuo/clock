@@ -1,29 +1,43 @@
 # webClock
 
-A starter counter for iPhone, iPad, Android phones and tablets, and desktop browsers. Press + or − to count. Clear resets the value. The count is kept in memory.
+[Open the local preview](http://127.0.0.1:4399/) after starting the server below, or open [offline.html](offline.html) directly in a browser.
 
-## Offline use
+A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time and date. Choose Oak, Station, Roman, Flip or LCD. No account, remote fonts, analytics or external services are required.
 
-With the page focused, use Ctrl+S, ⌘S or **? → Download offline HTML**. Open the saved file in a browser with JavaScript enabled. Download it again for updates.
+## Using the clock
 
-For iPhone and iPad, use Safari’s Share menu and Add to Home Screen. For Android phones and tablets, open Chrome’s menu and choose Install or Add to Home screen. Launch once online to cache the app.
+- Select a miniature, swipe across the clock or press the left and right arrow keys to change faces.
+- Tap the clock to hide the controls. Tap again or press Escape to return. The expand button also requests browser full screen where available.
+- Tap the moon to dim the clock. Use the sliders button to change seconds, date, 12/24-hour format, screen wake lock and language. Flip cards respect reduced motion.
+- Keeping the screen on depends on device and browser support. A lock or app switch can suspend updates. The clock reads the current device time when you return. It does not set alarms or synchronize the device clock.
 
-Automatic uses the browser’s primary language or English if unsupported. Choose from 18 languages. Only the language preference is saved locally. Analytics are disabled until configured.
+The browser stores your choices locally when available. Automatic language uses the first browser language and falls back to English if unsupported. Choose from 18 languages or open a one-visit link such as [繁體中文](http://127.0.0.1:4399/?lang=zh-TW).
+
+## Offline and home screen
+
+Press **Ctrl+S** or **⌘S** on the page, or use **? → Download offline HTML**. Open the saved webClock.html in a browser with JavaScript enabled. A single file includes every face, translation and the MIT license. Personal settings are excluded from the download. Download again for updates. Some mobile file viewers block scripts.
+
+- **iPhone and iPad** — Open the hosted site in Safari, tap Share, choose Add to Home Screen, then Add.
+- **Android phones and tablets** — Open the hosted site in Chrome, tap ⋮, then choose Install or Add to Home screen.
+
+Launch once while online to let the browser cache the app. Use the standalone file if your browser clears the cache.
 
 ## Development
 
-Use Node.js 22.15+ or 24+ and Git. Run from the project root.
+Run these commands from the project root with Node.js 22.15+ or 24+ and Git. No package installation is needed.
 
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs
+node tools/preview.mjs 4399
 ```
 
-Open [the preview](http://127.0.0.1:4173/). A different port can be passed as the last argument. After release authorization, use `node tools/publish.mjs` on clean main with the confirmed origin. Verify Pages separately.
+Change the port for a fresh local cache. Run `node tools/icons.mjs` to regenerate the three home screen icons after editing their drawing code. Rebuild and commit offline.html after changing the page, styles, scripts, translations, license or version.
+
+There is no production site configured yet. For an authorized release, confirm the GitHub destination and Pages settings, then run `node tools/publish.mjs` from a clean main branch with the correct origin. Verify the deployed page and offline file separately.
 
 ## Author and license
 
 I write under the pen name TaiOne, which sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.
 
-[MIT License](LICENSE) · [Handoff](docs/HANDOFF.md)
+Copyright © 2026 TaiOne. [MIT License](LICENSE) · [Sources and rights](docs/RIGHTS.md) · [Handoff](docs/HANDOFF.md)
