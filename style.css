@@ -1,3 +1,10 @@
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
 :root {
   font: 100%/1.5 system-ui, sans-serif;
   --ink:#302f2b; --soft:#706d65; --accent:#ae4925; --line:#32241521;
@@ -19,7 +26,7 @@
 body { margin:0; background:radial-gradient(ellipse at 35% 15%,var(--bright),transparent 85%),linear-gradient(155deg,transparent 45%,#79532309) }
 main {
   height:100vh; height:100dvh; min-height:270px;
-  padding:max(10px,env(safe-area-inset-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
+  padding:max(10px,var(--clear-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
           max(var(--gap),env(safe-area-inset-bottom),3.6dvh) max(var(--gap),env(safe-area-inset-left));
   display:grid; grid-template-rows:auto minmax(0,1fr) auto;
   grid-template-areas:"head" "clock" "picker";
@@ -154,7 +161,7 @@ canvas { display:block; width:100%; height:100% }
   header { padding:0 }
 }
 @media (orientation:landscape) and (max-height:600px) {
-  main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom)) }
+  main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,var(--clear-top)) max(7px,env(safe-area-inset-bottom)) }
   header,#faces { flex-direction:column; margin:0; padding:0 }
   header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
@@ -163,7 +170,7 @@ canvas { display:block; width:100%; height:100% }
   #faces button { width:100%; height:calc(var(--thumb) + 14px) }
   :root { --thumb:min(7vw,clamp(30px,12.5dvh - 18px,50px)) }
 }
-main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,env(safe-area-inset-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
+main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,var(--clear-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
 .focus #faces,.focus header { display:none }
 .focus #clock { --size:min(98cqw,94cqh) }
 .focus #clock.wide { --size:min(100cqw,217cqh) }

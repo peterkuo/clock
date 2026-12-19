@@ -1,6 +1,6 @@
 # webClock
 
-[Open webClock](https://peterkuo.github.io/webClock/) · [Standalone HTML](https://peterkuo.github.io/webClock/offline.html)
+[Open webClock](https://peterkuo.github.io/webClock/) · [Standalone HTML](https://peterkuo.github.io/webClock/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Oak, Red LED, Sunburst, Nixie, Station, Roman, Flip or LCD. No account, remote fonts, analytics or external services are required.
 
@@ -18,7 +18,7 @@ Automatic language uses the first browser language and falls back to English if 
 
 ## Offline and home screen
 
-Once cached, the site and Home Screen app keep their installed version. Use **? → Check and update** to install a newer release. If you leave Help during the update, reopen the app to use the new version. Clearing browser data may load a newer release.
+Once cached, the site and Home Screen app keep their installed version. Use **? → Check for updates and install** to install a newer release. If you leave Help during the update, reopen the app to use the new version. Clearing browser data may load a newer release.
 
 To keep your current version, download its offline HTML before updating. Each file stays on its original version even when online. Keep it when downloading a newer copy.
 

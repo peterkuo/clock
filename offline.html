@@ -9,6 +9,13 @@
   <title>webClock – Analog and digital desk clock</title>
   <meta name="robots" content="noindex">
   <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
 :root {
   font: 100%/1.5 system-ui, sans-serif;
   --ink:#302f2b; --soft:#706d65; --accent:#ae4925; --line:#32241521;
@@ -30,7 +37,7 @@
 body { margin:0; background:radial-gradient(ellipse at 35% 15%,var(--bright),transparent 85%),linear-gradient(155deg,transparent 45%,#79532309) }
 main {
   height:100vh; height:100dvh; min-height:270px;
-  padding:max(10px,env(safe-area-inset-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
+  padding:max(10px,var(--clear-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
           max(var(--gap),env(safe-area-inset-bottom),3.6dvh) max(var(--gap),env(safe-area-inset-left));
   display:grid; grid-template-rows:auto minmax(0,1fr) auto;
   grid-template-areas:"head" "clock" "picker";
@@ -165,7 +172,7 @@ canvas { display:block; width:100%; height:100% }
   header { padding:0 }
 }
 @media (orientation:landscape) and (max-height:600px) {
-  main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-bottom)) }
+  main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,var(--clear-top)) max(7px,env(safe-area-inset-bottom)) }
   header,#faces { flex-direction:column; margin:0; padding:0 }
   header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
@@ -174,7 +181,7 @@ canvas { display:block; width:100%; height:100% }
   #faces button { width:100%; height:calc(var(--thumb) + 14px) }
   :root { --thumb:min(7vw,clamp(30px,12.5dvh - 18px,50px)) }
 }
-main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,env(safe-area-inset-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
+main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,var(--clear-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
 .focus #faces,.focus header { display:none }
 .focus #clock { --size:min(98cqw,94cqh) }
 .focus #clock.wide { --size:min(100cqw,217cqh) }
@@ -307,7 +314,7 @@ const messages = {
     "led": "Red LED",
     "nixie": "Nixie tubes",
     "sunburst": "Sunburst",
-    "checkUpdate": "Check and update",
+    "checkUpdate": "Check for updates and install",
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
@@ -344,7 +351,7 @@ const messages = {
     "led": "紅色 LED",
     "nixie": "輝光管",
     "sunburst": "放射鐘",
-    "checkUpdate": "檢查並更新",
+    "checkUpdate": "檢查更新並安裝",
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
@@ -381,7 +388,7 @@ const messages = {
     "led": "红色 LED",
     "nixie": "辉光管",
     "sunburst": "放射钟",
-    "checkUpdate": "检查并更新",
+    "checkUpdate": "检查更新并安装",
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
@@ -418,7 +425,7 @@ const messages = {
     "led": "赤色 LED",
     "nixie": "ニキシー管",
     "sunburst": "放射時計",
-    "checkUpdate": "更新を確認して適用",
+    "checkUpdate": "更新を確認してインストール",
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
@@ -455,7 +462,7 @@ const messages = {
     "led": "빨간 LED",
     "nixie": "닉시관",
     "sunburst": "햇살",
-    "checkUpdate": "확인 후 업데이트",
+    "checkUpdate": "업데이트 확인 및 설치",
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
@@ -529,7 +536,7 @@ const messages = {
     "led": "LED vermelho",
     "nixie": "Tubos Nixie",
     "sunburst": "Sol",
-    "checkUpdate": "Verificar e atualizar",
+    "checkUpdate": "Verificar e instalar atualizações",
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
@@ -566,7 +573,7 @@ const messages = {
     "led": "LED rouge",
     "nixie": "Tubes Nixie",
     "sunburst": "Soleil",
-    "checkUpdate": "Vérifier et mettre à jour",
+    "checkUpdate": "Rechercher et installer les mises à jour",
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
@@ -603,7 +610,7 @@ const messages = {
     "led": "Rote LED",
     "nixie": "Nixie-Röhren",
     "sunburst": "Strahlenuhr",
-    "checkUpdate": "Prüfen und aktualisieren",
+    "checkUpdate": "Updates suchen und installieren",
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
@@ -640,7 +647,7 @@ const messages = {
     "led": "LED rosso",
     "nixie": "Tubi Nixie",
     "sunburst": "Raggiera",
-    "checkUpdate": "Verifica e aggiorna",
+    "checkUpdate": "Cerca e installa aggiornamenti",
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
@@ -677,7 +684,7 @@ const messages = {
     "led": "Красный LED",
     "nixie": "Газоразрядные индикаторы",
     "sunburst": "Лучи",
-    "checkUpdate": "Проверить и обновить",
+    "checkUpdate": "Проверить и установить обновления",
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
@@ -714,7 +721,7 @@ const messages = {
     "led": "Kırmızı LED",
     "nixie": "Nixie tüpleri",
     "sunburst": "Güneş ışınları",
-    "checkUpdate": "Kontrol et ve güncelle",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
@@ -751,7 +758,7 @@ const messages = {
     "led": "LED أحمر",
     "nixie": "أنابيب نيكسي",
     "sunburst": "أشعة الشمس",
-    "checkUpdate": "تحقّق وحدّث",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
@@ -788,7 +795,7 @@ const messages = {
     "led": "लाल LED",
     "nixie": "निक्सी ट्यूब",
     "sunburst": "सूर्य किरणें",
-    "checkUpdate": "जाँचें और अपडेट करें",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
@@ -825,7 +832,7 @@ const messages = {
     "led": "লাল LED",
     "nixie": "নিক্সি টিউব",
     "sunburst": "সূর্যরশ্মি",
-    "checkUpdate": "যাচাই করে আপডেট করুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
@@ -862,7 +869,7 @@ const messages = {
     "led": "LED merah",
     "nixie": "Tabung Nixie",
     "sunburst": "Sinar matahari",
-    "checkUpdate": "Periksa dan perbarui",
+    "checkUpdate": "Periksa dan instal pembaruan",
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
@@ -899,7 +906,7 @@ const messages = {
     "led": "LED đỏ",
     "nixie": "Ống Nixie",
     "sunburst": "Tia nắng",
-    "checkUpdate": "Kiểm tra và cập nhật",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
@@ -936,7 +943,7 @@ const messages = {
     "led": "LED สีแดง",
     "nixie": "หลอดนิกซี",
     "sunburst": "รัศมี",
-    "checkUpdate": "ตรวจสอบและอัปเดต",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",

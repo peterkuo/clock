@@ -1,5 +1,11 @@
 # webClock 接手紀錄
 
+## 手動更新與頂端檢查
+
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。
+
+Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
+
 2026-12-19。獨立 Git，main，首次發布版本 v001。先讀 AGENTS.md、README.md、docs/RIGHTS.md，核對 git status -sb 與 git log -5 --oneline。
 
 ## 共用測試清單
@@ -19,7 +25,7 @@ webClock 已登記在 webapp-kit 的 webApps.html，和其他 App 共用一份�
 ## 結構與操作
 
 - index.html、style.css 管理版面與原生對話框。faces.js 以 Canvas 分層畫固定外殼和讀數。翻頁款用 makeFlipBoard 管理常駐數字與變動中的葉片，style.css 以透視和陰影表現正反兩面，縮圖仍為靜態。輝光管用玻璃封口、支架、疊放電極、橘色放電光與前方蜂巢網，較小的畫布省略密網以免干擾。紅色 LED 用同一批筆段分層畫紅暈及亮芯。app.js 按裝置時間對齊秒或分鐘，分頁恢復時重新讀取。設定存在 webClock.*，儲存失敗仍可使用。locales.js 有 18 語系。網址、手動選擇、首選語言、英文依序決定顯示語言。
-- version.js 供畫面與手動檢查版號使用。sw.js 使用 scope 專屬的 manual 快取，初次快取後僅在問號按「檢查並更新」才查版。整批成功後若仍在說明視窗就重新載入，已離開說明則下次開啟套用。下載的 HTML 固定在原版。新增資源時同步核對 sw.js、tools/preview.mjs 與打包。主畫面圖示由 node tools/icons.mjs 重建。
+- version.js 供畫面與手動檢查版號使用。sw.js 使用 scope 專屬的 manual 快取，初次快取後僅在問號按「檢查更新並安裝」才查版。整批成功後若仍在說明視窗就重新載入，已離開說明則下次開啟套用。下載的 HTML 固定在原版。新增資源時同步核對 sw.js、tools/preview.mjs 與打包。主畫面圖示由 node tools/icons.mjs 重建。
 - 在根目錄執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`、`node tools/preview.mjs 4404`。單獨預覽用 http://127.0.0.1:4404/ ，共用清單的 Local 連結由清單服務直接提供。同版本反覆開發可改用新連接埠避免舊快取。download.js 的快捷鍵與問號連結下載 offline.html 為 webClock.html。保留單檔與 MIT 全文，勿手改成品。
 
 ## 驗證
