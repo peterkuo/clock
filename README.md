@@ -2,14 +2,14 @@
 
 [Open webClock](https://peterkuo.github.io/webClock/) · [Standalone HTML](https://peterkuo.github.io/webClock/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
-A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Oak, Red LED, Sunburst, Nixie, Station, Roman, Flip or LCD. No account, remote fonts, analytics or external services are required.
+A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Oak, Red LED, Sunburst, Nixie, Station, Flip, Roman or LCD. No account, remote fonts, analytics or external services are required.
 
 ## Using the clock
 
 - Select a miniature, swipe across the clock or press the left and right arrow keys to change faces.
 - Red LED, Nixie and Flip use a pure black background at both brightness levels. Turn off seconds for four large digits. Open a preview such as [Red LED](https://peterkuo.github.io/webClock/?face=led) without changing the last face you picked.
 - Tap the clock to hide the controls. Tap again or press Escape to return. The expand button also requests browser full screen where available.
-- Tap the moon to dim the clock. Use the sliders button to change seconds, 12/24-hour format, screen wake lock and language. The [flip clock](https://peterkuo.github.io/webClock/?face=flip) turns only the digits that change. With seconds off, it turns once a minute. Reduced motion switches digits instantly.
+- Tap the moon to dim the clock. Use the sliders button to change seconds, 12/24-hour format, screen wake lock and language. The [flip clock](https://peterkuo.github.io/webClock/?face=flip) turns only the digits that change. With seconds off, it turns once a minute. With reduced motion enabled, the cards make a shorter, flat fold without perspective or rebound.
 - Keeping the screen on depends on device and browser support. A lock or app switch can suspend updates. The clock reads the current device time when you return. It does not set alarms or synchronize the device clock.
 
 The browser stores your choices locally when available. The hosted site uses [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), which logs IP addresses for security. The standalone HTML works without network requests.

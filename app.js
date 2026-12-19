@@ -79,11 +79,12 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 
 const board = makeFlipBoard(el('flaps'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-reducedMotion.addEventListener('change',()=>tick());
+reducedMotion.addEventListener('change',()=>{ board.reset(); tick(); });
 function render(now) {
   const time = clockTime(now,prefs.format);
   if (active==='flip') {
-    board.update(now,prefs.format,prefs.seconds,reducedMotion.matches || document.hidden);
+    if (document.hidden) board.reset();
+    else board.update(now,prefs.format,prefs.seconds,reducedMotion.matches);
   } else {
     live.clearRect(0,0,1000,1000);
     drawTime(live,active,time,prefs.seconds);

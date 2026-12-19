@@ -83,11 +83,11 @@ button:active { opacity:.74 }
 .separator::before,.separator::after { content:''; width:1.75cqw; aspect-ratio:1; background:#fff6e7; border-radius:50% }
 .tile {
   position:relative; width:100%; height:100%; container-type:size;
-  --duration:620ms; --depth:290cqh;
+  --depth:330cqh;
   --stretch:1.05; --edge:max(1px,.8cqh);
 }
 .with-seconds .tile { --stretch:1.24 }
-.with-seconds .tile:nth-last-child(-n+2) { height:72%; --duration:480ms }
+.with-seconds .tile:nth-last-child(-n+2) { height:72% }
 .half,.turn,.hinge { position:absolute; inset:0 }
 .half {
   height:50%; overflow:hidden; border-radius:8% 8% 3% 3% / 10% 10% 3% 3%;
@@ -115,30 +115,17 @@ button:active { opacity:.74 }
 .hinge::after { left:auto; right:5% }
 .tile:has(.turn) { z-index:2 }
 .turn { z-index:1 }
-.turn .half { animation:var(--duration) linear both }
-.turn .shade { animation-name:cast-shadow }
-.turn .falling { border:1px solid #090807; box-shadow:inset 0 0 0 1px #fffee130,0 1.5cqh 4cqh #0009 }
-.turn .top { transform-origin:bottom center; animation-name:fall-front }
-.turn .bottom.falling { transform-origin:top center; animation-name:fall-back }
-@keyframes fall-front {
-  0% { transform:perspective(var(--depth)) rotateX(0); animation-timing-function:cubic-bezier(.5,0,.82,.61) }
-  49.9% { transform:perspective(var(--depth)) rotateX(-90deg); filter:brightness(.46); visibility:visible }
-  50%,100% { visibility:hidden; transform:perspective(var(--depth)) rotateX(-90deg) }
+.turn .half::after {
+  content:''; position:absolute; inset:0;
+  background:rgba(0,0,0,var(--dim,0)); border-radius:inherit
 }
-@keyframes fall-back {
-  0%,49.9% { visibility:hidden; transform:perspective(var(--depth)) rotateX(90deg) }
-  50% { visibility:visible; transform:perspective(var(--depth)) rotateX(90deg); filter:brightness(1.35);
-    animation-timing-function:cubic-bezier(.26,.32,.6,.84) }
-  88% { transform:perspective(var(--depth)) rotateX(0); filter:brightness(1) }
-  94% { transform:perspective(var(--depth)) rotateX(6deg) }
-  100% { transform:perspective(var(--depth)) rotateX(0) }
+.turn .falling {
+  z-index:1; transform-origin:bottom center;
+  box-shadow:inset 0 var(--edge) #ffffff32, inset 0 calc(-1 * var(--edge)) #080806,
+    0 1.5cqh 3.5cqh #0009
 }
-@keyframes cast-shadow {
-  0% { filter:brightness(1) }
-  50% { filter:brightness(.43) }
-  90%,100% { filter:brightness(.18) }
-}
-@media (prefers-reduced-motion:reduce) { .turn { display:none } }
+.turn .bottom.falling { transform-origin:top center }
+.turn.flat .falling { box-shadow:none }
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
 .dark #clock { filter:brightness(.63) }
@@ -1011,7 +998,7 @@ function updateInstallName(code) {
 <script>
 'use strict';
 
-const styles = ['oak', 'led', 'sunburst', 'nixie', 'station', 'roman', 'flip', 'lcd'];
+const styles = ['oak', 'led', 'sunburst', 'nixie', 'station', 'flip', 'roman', 'lcd'];
 const wideFace = name => ['flip','lcd','led','nixie'].includes(name);
 const tau = 2 * Math.PI;
 
@@ -1250,6 +1237,21 @@ function canTurn(previous,next) {
     previous.digits.length === next.digits.length && !!previous.period === !!next.period;
 }
 
+// Both halves follow the same axle. The old face rotates toward the viewer;
+// after the edge passes the axle the new face falls into the bottom slot.
+function flapPose(progress, reduced) {
+  if (reduced) {
+    // A short, flat fold with no perspective, light flash or rebound.
+    return {back:progress >= .5, scale:Math.abs(1 - progress*2), shade:0};
+  }
+  const fall = Math.min(1, progress / .87);
+  const angle = 180 * fall * (.58 + .42 * fall);
+  const back = angle >= 90;
+  const rebound = 4 * Math.sin(Math.PI * Math.max(0, progress - .87) / .13);
+  const tilt = back ? 180 - angle + rebound : -angle;
+  return {back, tilt, shade:Math.sin(Math.abs(tilt) * Math.PI / 180)};
+}
+
 function makeFlipBoard(board) {
   const part = (name,digit='') => {
     const node = document.createElement('span');
@@ -1267,34 +1269,72 @@ function makeFlipBoard(board) {
     board.append(tile);
     tiles.push(tile);
   }
-  let previous;
-  function reset() {
-    previous = null;
-    for (const tile of tiles) tile.querySelector('.turn')?.remove();
+  let previous, frame;
+  const moving = [];
+  function stop() {
+    cancelAnimationFrame(frame);
+    for (const {turn} of moving) turn.remove();
+    moving.length = 0;
   }
-  function update(now,fullDay,seconds,reduce) {
+  function reset() {
+    stop();
+    previous = null;
+  }
+  function draw(timestamp) {
+    for (let i=moving.length-1;i>=0;i--) {
+      const card = moving[i];
+      const {turn, leaf, shade, start, duration, digit, reduced} = card;
+      const progress = Math.max(0, (timestamp - start) / duration);
+      if (progress >= 1) {
+        turn.remove();
+        moving.splice(i,1);
+        continue;
+      }
+      const pose = flapPose(progress,reduced);
+      if (pose.back && !card.flipped) {
+        leaf.className = 'half bottom falling';
+        leaf.dataset.digit = digit;
+        card.flipped = true;
+      }
+      // Explicit transforms avoid relying on interpolated visibility and
+      // simultaneous CSS animation start/end events in the compositor.
+      leaf.style.transform = reduced
+        ? 'scaleY(' + pose.scale + ')'
+        : 'perspective(var(--depth)) rotateX(' + pose.tilt + 'deg)';
+      if (!reduced) {
+        leaf.style.setProperty('--dim', pose.shade * (pose.back ? .24 : .55));
+        shade.style.setProperty('--dim', pose.shade * .66);
+      }
+    }
+    if (moving.length) frame = requestAnimationFrame(draw);
+  }
+  function update(now,fullDay,seconds,reduced) {
     const next = flipReading(now,fullDay,seconds);
-    const animate = !reduce && canTurn(previous,next);
+    if (previous && previous.tick===next.tick && previous.digits===next.digits &&
+        previous.period===next.period) return;
+    stop();
+    const animate = canTurn(previous,next);
+    const start = performance.now();
     board.classList.toggle('with-seconds',seconds);
     board.classList.toggle('with-period',!fullDay);
     period.textContent = next.period;
     for (const [i,tile] of tiles.entries()) {
       const digit = next.digits[i] || '';
       const old = previous?.digits[i] || '';
-      if (digit && digit===old && !reduce) continue;
-      tile.querySelector('.turn')?.remove();
+      if (previous && digit===old) continue;
       tile.children[0].dataset.digit = tile.children[1].dataset.digit = digit;
-      if (!digit || !animate || digit===old) continue;
+      if (!digit || !animate) continue;
 
-      // New upper card behind the old front. The reverse of the falling
-      // leaf carries the lower half of the new digit over the old bottom.
-      const turn = part('turn');
-      const back = part('half bottom falling',digit);
-      turn.append(part('half bottom shade',old),part('half top falling',old),back);
-      back.onanimationend = () => turn.remove();
+      const turn = part(reduced ? 'turn flat' : 'turn');
+      const shade = part('half bottom shade',old);
+      const leaf = part('half top falling',old);
+      turn.append(shade,leaf);
       tile.append(turn);
+      const duration = reduced ? 300 : i<4 ? 640 : 540;
+      moving.push({turn,leaf,shade,start,duration,digit,reduced});
     }
     previous = next;
+    if (moving.length) draw(start);
   }
   return {reset,update};
 }
@@ -1705,11 +1745,12 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 
 const board = makeFlipBoard(el('flaps'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-reducedMotion.addEventListener('change',()=>tick());
+reducedMotion.addEventListener('change',()=>{ board.reset(); tick(); });
 function render(now) {
   const time = clockTime(now,prefs.format);
   if (active==='flip') {
-    board.update(now,prefs.format,prefs.seconds,reducedMotion.matches || document.hidden);
+    if (document.hidden) board.reset();
+    else board.update(now,prefs.format,prefs.seconds,reducedMotion.matches);
   } else {
     live.clearRect(0,0,1000,1000);
     drawTime(live,active,time,prefs.seconds);

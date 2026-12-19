@@ -119,6 +119,48 @@ test('segment and wire displays cover all digits and both tube layouts', () => {
   }
 });
 
+test('the picker alternates analog and digital faces in swipe order', () => {
+  assert.deepEqual(styles,['oak','led','sunburst','nixie','station','flip','roman','lcd']);
+  assert.ok(styles.every((name,i)=>wideFace(name) === (i%2===1)));
+});
+
+test('both motion settings turn a single leaf through the hinge and clean up', () => {
+  const element = () => ({
+    dataset:{}, style:{setProperty(){}}, children:[], classList:{toggle(){}},
+    append(...nodes) { this.children.push(...nodes); for (const n of nodes) n.parent = this; },
+    remove() { this.parent.children = this.parent.children.filter(n=>n!==this); }
+  });
+  let draw;
+  const create = runInNewContext(read('faces.js')+'\nmakeFlipBoard', {
+    document:{createElement:element}, performance:{now:()=>0},
+    requestAnimationFrame(fn) { draw=fn; }, cancelAnimationFrame() { draw=null; }
+  });
+  for (const reduced of [false,true]) {
+    const root = element();
+    const board = create(root);
+    const tick = s=>board.update(new Date(2026,0,1,12,34,s),true,true,reduced);
+    tick(1);
+    tick(2);
+    const tile = root.children.at(-1);
+    const leaf = tile.children[3].children[1];
+    const duration = reduced ? 300 : 540;
+    draw(duration*.3);
+    assert.equal(leaf.dataset.digit,'1');
+    assert.equal(leaf.className,'half top falling');
+    assert.match(leaf.style.transform,reduced ? /^scaleY\(0\.4\)$/ : /rotateX\(-/);
+    tick(2); // A resize in the same second must not interrupt the turn.
+    draw(duration*.8);
+    assert.equal(leaf.dataset.digit,'2');
+    assert.equal(leaf.className,'half bottom falling');
+    draw(duration);
+    assert.equal(tile.children.length,3);
+    tick(3);
+    board.reset();
+    assert.equal(draw,null);
+    assert.equal(tile.children.length,3);
+  }
+});
+
 test('the split-flap clock turns seconds and rolls six cards at midnight', () => {
   const at = (s, fullDay=true, seconds=true) =>
     flipReading(new Date(2026,11,31,23,59,s),fullDay,seconds);

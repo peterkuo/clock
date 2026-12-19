@@ -1,6 +1,6 @@
 'use strict';
 
-const styles = ['oak', 'led', 'sunburst', 'nixie', 'station', 'roman', 'flip', 'lcd'];
+const styles = ['oak', 'led', 'sunburst', 'nixie', 'station', 'flip', 'roman', 'lcd'];
 const wideFace = name => ['flip','lcd','led','nixie'].includes(name);
 const tau = 2 * Math.PI;
 
@@ -239,6 +239,21 @@ function canTurn(previous,next) {
     previous.digits.length === next.digits.length && !!previous.period === !!next.period;
 }
 
+// Both halves follow the same axle. The old face rotates toward the viewer;
+// after the edge passes the axle the new face falls into the bottom slot.
+function flapPose(progress, reduced) {
+  if (reduced) {
+    // A short, flat fold with no perspective, light flash or rebound.
+    return {back:progress >= .5, scale:Math.abs(1 - progress*2), shade:0};
+  }
+  const fall = Math.min(1, progress / .87);
+  const angle = 180 * fall * (.58 + .42 * fall);
+  const back = angle >= 90;
+  const rebound = 4 * Math.sin(Math.PI * Math.max(0, progress - .87) / .13);
+  const tilt = back ? 180 - angle + rebound : -angle;
+  return {back, tilt, shade:Math.sin(Math.abs(tilt) * Math.PI / 180)};
+}
+
 function makeFlipBoard(board) {
   const part = (name,digit='') => {
     const node = document.createElement('span');
@@ -256,34 +271,72 @@ function makeFlipBoard(board) {
     board.append(tile);
     tiles.push(tile);
   }
-  let previous;
-  function reset() {
-    previous = null;
-    for (const tile of tiles) tile.querySelector('.turn')?.remove();
+  let previous, frame;
+  const moving = [];
+  function stop() {
+    cancelAnimationFrame(frame);
+    for (const {turn} of moving) turn.remove();
+    moving.length = 0;
   }
-  function update(now,fullDay,seconds,reduce) {
+  function reset() {
+    stop();
+    previous = null;
+  }
+  function draw(timestamp) {
+    for (let i=moving.length-1;i>=0;i--) {
+      const card = moving[i];
+      const {turn, leaf, shade, start, duration, digit, reduced} = card;
+      const progress = Math.max(0, (timestamp - start) / duration);
+      if (progress >= 1) {
+        turn.remove();
+        moving.splice(i,1);
+        continue;
+      }
+      const pose = flapPose(progress,reduced);
+      if (pose.back && !card.flipped) {
+        leaf.className = 'half bottom falling';
+        leaf.dataset.digit = digit;
+        card.flipped = true;
+      }
+      // Explicit transforms avoid relying on interpolated visibility and
+      // simultaneous CSS animation start/end events in the compositor.
+      leaf.style.transform = reduced
+        ? 'scaleY(' + pose.scale + ')'
+        : 'perspective(var(--depth)) rotateX(' + pose.tilt + 'deg)';
+      if (!reduced) {
+        leaf.style.setProperty('--dim', pose.shade * (pose.back ? .24 : .55));
+        shade.style.setProperty('--dim', pose.shade * .66);
+      }
+    }
+    if (moving.length) frame = requestAnimationFrame(draw);
+  }
+  function update(now,fullDay,seconds,reduced) {
     const next = flipReading(now,fullDay,seconds);
-    const animate = !reduce && canTurn(previous,next);
+    if (previous && previous.tick===next.tick && previous.digits===next.digits &&
+        previous.period===next.period) return;
+    stop();
+    const animate = canTurn(previous,next);
+    const start = performance.now();
     board.classList.toggle('with-seconds',seconds);
     board.classList.toggle('with-period',!fullDay);
     period.textContent = next.period;
     for (const [i,tile] of tiles.entries()) {
       const digit = next.digits[i] || '';
       const old = previous?.digits[i] || '';
-      if (digit && digit===old && !reduce) continue;
-      tile.querySelector('.turn')?.remove();
+      if (previous && digit===old) continue;
       tile.children[0].dataset.digit = tile.children[1].dataset.digit = digit;
-      if (!digit || !animate || digit===old) continue;
+      if (!digit || !animate) continue;
 
-      // New upper card behind the old front. The reverse of the falling
-      // leaf carries the lower half of the new digit over the old bottom.
-      const turn = part('turn');
-      const back = part('half bottom falling',digit);
-      turn.append(part('half bottom shade',old),part('half top falling',old),back);
-      back.onanimationend = () => turn.remove();
+      const turn = part(reduced ? 'turn flat' : 'turn');
+      const shade = part('half bottom shade',old);
+      const leaf = part('half top falling',old);
+      turn.append(shade,leaf);
       tile.append(turn);
+      const duration = reduced ? 300 : i<4 ? 640 : 540;
+      moving.push({turn,leaf,shade,start,duration,digit,reduced});
     }
     previous = next;
+    if (moving.length) draw(start);
   }
   return {reset,update};
 }
