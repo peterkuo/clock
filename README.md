@@ -2,7 +2,11 @@
 
 [Open webClock](https://peterkuo.github.io/webClock/) · [Standalone HTML](https://peterkuo.github.io/webClock/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
-A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Oak, Red LED, Sunburst, Nixie, Station, Flip, Roman or LCD. No account, remote fonts, analytics or external services are required.
+A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Oak, Red LED, Sunburst, Nixie, Station, Flip, Roman or LCD. No account or remote fonts are required.
+
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webClock/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Using the clock
 
