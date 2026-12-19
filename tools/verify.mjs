@@ -143,18 +143,40 @@ test('both motion settings turn a single leaf through the hinge and clean up', (
     tick(2);
     const tile = root.children.at(-1);
     const leaf = tile.children[3].children[1];
-    const duration = reduced ? 300 : 540;
+    const duration = reduced ? 400 : 800;
     draw(duration*.3);
     assert.equal(leaf.dataset.digit,'1');
     assert.equal(leaf.className,'half top falling');
     assert.match(leaf.style.transform,reduced ? /^scaleY\(0\.4\)$/ : /rotateX\(-/);
+    if (!reduced) {
+      // At least 220 ms around the hinge should visibly show the edge.
+      for (const ms of [305,415,525]) {
+        draw(ms);
+        const tilt = parseFloat(leaf.style.transform.split('rotateX(')[1]);
+        assert.ok(Math.abs(tilt)>60, 'visible edge at '+ms+' ms');
+      }
+    }
     tick(2); // A resize in the same second must not interrupt the turn.
     draw(duration*.8);
     assert.equal(leaf.dataset.digit,'2');
     assert.equal(leaf.className,'half bottom falling');
+    draw(duration-1);
+    assert.equal(tile.children.length,4);
     draw(duration);
     assert.equal(tile.children.length,3);
-    tick(3);
+    tick(59);
+    tick(60);
+    const minute = root.children[5];
+    draw(duration);
+    assert.equal(tile.children.length,3);
+    assert.equal(minute.children.length,reduced ? 3 : 4);
+    if (!reduced) {
+      draw(899);
+      assert.equal(minute.children.length,4);
+      draw(900);
+      assert.equal(minute.children.length,3);
+    }
+    tick(61);
     board.reset();
     assert.equal(draw,null);
     assert.equal(tile.children.length,3);

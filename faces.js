@@ -246,10 +246,12 @@ function flapPose(progress, reduced) {
     // A short, flat fold with no perspective, light flash or rebound.
     return {back:progress >= .5, scale:Math.abs(1 - progress*2), shade:0};
   }
-  const fall = Math.min(1, progress / .87);
-  const angle = 180 * fall * (.58 + .42 * fall);
+  // Ease out of the latch, keep the middle of the turn readable, then
+  // accelerate into the stop. The last 9% is a single small rebound.
+  const fall = Math.min(1, progress / .91);
+  const angle = 180 * (fall + .07 * (fall**8 + (1-fall)**8 - 1));
   const back = angle >= 90;
-  const rebound = 4 * Math.sin(Math.PI * Math.max(0, progress - .87) / .13);
+  const rebound = 5 * Math.sin(Math.PI * Math.max(0, progress - .91) / .09);
   const tilt = back ? 180 - angle + rebound : -angle;
   return {back, tilt, shade:Math.sin(Math.abs(tilt) * Math.PI / 180)};
 }
@@ -304,8 +306,9 @@ function makeFlipBoard(board) {
         ? 'scaleY(' + pose.scale + ')'
         : 'perspective(var(--depth)) rotateX(' + pose.tilt + 'deg)';
       if (!reduced) {
-        leaf.style.setProperty('--dim', pose.shade * (pose.back ? .24 : .55));
-        shade.style.setProperty('--dim', pose.shade * .66);
+        turn.style.setProperty('--rotation', (pose.back ? pose.tilt - 180 : pose.tilt) + 'deg');
+        leaf.style.setProperty('--dim', pose.shade * (pose.back ? .08 : .42));
+        shade.style.setProperty('--dim', pose.shade * .58);
       }
     }
     if (moving.length) frame = requestAnimationFrame(draw);
@@ -332,7 +335,7 @@ function makeFlipBoard(board) {
       const leaf = part('half top falling',old);
       turn.append(shade,leaf);
       tile.append(turn);
-      const duration = reduced ? 300 : i<4 ? 640 : 540;
+      const duration = reduced ? 400 : i<4 ? 900 : 800;
       moving.push({turn,leaf,shade,start,duration,digit,reduced});
     }
     previous = next;

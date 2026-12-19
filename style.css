@@ -57,7 +57,7 @@ button:active { opacity:.74 }
 #clock:active { opacity:1 }
 /* Each digit has a fixed axle and a leaf with two printed sides. */
 #flaps {
-  position:absolute; inset:9% 4% 12%; display:grid; align-items:center;
+  position:absolute; inset:9% 4% 12%; display:grid; align-items:center; direction:ltr;
   grid-template-columns:1fr 1fr 2.6% 1fr 1fr; gap:1.1%;
   color:#fffdf3; pointer-events:none; container-type:size;
 }
@@ -70,11 +70,13 @@ button:active { opacity:.74 }
 .separator::before,.separator::after { content:''; width:1.75cqw; aspect-ratio:1; background:#fff6e7; border-radius:50% }
 .tile {
   position:relative; width:100%; height:100%; container-type:size;
-  --depth:330cqh;
+  --depth:705cqh; --pivot:22%;
   --stretch:1.05; --edge:max(1px,.8cqh);
 }
-.with-seconds .tile { --stretch:1.24 }
-.with-seconds .tile:nth-last-child(-n+2) { height:72% }
+/* Aim each pair toward its inner gap so the moving edges stay apart. */
+.tile:nth-child(3n+2) { --pivot:78% }
+.with-seconds .tile { --depth:480cqh; --stretch:1.24 }
+.with-seconds .tile:nth-last-child(-n+2) { --depth:360cqh; height:72% }
 .half,.turn,.hinge { position:absolute; inset:0 }
 .half {
   height:50%; overflow:hidden; border-radius:8% 8% 3% 3% / 10% 10% 3% 3%;
@@ -101,17 +103,27 @@ button:active { opacity:.74 }
 }
 .hinge::after { left:auto; right:5% }
 .tile:has(.turn) { z-index:2 }
-.turn { z-index:1 }
+/* The thin outer edge stays visible when the printed side is edge-on.
+   Put it above the axle and rotate it with the leaf, even across the side swap. */
+.turn:not(.flat)::after {
+  content:''; position:absolute; z-index:4;
+  --thickness:max(1.5px,1.55cqh);
+  inset-inline:3%; top:calc(50% - var(--thickness) / 2); height:var(--thickness);
+  border-radius:30% / 45%;
+  background:linear-gradient(#d0cec1,#77766e 36%,#494844 65%,#141412);
+  transform-origin:var(--pivot) center;
+  transform:perspective(var(--depth)) rotateX(var(--rotation)) translateY(-50cqh) rotateX(90deg);
+}
 .turn .half::after {
   content:''; position:absolute; inset:0;
   background:rgba(0,0,0,var(--dim,0)); border-radius:inherit
 }
 .turn .falling {
-  z-index:1; transform-origin:bottom center;
-  box-shadow:inset 0 var(--edge) #ffffff32, inset 0 calc(-1 * var(--edge)) #080806,
-    0 1.5cqh 3.5cqh #0009
+  z-index:1; transform-origin:var(--pivot) bottom;
+  box-shadow:inset 0 var(--edge) #ffffff45, inset 0 calc(-1 * var(--edge)) #080806,
+    0 2cqh 4cqh #000b
 }
-.turn .bottom.falling { transform-origin:top center }
+.turn .bottom.falling { transform-origin:var(--pivot) top }
 .turn.flat .falling { box-shadow:none }
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
