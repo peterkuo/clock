@@ -18,7 +18,7 @@ Automatic language uses the first browser language and falls back to English if 
 
 ## Offline and home screen
 
-Once cached, the site and Home Screen app keep their installed version. Use **? → Check for updates and install** to install a newer release. If you leave Help during the update, reopen the app to use the new version. Clearing browser data may load a newer release.
+Browser tabs check for a new release each time you open or reload the page. An installed app keeps a separate copy. Use **? → Check for updates and install** in the installed app to upgrade it. If you have work in progress, reopen the app after finishing. Both modes can use their last complete copy offline. Clearing site data can remove cached versions.
 
 To keep your current version, download its offline HTML before updating. Each file stays on its original version even when online. Keep it when downloading a newer copy.
 
