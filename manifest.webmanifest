@@ -1,6 +1,6 @@
 {
-  "name": "webClock",
-  "short_name": "webClock",
+  "name": "Clock",
+  "short_name": "Clock",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
@@ -18,5 +18,6 @@
       "sizes": "512x512",
       "type": "image/png"
     }
-  ]
+  ],
+  "dir": "ltr"
 }

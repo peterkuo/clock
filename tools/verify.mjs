@@ -1,3 +1,4 @@
+import { homeFiles } from './home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -233,5 +234,13 @@ test('only a click checks for updates and leaving Help prevents a reload', async
     assert.equal(checks,1);
     assert.equal(reloads,busy ? 0 : 1);
     assert.equal(elements.updateStatus.textContent,messages.en.updated);
+  }
+});
+
+test('all localized install files match the directory and are cached', () => {
+  const worker = read('sw.js');
+  for (const [file, contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file), contents, file);
+    assert.ok(worker.includes("'./" + file + "'"), file);
   }
 });
