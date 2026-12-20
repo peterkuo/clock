@@ -32,20 +32,27 @@ el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
 for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
 
+const portrait = matchMedia('(orientation: portrait)');
+const thumbnailTime = clockTime(new Date(2000,0,1,10,9,33),true);
 for (const [index,name] of styles.entries()) {
   const button = document.createElement('button');
   const sample = document.createElement('span');
   if (name==='minimal') {
     const preview = makeMinimal();
-    preview.update(clockTime(new Date(2000,0,1,12,34),true),true);
     sample.className = 'sample minimal';
+    const updatePreview = () => {
+      sample.classList.toggle('wide', !portrait.matches);
+      preview.update(thumbnailTime,portrait.matches);
+    };
+    updatePreview();
+    portrait.addEventListener('change',updatePreview);
     sample.append(preview.svg);
   } else {
     const canvas = document.createElement('canvas');
     sample.className = 'sample' + (wideFace(name) ? ' wide' : '');
     const c = prepare(canvas,name,180);
     drawCase(c,name);
-    drawTime(c,name,clockTime(new Date(2000,0,1,10,9,33),true),!wideFace(name));
+    drawTime(c,name,thumbnailTime,!wideFace(name));
     sample.append(canvas);
   }
   button.append(sample);
@@ -86,7 +93,6 @@ window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 
 const minimal = makeMinimal();
 clock.append(minimal.svg);
-const portrait = matchMedia('(orientation: portrait)');
 portrait.addEventListener('change',()=>{ if (active==='minimal') tick(); });
 const board = makeFlipBoard(el('flaps'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
