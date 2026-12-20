@@ -1,5 +1,28 @@
 'use strict';
 
+// If the script was unavailable at startup, retry when history is opened.
+const historyMenu = document.getElementById('versions');
+let retryingHistory = false;
+historyMenu?.addEventListener('toggle', () => {
+  if (!historyMenu.open || retryingHistory || document.getElementById('activeVersion').textContent) return;
+  const notice = document.getElementById('versionNotice');
+  const show = key => {
+    notice.dataset.text = key;
+    notice.textContent = messages[document.documentElement.lang][key];
+    notice.hidden = false;
+  };
+  retryingHistory = true;
+  show('pastLoading');
+  const script = document.createElement('script');
+  script.src = document.querySelector('script[src^="./versions.js"]').src;
+  script.onerror = () => {
+    retryingHistory = false;
+    script.remove();
+    show('pastUnavailable');
+  };
+  document.head.append(script);
+});
+
 const canonical = document.querySelector('link[rel="canonical"]');
 const home = canonical.href;
 const requested = matchLanguage(new URLSearchParams(location.search).get('lang'));

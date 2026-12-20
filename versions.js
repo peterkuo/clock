@@ -71,7 +71,10 @@
     }
   }
   document.getElementById('activeVersion').textContent = RELEASE;
+  delete notice.dataset.text;
+  notice.hidden = true;
   panel.addEventListener('toggle',load);
+  if (panel.open) load();
   more.onclick = () => {
     expanded = true;
     render();

@@ -100,6 +100,18 @@ async function openPage(name) {
   return new Response(html,{headers:htmlHeaders});
 }
 
+// Only a page that uses the history menu requests this script. Repair the
+// missing entry in its own cache, without installing a different release.
+async function fetchHistoryScript(cache) {
+  const response = await fetch('./versions.js', {cache:'no-store'});
+  if (response.status === 200 && !response.redirected &&
+      /^(text|application)\/(java|ecma)script\b/i.test(response.headers.get('Content-Type'))) {
+    try { await cache.put('./versions.js', response.clone()); }
+    catch { /* A full cache must not prevent online use. */ }
+  }
+  return response;
+}
+
 self.addEventListener('fetch', event => {
   const {request} = event;
   if (request.method!=='GET' || !request.url.startsWith(self.registration.scope)) return;
@@ -114,8 +126,19 @@ self.addEventListener('fetch', event => {
   if (!files.includes(file)) return;
   event.respondWith((async () => {
     const name = url.searchParams.get('__assets')==='installed' ? installed : browser;
-    const hit = await caches.match(file,{cacheName:name}) ||
-      await caches.match(file,{cacheName:name===browser ? installed : browser});
+    let hit = await caches.match(file,{cacheName:name});
+    const other = name===browser ? installed : browser;
+    if (!hit && file==='./versions.js') {
+      try {
+        const response = await fetchHistoryScript(await caches.open(name));
+        if (response.ok) return response;
+        return await caches.match(file,{cacheName:other}) || response;
+      } catch (error) {
+        hit = await caches.match(file,{cacheName:other});
+        if (!hit) throw error;
+      }
+    }
+    hit ||= await caches.match(file,{cacheName:other});
     if (!hit) return fetch(request);
     if (!['script','style'].includes(request.destination)) return hit;
     const headers = new Headers(hit.headers);

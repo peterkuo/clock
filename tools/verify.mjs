@@ -7,6 +7,36 @@ import { runInNewContext } from 'node:vm';
 import { fixedHTML } from './history.mjs';
 import { offlineHTML } from './offline.mjs';
 
+test('a history script miss fills only the requesting cache and never stores an error page', async () => {
+  const scope='https://example.test/webClock/', events={}, writes=[], requests=[];
+  const self={registration:{scope},addEventListener:(type,handler)=>{events[type]=handler}};
+  let type='text/html';
+  const caches={match:async()=>undefined,open:async name=>({
+    match:async()=>undefined,
+    put:async(path,response)=>writes.push([name,path,await response.text()])
+  })};
+  runInNewContext(read('sw.js'), {self,caches,URL,Response,fetch:async url=>{
+    requests.push(url);
+    return new Response('script',{headers:{'Content-Type':type}});
+  }});
+  async function requestMenu(mode) {
+    let work;
+    const request=new Request(scope+'versions.js'+'?__assets='+mode);
+    events.fetch({request,respondWith:p=>{work=p}});
+    assert.equal(await (await work).text(),'script');
+  }
+  await requestMenu('installed');
+  assert.deepEqual(writes,[]);
+  type='application/javascript; charset=utf-8';
+  await requestMenu('installed');
+  await requestMenu('browser');
+  assert.deepEqual(writes,[
+    ['webapp:'+scope+':manual','./versions.js','script'],
+    ['webapp:'+scope+':browser','./versions.js','script']
+  ]);
+  assert.deepEqual(requests,Array(3).fill('./versions.js'));
+});
+
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
