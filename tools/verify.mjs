@@ -10,6 +10,17 @@ import { offlineHTML } from './offline.mjs';
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
+test('all settings switches have a fixed track separate from the native input', () => {
+  const html = read('index.html');
+  const switches = [...html.matchAll(/<input type="checkbox" role="switch" id="(\w+)">\s*<span class="switch" aria-hidden="true"><\/span>/g)];
+  assert.deepEqual(switches.map(m=>m[1]),['seconds','format','awake']);
+  const css = read('style.css');
+  assert.match(css,/\.switch\s*\{[^}]*width:46px; height:28px; padding:3px;[^}]*align-items:center/);
+  assert.match(css,/\.switch::before\s*\{[^}]*width:22px; height:22px;/);
+  assert.match(css,/input:checked \+ \.switch\s*\{[^}]*justify-content:flex-end/);
+  assert.match(css,/input:focus-visible \+ \.switch/);
+});
+
 test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(Object.keys(messages).length,18);
   for (const [lang, t] of Object.entries(messages)) {
