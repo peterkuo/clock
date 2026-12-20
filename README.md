@@ -1,25 +1,25 @@
-# webClock
+# Clock
 
-[Open webClock](https://peterkuo.github.io/webClock/) · [Standalone HTML](https://peterkuo.github.io/webClock/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
+[Open Clock](https://peterkuo.github.io/clock/) · [Standalone HTML](https://peterkuo.github.io/clock/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
 
 A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Minimal, Oak, Red LED, Sunburst, Nixie, Station, Flip, Roman or LCD. No account or remote fonts are required.
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webClock/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/clock/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Using the clock
 
-- [Minimal](https://peterkuo.github.io/webClock/?face=minimal) is the default until you choose another face. It shows hours above minutes in portrait and a single line with a steady colon in landscape. It uses soft gray system numerals on black, inspired by the iPhone Lock Screen. The exact shapes depend on your device. It always hides seconds and preserves your seconds setting for the other faces.
+- [Minimal](https://peterkuo.github.io/clock/?face=minimal) is the default until you choose another face. It shows hours above minutes in portrait and a single line with a steady colon in landscape. It uses soft gray system numerals on black, inspired by the iPhone Lock Screen. The exact shapes depend on your device. It always hides seconds and preserves your seconds setting for the other faces.
 - Select a miniature or use the arrow keys. Swipe left for the next face or right for the previous one. Both directions wrap around. Swipes also work in the black space beside the clock. On phones with a vertical thumbnail strip, swipe sideways on the strip to change faces or scroll it vertically.
-- All nine faces use a pure black background at both brightness levels. On Red LED, Nixie and Flip, turn off seconds for four large digits. Open a preview such as [Red LED](https://peterkuo.github.io/webClock/?face=led) without changing the last face you picked.
+- All nine faces use a pure black background at both brightness levels. On Red LED, Nixie and Flip, turn off seconds for four large digits. Open a preview such as [Red LED](https://peterkuo.github.io/clock/?face=led) without changing the last face you picked.
 - Tap the clock to hide the controls. Tap again or press Escape to return. The expand button also requests browser full screen where available.
-- Tap the moon to dim the clock. Use the sliders button to change seconds, 12/24-hour format, screen wake lock and language. The [flip clock](https://peterkuo.github.io/webClock/?face=flip) turns only the digits that change. Seconds take 0.8 seconds to flip, while hour and minute cards take 0.9 seconds. With seconds off, it turns once a minute. With reduced motion enabled, the cards make a shorter, flat fold without perspective or rebound.
+- Tap the moon to dim the clock. Use the sliders button to change seconds, 12/24-hour format, screen wake lock and language. The [flip clock](https://peterkuo.github.io/clock/?face=flip) turns only the digits that change. Seconds take 0.8 seconds to flip, while hour and minute cards take 0.9 seconds. With seconds off, it turns once a minute. With reduced motion enabled, the cards make a shorter, flat fold without perspective or rebound.
 - Keeping the screen on depends on device and browser support. A lock or app switch can suspend updates. The clock reads the current device time when you return. It does not set alarms or synchronize the device clock.
 
 The browser stores your choices locally when available. The hosted site uses [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages), which logs IP addresses for security. The standalone HTML works without network requests.
 
-Automatic language uses the first browser language and falls back to English if unsupported. Choose from 18 languages or open a one-visit link such as [繁體中文](https://peterkuo.github.io/webClock/?lang=zh-TW).
+Automatic language uses the first browser language and falls back to English if unsupported. Choose from 18 languages or open a one-visit link such as [繁體中文](https://peterkuo.github.io/clock/?lang=zh-TW).
 
 ## Offline and home screen
 
@@ -27,7 +27,7 @@ Browser tabs check for a new release each time you open or reload the page. An i
 
 To keep your current version, download its offline HTML before updating. Each file stays on its original version even when online. Keep it when downloading a newer copy.
 
-Press **Ctrl+S** or **⌘S** on the page, or use **? → Download offline HTML**. Open the saved webClock.html in a browser with JavaScript enabled. A single file includes every face, translation and the MIT license. Personal settings are excluded from the download. Download again for updates. Some mobile file viewers block scripts.
+Press **Ctrl+S** or **⌘S** on the page, or use **? → Download offline HTML**. Open the saved clock.html in a browser with JavaScript enabled. A single file includes every face, translation and the MIT license. Personal settings are excluded from the download. Download again for updates. Some mobile file viewers block scripts.
 
 - **iPhone and iPad** — Open the hosted site in Safari, tap Share, choose Add to Home Screen, then Add.
 - **Android phones and tablets** — Open the hosted site in Chrome, tap ⋮, then choose Install or Add to Home screen.
@@ -54,7 +54,7 @@ node tools/preview.mjs 4404
 
 [Open the local preview](http://127.0.0.1:4404/). Change the port for a fresh local cache. Run `node tools/icons.mjs` to regenerate the three home screen icons after editing their drawing code. Rebuild and commit offline.html after changing the page, styles, scripts, translations, license or version.
 
-GitHub Pages serves the root of `main` in [peterkuo/webClock](https://github.com/peterkuo/webClock). Before previewing changes, set version.js to the next version after origin/main and rebuild the offline HTML. For an authorized release, verify the origin and run `node tools/publish.mjs` from a clean main branch. Confirm the deployed commit, version and offline file.
+GitHub Pages serves the root of `main` in [peterkuo/clock](https://github.com/peterkuo/clock). Before previewing changes, set version.js to the next version after origin/main and rebuild the offline HTML. For an authorized release, verify the origin and run `node tools/publish.mjs` from a clean main branch. Confirm the deployed commit, version and offline file.
 
 ## Author and license
 

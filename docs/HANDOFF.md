@@ -120,3 +120,7 @@ webClock 已登記在 webapp-kit 的 webApps.html，和其他 App 共用一份�
 使用者已確認公開建立 [peterkuo/webClock](https://github.com/peterkuo/webClock)，從 main 根目錄發布到 [webClock](https://peterkuo.github.io/webClock/)。英文 About、Website 和 README 已設定。用乾淨的 main 執行 `node tools/publish.mjs`，以 GitHub Pages 部署紀錄核對提交、畫面版號及 offline.html。發布後以正式網址提供 QR Code。
 
 自動入口及 18 語系共 19 個網址，見 sitemap.xml 與 index.html。統計沿用 v008 的設定，未查驗 Search Console 或索引狀態。名稱與授權查核見 [RIGHTS.md](RIGHTS.md)。
+
+## v017 · 直接更名
+
+- webClock 移至 [clock](https://peterkuo.github.io/clock/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。

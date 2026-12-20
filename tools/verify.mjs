@@ -8,7 +8,7 @@ import { fixedHTML } from './history.mjs';
 import { offlineHTML } from './offline.mjs';
 
 test('a history script miss fills only the requesting cache and never stores an error page', async () => {
-  const scope='https://example.test/webClock/', events={}, writes=[], requests=[];
+  const scope='https://example.test/clock/', events={}, writes=[], requests=[];
   const self={registration:{scope},addEventListener:(type,handler)=>{events[type]=handler}};
   let type='text/html';
   const caches={match:async()=>undefined,open:async name=>({
@@ -65,7 +65,7 @@ test('18 languages, complete labels and primary language fallback', () => {
 });
 
 test('canonical, alternate links and sitemap cover all language entries', () => {
-  const home = 'https://peterkuo.github.io/webClock/';
+  const home = 'https://peterkuo.github.io/clock/';
   const html = read('index.html');
   assert.ok(html.includes('<link rel="canonical" href="' + home + '">'));
   const entries = ['x-default', ...Object.keys(messages)].map(lang =>
@@ -484,7 +484,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webClock/';
+  const entry = 'https://peterkuo.github.io/clock/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -509,13 +509,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webClock/');
-    assert.equal(u.searchParams.get('t'),'webClock');
+    assert.equal(u.searchParams.get('p'),'/clock/');
+    assert.equal(u.searchParams.get('t'),'clock');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webClock/index.html','http://localhost/webClock/',
-    'https://example.org/webClock/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///clock/index.html','http://localhost/clock/',
+    'https://example.org/clock/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);
