@@ -19,6 +19,10 @@
 
 2026-12-18 於[智慧局商標檢索系統](https://cloud.tipo.gov.tw/S282/S282WV1/)初查 TaiOne 與 webClock 文字近似案。另核對公開資料的 TaiOne 設計字 [02553111](https://www.findcompany.com.tw/trademark/02553111_114053136)（含第 009 類軟體、時間記錄器具）與 [02520391](https://www.findcompany.com.tw/trademark/02520391_114053138)（第 042 類，含程式設計）。有軟體領域重疊，TaiOne 僅作純文字作者署名、著作權聲明，圖示與產品名稱不使用該筆名或他人設計字。[TimeMD WebClock](https://www.timemd.com/features/webclock/) 有同名出勤用途。本工具只顯示裝置時間，不提供打卡服務，未使用其識別或暗示關聯。查核限於公開資料與本次用途，未逐一審查全部近似案件或其他司法管轄區。
 
+## 歷史版本
+
+v001 至 v011 來自 history/index.json 所列本專案提交，各份保留對應 LICENSE 的 MIT 全文和原作者聲明。封存自乾淨的單檔，為隔離偏好、限制連線與下載加入必要程式，未新增外部服務。歷史檔不載入統計，排除重大風險版時也要撤下檔案。
+
 ## 瀏覽統計（2026-12-20）
 
 正式站以 [GoatCounter 計數端點](https://www.goatcounter.com/help/pixel) 統計連線瀏覽。未散布第三方統計程式。固定路徑和標題，排除網址參數、操作與輸入。服務會處理 IP 與瀏覽器資訊以辨識工作階段。見[隱私說明](https://www.goatcounter.com/help/privacy)和[使用條款](https://www.goatcounter.com/help/terms)。公開說明見 README，下載版不啟用。

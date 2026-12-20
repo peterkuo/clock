@@ -34,6 +34,12 @@ Press **Ctrl+S** or **⌘S** on the page, or use **? → Download offline HTML**
 
 Launch once while online to let the browser cache the app. Use the standalone file if your browser clears the cache.
 
+## Version history
+
+Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
+
+On an authorized release, `node tools/publish.mjs` archives the previous published build before increasing the version. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+
 ## Development
 
 The suggested Home Screen name follows the current interface language. Run `node tools/offline.mjs` after editing `tools/directory-names.json` or the base manifest. Keep `home-names.js`, all 18 manifests and the offline HTML together.

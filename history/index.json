@@ -8,5 +8,45 @@
     "version": "v009",
     "date": "2026-12-20",
     "commit": "89b0d51628e20c987af796660df958fcdefdf76f"
+  },
+  {
+    "version": "v008",
+    "date": "2026-12-20",
+    "commit": "dbef93439111c4d742c39a49d717c4becb139385"
+  },
+  {
+    "version": "v007",
+    "date": "2026-12-20",
+    "commit": "35ae314f4066341947b0592b56cb0c72d37d645c"
+  },
+  {
+    "version": "v006",
+    "date": "2026-12-20",
+    "commit": "a41b9b72530f7bf716725b5e214cfd692738ba7e"
+  },
+  {
+    "version": "v005",
+    "date": "2026-12-20",
+    "commit": "c5e20e2a6a95429817083a712ba6e7be1b6b4af8"
+  },
+  {
+    "version": "v004",
+    "date": "2026-12-20",
+    "commit": "e0e4c9340d47ce1b57d1a436df958990b1b36f17"
+  },
+  {
+    "version": "v003",
+    "date": "2026-12-19",
+    "commit": "dc5d231c8ac5ce7139c3887bc8752c1c0f3750c4"
+  },
+  {
+    "version": "v002",
+    "date": "2026-12-19",
+    "commit": "2b22e98bef9e0699003060102637d8900736e248"
+  },
+  {
+    "version": "v001",
+    "date": "2026-12-18",
+    "commit": "ec8d6004026986ac910383a6109edd28aa877a9a"
   }
 ]
