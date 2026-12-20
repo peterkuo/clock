@@ -71,15 +71,15 @@ button:active { opacity:.74 }
 /* Scale one fixed grid, independent of the current time and system fonts. */
 #clock.minimal { width:100%; height:100%; aspect-ratio:auto; border-radius:0 }
 svg.digits {
-  display:block; width:96%; height:93%; fill:none; stroke:currentColor;
-  stroke-width:12; stroke-linecap:round; stroke-linejoin:round; color:#f5f4ef
+  display:block; width:96%; height:93%; fill:currentColor; stroke:none; color:#fff;
+  text-anchor:middle; font:600 100px/1 system-ui,-apple-system,sans-serif;
+  font-variant-numeric:lining-nums tabular-nums;
+  font-optical-sizing:auto
 }
-.digits text {
-  stroke:none; fill:currentColor; text-anchor:middle; font:600 13px system-ui,sans-serif;
-  letter-spacing:1px
-}
+.digits .colon { stroke:currentColor; stroke-width:13; stroke-linecap:round }
+.digits .period { font-size:11px; letter-spacing:.7px }
 .sample.minimal { background:#000; border-radius:22% }
-.sample.minimal .digits { width:100%; height:100%; padding:8%; stroke-width:16 }
+.sample.minimal .digits { width:100%; height:100%; padding:7% }
 
 /* Each digit has a fixed axle and a leaf with two printed sides. */
 #flaps {
@@ -1077,28 +1077,15 @@ function clockTime(now, fullDay) {
   };
 }
 
-// Original monoline numerals. All digits share a 68 × 106 cell so a
-// minute change never changes the scale, center, or spacing of the clock.
-const numerals = [
-  'M34 6 C15 6 6 21 6 50 V56 C6 85 15 100 34 100 S62 85 62 56 V50 C62 21 53 6 34 6 Z',
-  'M12 26 L39 7 H41 V100',
-  'M7 29 C10 14 20 6 35 6 C51 6 61 16 61 30 C61 42 55 50 44 61 L7 98 V100 H62',
-  'M8 25 C12 12 22 6 35 6 C51 6 60 16 60 29 C60 42 50 51 35 51 H28 H35 C52 51 62 60 62 75 C62 90 50 100 34 100 C19 100 9 93 6 80',
-  'M51 100 V7 H48 L6 70 V72 H64',
-  'M60 7 H14 L10 51 C16 44 25 40 34 40 C51 40 62 52 62 70 C62 88 50 100 33 100 C19 100 10 93 6 82',
-  'M59 21 C54 11 46 6 35 6 C16 6 6 24 6 55 C6 84 15 100 35 100 C51 100 62 88 62 71 C62 54 51 42 35 42 C19 42 7 54 7 71',
-  'M6 7 H62 V9 L22 100',
-  'M34 50 C18 50 9 41 9 28 C9 15 20 6 34 6 S59 15 59 28 C59 41 50 50 34 50 C17 50 6 60 6 75 C6 90 18 100 34 100 S62 90 62 75 C62 60 51 50 34 50 Z',
-  'M9 85 C14 95 22 100 33 100 C52 100 62 82 62 51 C62 22 53 6 33 6 C17 6 6 18 6 35 C6 52 17 64 33 64 C49 64 61 52 61 35'
-];
-
+// Keep each numeral on a fixed center, including on systems whose default
+// font lacks tabular figures. Only the glyphs change as the clock advances.
 function minimalLayout(stacked, period) {
-  const width = stacked ? 150 : 338;
-  const height = stacked ? 232 : 106;
+  const width = stacked ? 120 : 268;
+  const height = stacked ? 168 : 78;
   return {
-    viewBox: '-2 -2 '+(width+4)+' '+(height+4+(period ? 23 : 0)),
-    cells: [[0,0],[82,0],...(stacked ? [[0,126],[82,126]] : [[188,0],[270,0]])],
-    center: width/2, baseline: height+21
+    viewBox: '0 -3 '+width+' '+(height+4+(period ? 18 : 0)),
+    cells: [[30,74],[90,74],...(stacked ? [[30,164],[90,164]] : [[178,74],[238,74]])],
+    center: width/2, baseline: height+14
   };
 }
 
@@ -1106,19 +1093,26 @@ function makeMinimal() {
   const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('class','digits');
   svg.setAttribute('aria-hidden','true');
-  const add = tag => svg.appendChild(document.createElementNS(svg.namespaceURI,tag));
-  const digits = Array.from({length:4},()=>add('path'));
-  const dots = add('path');
-  const period = add('text');
+  const add = (name,tag='text') => {
+    const node = document.createElementNS(svg.namespaceURI,tag);
+    node.setAttribute('class',name);
+    return svg.appendChild(node);
+  };
+  const digits = Array.from({length:4},()=>add('number'));
+  const colon = add('colon','path');
+  const period = add('period');
   function update(time,stacked) {
     const layout = minimalLayout(stacked,time.period);
     svg.setAttribute('viewBox',layout.viewBox);
     const value = time.hours + time.minutes;
-    digits.forEach((path,i)=>{
-      path.setAttribute('d',numerals[value[i]]);
-      path.setAttribute('transform','translate('+layout.cells[i].join(' ')+')');
+    digits.forEach((text,i)=>{
+      const [x,y] = layout.cells[i];
+      text.setAttribute('x',x);
+      text.setAttribute('y',y);
+      text.textContent = value[i];
     });
-    dots.setAttribute('d',stacked ? '' : 'M169 31 h.01 M169 75 h.01');
+    // Keep the separator round and vertically centered across system fonts.
+    colon.setAttribute('d',stacked ? '' : 'M134 19 h.01 M134 57 h.01');
     period.setAttribute('x',layout.center);
     period.setAttribute('y',layout.baseline);
     period.textContent = time.period;
@@ -1778,7 +1772,7 @@ function drawTime(ctx,name,time,seconds) {
   else analogHands(ctx,name,time,seconds);
   ctx.restore();
 }
-if (typeof module !== 'undefined') module.exports = { clockTime, numerals, minimalLayout, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn };
+if (typeof module !== 'undefined') module.exports = { clockTime, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn };
 </script>
 <script>
 'use strict';

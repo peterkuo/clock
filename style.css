@@ -58,15 +58,15 @@ button:active { opacity:.74 }
 /* Scale one fixed grid, independent of the current time and system fonts. */
 #clock.minimal { width:100%; height:100%; aspect-ratio:auto; border-radius:0 }
 svg.digits {
-  display:block; width:96%; height:93%; fill:none; stroke:currentColor;
-  stroke-width:12; stroke-linecap:round; stroke-linejoin:round; color:#f5f4ef
+  display:block; width:96%; height:93%; fill:currentColor; stroke:none; color:#fff;
+  text-anchor:middle; font:600 100px/1 system-ui,-apple-system,sans-serif;
+  font-variant-numeric:lining-nums tabular-nums;
+  font-optical-sizing:auto
 }
-.digits text {
-  stroke:none; fill:currentColor; text-anchor:middle; font:600 13px system-ui,sans-serif;
-  letter-spacing:1px
-}
+.digits .colon { stroke:currentColor; stroke-width:13; stroke-linecap:round }
+.digits .period { font-size:11px; letter-spacing:.7px }
 .sample.minimal { background:#000; border-radius:22% }
-.sample.minimal .digits { width:100%; height:100%; padding:8%; stroke-width:16 }
+.sample.minimal .digits { width:100%; height:100%; padding:7% }
 
 /* Each digit has a fixed axle and a leaf with two printed sides. */
 #flaps {

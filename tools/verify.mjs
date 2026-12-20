@@ -69,7 +69,7 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-const { clockTime, numerals, minimalLayout, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn } = createRequire(import.meta.url)('../faces.js');
+const { clockTime, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn } = createRequire(import.meta.url)('../faces.js');
 
 test('midnight, noon and 24-hour rollover use the local device time', () => {
   function readAt(h,m,s,fullDay=false) {
@@ -124,21 +124,41 @@ test('the picker alternates analog and digital faces in swipe order', () => {
   assert.ok(styles.every((name,i)=>(name==='minimal' || wideFace(name)) === (i%2===0)));
 });
 
-test('minimal keeps four fixed digit cells and reserves room for AM or PM', () => {
-  assert.equal(new Set(numerals).size,10);
+test('minimal renders native numerals and changes rows without moving the digit slots', () => {
+  const node = () => ({
+    children:[], setAttribute(k,v) { this[k]=String(v); },
+    appendChild(child) { this.children.push(child); return child; }
+  });
+  const face = runInNewContext(read('faces.js')+'\nmakeMinimal()', {
+    document:{createElementNS:node}
+  });
+  const [a,b,c,d,colon,period] = face.svg.children;
+  const digits = [a,b,c,d];
+  const positions = () => digits.map(n=>[n.x,n.y]);
   for (const stacked of [false,true]) {
-    const {cells,viewBox} = minimalLayout(stacked,'');
-    const [x,y,w,h] = viewBox.split(' ').map(Number);
-    assert.equal(cells.length,4);
-    for (const [left,top] of cells) {
-      assert.ok(left>=x && top>=y && left+68<=x+w && top+106<=y+h);
+    const update = (hour,minute,fullDay=true) =>
+      face.update(clockTime(new Date(2026,0,1,hour,minute),fullDay),stacked);
+    update(10,9);
+    assert.equal(digits.map(n=>n.textContent).join(''),'1009');
+    assert.equal(Boolean(colon.d),!stacked);
+    assert.equal(period.textContent,'');
+    const slots = positions();
+    assert.equal(a.x===c.x,stacked);
+    assert.equal(a.y===c.y,!stacked);
+    assert.equal(a.y,b.y);
+    assert.equal(c.y,d.y);
+    for (const [h,m] of [[11,11],[23,59],[0,0]]) {
+      update(h,m);
+      assert.deepEqual(positions(),slots);
     }
-    assert.equal(cells[0][0]===cells[2][0],stacked);
-    assert.equal(cells[0][1]===cells[2][1],!stacked);
-    const am = minimalLayout(stacked,'AM');
-    assert.deepEqual(am,minimalLayout(stacked,'PM'));
-    assert.deepEqual(am.cells,cells);
-    assert.ok(am.baseline>y+h);
+    update(0,0,false);
+    assert.equal(period.textContent,'AM');
+    const box = face.svg.viewBox;
+    update(12,0,false);
+    assert.equal(period.textContent,'PM');
+    assert.equal(face.svg.viewBox,box);
+    assert.deepEqual(positions(),slots);
+    assert.ok(Number(period.y)>Number(d.y));
   }
 });
 
