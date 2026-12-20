@@ -10,9 +10,9 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 
 ## Using the clock
 
-- [Minimal](https://peterkuo.github.io/webClock/?face=minimal) is the default until you choose another face. It shows hours above minutes in portrait and a single line with a steady colon in landscape. It uses white system numerals on black, inspired by the iPhone Lock Screen. The exact shapes depend on your device. It always hides seconds and preserves your seconds setting for the other faces.
-- Select a miniature, swipe across the clock or press the left and right arrow keys to change faces.
-- Red LED, Nixie and Flip use a pure black background at both brightness levels. Turn off seconds for four large digits. Open a preview such as [Red LED](https://peterkuo.github.io/webClock/?face=led) without changing the last face you picked.
+- [Minimal](https://peterkuo.github.io/webClock/?face=minimal) is the default until you choose another face. It shows hours above minutes in portrait and a single line with a steady colon in landscape. It uses soft gray system numerals on black, inspired by the iPhone Lock Screen. The exact shapes depend on your device. It always hides seconds and preserves your seconds setting for the other faces.
+- Select a miniature or use the arrow keys. Swipe left for the next face or right for the previous one. Both directions wrap around. Swipes also work in the black space beside the clock. On phones with a vertical thumbnail strip, swipe sideways on the strip to change faces or scroll it vertically.
+- All nine faces use a pure black background at both brightness levels. On Red LED, Nixie and Flip, turn off seconds for four large digits. Open a preview such as [Red LED](https://peterkuo.github.io/webClock/?face=led) without changing the last face you picked.
 - Tap the clock to hide the controls. Tap again or press Escape to return. The expand button also requests browser full screen where available.
 - Tap the moon to dim the clock. Use the sliders button to change seconds, 12/24-hour format, screen wake lock and language. The [flip clock](https://peterkuo.github.io/webClock/?face=flip) turns only the digits that change. Seconds take 0.8 seconds to flip, while hour and minute cards take 0.9 seconds. With seconds off, it turns once a minute. With reduced motion enabled, the cards make a shorter, flat fold without perspective or rebound.
 - Keeping the screen on depends on device and browser support. A lock or app switch can suspend updates. The clock reads the current device time when you return. It does not set alarms or synchronize the device clock.
@@ -38,7 +38,7 @@ Launch once while online to let the browser cache the app. Use the standalone fi
 
 Open Help (?) and expand **Version history** while online. The three most recent older releases appear first. Choose **Open** to try a fixed version in a separate tab or **Download** to keep its standalone HTML. Each release has separate preferences. Your current tab and installed version stay in place.
 
-On an authorized release, `node tools/publish.mjs` archives the previous published build before increasing the version. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
+On an authorized release, `node tools/publish.mjs` archives the previous published build before pushing the prepared version. Verify the previous deployment first. To backfill a reviewed release, run `node tools/history.mjs <full-commit-id>` with its confirmed Git ID on the history of `origin/main`. Check the resulting `history/index.json`, matching HTML, license and isolated storage. Exclude unsafe versions in `tools/blocked-versions.json` and remove their files and index entries.
 
 ## Development
 
@@ -54,7 +54,7 @@ node tools/preview.mjs 4404
 
 [Open the local preview](http://127.0.0.1:4404/). Change the port for a fresh local cache. Run `node tools/icons.mjs` to regenerate the three home screen icons after editing their drawing code. Rebuild and commit offline.html after changing the page, styles, scripts, translations, license or version.
 
-GitHub Pages serves the root of `main` in [peterkuo/webClock](https://github.com/peterkuo/webClock). For an authorized release, verify the origin and run `node tools/publish.mjs` from a clean main branch. Confirm the deployed commit, version and offline file.
+GitHub Pages serves the root of `main` in [peterkuo/webClock](https://github.com/peterkuo/webClock). Before previewing changes, set version.js to the next version after origin/main and rebuild the offline HTML. For an authorized release, verify the origin and run `node tools/publish.mjs` from a clean main branch. Confirm the deployed commit, version and offline file.
 
 ## Author and license
 

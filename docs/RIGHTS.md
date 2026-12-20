@@ -9,7 +9,7 @@
 | faces.js 的木紋、指針、刻度、翻頁、液晶、紅色 LED、放射鐘、輝光管，index.html 內的 SVG，tools/icons.mjs 繪製的 PNG | 本專案原創，TaiOne，MIT | 同上。沒有外部圖檔、臨摹商標、音效或素材包 |
 | 系統字型與裝置時間 | 執行環境提供 | 僅在裝置上使用，未打包字型或外部資料 |
 
-極簡鐘與縮圖依 [Apple 系統字型說明](https://developer.apple.com/documentation/technologyoverviews/managing-the-fonts-for-your-app) 使用 CSS system-ui。參考 [iPhone 鎖定畫面](https://support.apple.com/zh-tw/guide/iphone/iph4d0e6c351/ios) 的讀時方式。白色、字重與間距為本專案的視覺近似，未擷取或散布 Apple 字型、圖片或系統介面。
+極簡鐘與縮圖依 [Apple 系統字型說明](https://developer.apple.com/documentation/technologyoverviews/managing-the-fonts-for-your-app) 使用 CSS system-ui。參考 [iPhone 鎖定畫面](https://support.apple.com/zh-tw/guide/iphone/iph4d0e6c351/ios) 的讀時方式。灰白色、字重與間距為本專案的視覺近似，未擷取或散布 Apple 字型、圖片或系統介面。
 
 2026-12-18 查看 [La Crosse 紅色 LED 桌鐘](https://www.lacrossetechnology.com/products/617-546)、[Vitra 放射鐘](https://www.vitra.com/en-us/product/details/sunburst-clock/1000)、[Dalibor Farny 輝光管](https://www.daliborfarny.com/project/h-nixie-tube/) 作為類型參考。以程式自行設計繪製，未收錄其圖文、標誌、字型或模型。各參考網站內容由原權利人保有權利，不在本專案授權範圍。
 
@@ -21,7 +21,7 @@
 
 ## 歷史版本
 
-v001 至 v011 來自 history/index.json 所列本專案提交，各份保留對應 LICENSE 的 MIT 全文和原作者聲明。封存自乾淨的單檔，為隔離偏好、限制連線與下載加入必要程式，未新增外部服務。歷史檔不載入統計，排除重大風險版時也要撤下檔案。
+v001 至 v012 來自 history/index.json 所列本專案提交，各份保留對應 LICENSE 的 MIT 全文和原作者聲明。封存自乾淨的單檔，為隔離偏好、限制連線與下載加入必要程式，未新增外部服務。歷史檔不載入統計，排除重大風險版時也要撤下檔案。
 
 ## 瀏覽統計（2026-12-20）
 

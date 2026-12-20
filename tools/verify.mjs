@@ -120,6 +120,60 @@ test('segment and wire displays cover all digits and both tube layouts', () => {
   }
 });
 
+test('clock, blank space and landscape thumbnails accept one swipe per gesture', () => {
+  const events = {}, steps = [];
+  const main = {addEventListener(name,fn) { events[name] = fn; }};
+  const faces = {contains:target=>target.picker, flexDirection:'column'};
+  const code = read('app.js').split('let swipeStart')[1].split('function focusMode')[0];
+  runInNewContext('let swipeStart'+code,{main,faces,getComputedStyle:x=>x,switchBy:n=>steps.push(n)});
+  function drag(dx,dy,picker=false,cancel=false) {
+    const target = {picker,closest:()=>null,setPointerCapture(){}};
+    main.onpointerdown({target,pointerId:1,button:0,isPrimary:true,clientX:300,clientY:100});
+    if (cancel) main.onpointercancel({pointerId:1});
+    const end = {pointerId:1,clientX:300+dx,clientY:100+dy};
+    main.onpointerup(end);
+    main.onpointerup(end);
+    let blocked = false;
+    events.click({detail:1,preventDefault(){blocked=true;},stopPropagation(){}});
+    return blocked;
+  }
+  assert.ok(drag(-24,26));
+  assert.ok(drag(24,-26));
+  assert.ok(drag(-48,14,true));
+  assert.ok(drag(48,14,true));
+  assert.ok(drag(-23,0));
+  assert.ok(drag(25,65));
+  assert.ok(drag(25,28,true));
+  assert.equal(drag(3,4,true),false);
+  drag(85,0,false,true);
+  faces.flexDirection = 'row';
+  assert.equal(drag(-80,0,true),false);
+  assert.deepEqual(steps,[1,-1,1,-1]);
+
+  let taps = 0;
+  const button = {closest:s=>s==='button' ? button : null, setPointerCapture(){}, click(){taps++;}};
+  const tap = {target:button,pointerType:'touch',pointerId:2,isPrimary:true,button:0,clientX:50,clientY:60};
+  main.onpointerdown({...tap,timeStamp:100});
+  main.onpointerup({...tap,timeStamp:190});
+  assert.equal(taps,1);
+  let blocked = false;
+  events.click({detail:1,preventDefault(){blocked=true;},stopPropagation(){}});
+  assert.ok(blocked);
+  main.onpointerdown({...tap,timeStamp:300});
+  main.onpointermove({...tap,clientX:82});
+  main.onpointerup({...tap,timeStamp:410});
+  assert.equal(taps,1);
+});
+
+test('all faces share a black launch surface and muted Minimal digits', () => {
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  assert.equal(manifest.background_color,'#000000');
+  assert.equal(manifest.theme_color,'#000000');
+  assert.match(read('index.html'),/name="theme-color" content="#000000"/);
+  assert.match(read('style.css'),/--wall:#000000/);
+  assert.match(read('style.css'),/svg\.digits\s*\{[^}]*color:#b8b8b8/);
+});
+
 test('the picker alternates analog and digital faces in swipe order', () => {
   assert.deepEqual(styles,['minimal','oak','led','sunburst','nixie','station','flip','roman','lcd']);
   assert.ok(styles.every((name,i)=>(name==='minimal' || wideFace(name)) === (i%2===0)));

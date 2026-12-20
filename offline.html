@@ -20,23 +20,15 @@
 }
 :root {
   font: 100%/1.5 system-ui, sans-serif;
-  --ink:#302f2b; --soft:#706d65; --accent:#ae4925; --line:#32241521;
-  --wall:#f3f1eb; --bright:#fcfbf6; --panel:#fdfcf8;
+  color-scheme:dark;
+  --ink:#eee7dc; --soft:#bbb4a8; --accent:#f79a71; --line:#fff2;
+  --wall:#000000; --panel:#2e2c29;
   --gap:clamp(12px, 3vmin, 36px);
   --thumb:clamp(36px, min(6.35vw, 7.4dvh), 74px);
   color:var(--ink); background:var(--wall)
 }
-:root.dark, :root.luminous {
-  color-scheme:dark;
-  --ink:#eee7dc; --soft:#bbb4a8; --accent:#f79a71; --line:#fff2;
-  --wall:#1b1b1a; --bright:#302e2a; --panel:#2e2c29
-}
-:root.luminous { --wall:#000000 }
-.luminous body { background:var(--wall) }
-.luminous #clock { box-shadow:none }
-.luminous .open-case #dial,.luminous .sample canvas { filter:none }
 * { box-sizing:border-box }
-body { margin:0; background:radial-gradient(ellipse at 35% 15%,var(--bright),transparent 85%),linear-gradient(155deg,transparent 45%,#79532309) }
+body { margin:0; background:var(--wall) }
 main {
   height:100vh; height:100dvh; min-height:270px;
   padding:max(10px,var(--clear-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
@@ -59,19 +51,17 @@ svg { width:clamp(21px,2.7vmin,25px); stroke:currentColor; stroke-width:1.7; fil
 @media (hover:hover) { header button:hover,.close:hover { background:var(--line) } }
 button:active { opacity:.74 }
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px }
-#stage { grid-area:clock; min-width:0; min-height:0; container-type:size; display:grid; place-items:center }
+#stage { grid-area:clock; touch-action:pinch-zoom; min-width:0; min-height:0; container-type:size; display:grid; place-items:center }
 #clock {
   --size:min(97cqw,91cqh); width:var(--size); aspect-ratio:1; position:relative;
-  box-shadow:calc(var(--size)*.016) calc(var(--size)*.04) calc(var(--size)*.067) #39231035,
-    calc(var(--size)*.004) calc(var(--size)*.012) calc(var(--size)*.018) #28140237;
-  touch-action:pan-y pinch-zoom
+  touch-action:pinch-zoom
 }
 #clock.wide { --size:min(94cqw,191cqh,1250px); aspect-ratio:2.36; border-radius:7% / 16.52% }
 #clock:active { opacity:1 }
 /* Scale one fixed grid, independent of the current time and system fonts. */
 #clock.minimal { width:100%; height:100%; aspect-ratio:auto; border-radius:0 }
 svg.digits {
-  display:block; width:96%; height:93%; fill:currentColor; stroke:none; color:#fff;
+  display:block; width:96%; height:93%; fill:currentColor; stroke:none; color:#b8b8b8;
   text-anchor:middle; font:600 100px/1 system-ui,-apple-system,sans-serif;
   font-variant-numeric:lining-nums tabular-nums;
   font-optical-sizing:auto
@@ -154,8 +144,6 @@ svg.digits {
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
 .dark #clock { filter:brightness(.63) }
-#clock.open-case { box-shadow:none }
-.open-case #dial { filter:drop-shadow(2px 5px 5px #31190040) }
 #faces {
   grid-area:picker; display:flex; min-width:0; min-height:0; justify-content:safe center;
   gap:clamp(2px,1.4vw,22px); padding:6px; overflow:auto hidden; scrollbar-width:none;
@@ -167,7 +155,6 @@ canvas { display:block; width:100%; height:100% }
   scroll-snap-align:center; border-radius:12px
 }
 .sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative }
-.sample canvas { filter:drop-shadow(1px 3px 3px #23190636) }
 .sample.wide { border-radius:20%; width:calc(1.22 * var(--thumb)) }
 .sample.wide canvas { height:auto }
 .sample::before { content:""; position:absolute; inset:-5px; border:2px solid transparent; border-radius:inherit }
@@ -195,7 +182,7 @@ canvas { display:block; width:100%; height:100% }
   header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
   #version { margin:0 0 2dvh }
-  #faces { overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
+  #faces { touch-action:pan-y pinch-zoom; overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
   #faces button { width:100%; max-width:none; min-width:0; min-height:36px; max-height:calc(var(--thumb) + 14px) }
   :root { --thumb:min(7vw,clamp(26px,11.11dvh - 15px,50px)) }
 }
@@ -315,7 +302,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v012';
+const RELEASE = 'v013';
 </script>
 <script>
 'use strict';
@@ -2090,7 +2077,6 @@ function resize() {
 }
 function selectFace(index,remember=true) {
   active = styles[(index+styles.length)%styles.length];
-  applyTheme();
   board.reset();
   el('flaps').hidden = active!=='flip';
   const plain = active==='minimal';
@@ -2101,7 +2087,6 @@ function selectFace(index,remember=true) {
   clock.classList.toggle('minimal',plain);
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
-  clock.classList.toggle('open-case',active==='sunburst' || active==='nixie');
   buttons.forEach((button,i) => button.setAttribute('aria-pressed',styles[i] === active));
   if (remember) {
     save('face',active);
@@ -2126,23 +2111,51 @@ function switchBy(direction) {
   if (fromPicker) buttons[styles.indexOf(active)].focus();
 }
 
-let start;
-clock.onpointerdown = e => {
-  if (e.isPrimary) {
-    swiped = false;
-    clock.setPointerCapture(e.pointerId);
-    start = [e.clientX,e.clientY];
+// Include the space beside round faces and the vertical landscape picker.
+// Keep native scrolling on the thumbnail strip along its own axis.
+let swipeStart, suppressTap = false;
+main.onpointerdown = e => {
+  if (!e.isPrimary) {
+    suppressTap = true;
+    swipeStart = null;
+    return;
+  }
+  suppressTap = false;
+  const picker = faces.contains(e.target);
+  if (e.button !== 0 || e.target.closest('header') ||
+      (picker && getComputedStyle(faces).flexDirection !== 'column')) return;
+  const button = e.target.closest('button');
+  swipeStart = {id:e.pointerId, x:e.clientX, y:e.clientY, picker, button, time:e.timeStamp};
+  (button || e.target).setPointerCapture(e.pointerId);
+};
+main.onpointermove = e => {
+  const s = swipeStart;
+  if (s?.id === e.pointerId && Math.hypot(e.clientX-s.x,e.clientY-s.y) > 10) suppressTap = true;
+};
+main.onpointercancel = main.onlostpointercapture = e => {
+  if (swipeStart?.id === e.pointerId) swipeStart = null;
+};
+main.onpointerup = e => {
+  if (swipeStart?.id !== e.pointerId) return;
+  const {x,y,picker,button,time} = swipeStart;
+  swipeStart = null;
+  const dx = e.clientX - x, dy = e.clientY - y;
+  suppressTap ||= Math.hypot(dx,dy) > 10;
+  // Allow a thumb arc over the clock. On the picker, favor vertical scrolling.
+  if (Math.abs(dx) >= 24 && Math.abs(dx) > Math.abs(dy) * (picker ? 1 : .8)) {
+    switchBy(dx < 0 ? 1 : -1);
+  } else if (button && !suppressTap && e.pointerType === 'touch' && e.timeStamp-time < 500) {
+    // A quick tap after a fling may have no native click. Activate once on release.
+    suppressTap = true;
+    button.click();
   }
 };
-clock.onpointercancel = () => { start = null; };
-let swiped = false;
-clock.onpointerup = e => {
-  if (!start || !e.isPrimary) return;
-  const dx = e.clientX - start[0];
-  swiped = Math.abs(dx)>40 && Math.abs(dx)>Math.abs(e.clientY-start[1]);
-  if (swiped) switchBy(dx<0 ? 1 : -1);
-  start = null;
-};
+main.addEventListener('click',e => {
+  if (!suppressTap || !e.detail) return;
+  suppressTap = false;
+  e.preventDefault();
+  e.stopPropagation();
+},true);
 
 function focusMode(on) {
   main.classList.toggle('focus',on);
@@ -2150,8 +2163,7 @@ function focusMode(on) {
   revealFace();
   resize();
 }
-clock.onclick = e => {
-  if (swiped && e.detail) { swiped=false; return; }
+clock.onclick = () => {
   const on = !main.classList.contains('focus');
   focusMode(on);
   if (!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -2192,11 +2204,8 @@ async function keepAwake() {
 }
 
 function applyTheme() {
-  document.documentElement.classList.toggle('luminous',['minimal','led','nixie','flip'].includes(active));
   document.documentElement.classList.toggle('dark',prefs.night);
   el('night').setAttribute('aria-pressed',prefs.night);
-  document.querySelector('meta[name="theme-color"]').content =
-    getComputedStyle(document.documentElement).getPropertyValue('--wall').trim();
 }
 el('night').onclick = () => {
   prefs.night = !prefs.night;
@@ -2222,6 +2231,7 @@ for (const dialog of [options,instructions]) {
   };
 }
 translate();
+applyTheme();
 selectFace(Math.max(0,styles.indexOf(savedFace)),false);
 new ResizeObserver(revealFace).observe(faces);
 new ResizeObserver(resize).observe(clock);

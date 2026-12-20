@@ -7,23 +7,15 @@
 }
 :root {
   font: 100%/1.5 system-ui, sans-serif;
-  --ink:#302f2b; --soft:#706d65; --accent:#ae4925; --line:#32241521;
-  --wall:#f3f1eb; --bright:#fcfbf6; --panel:#fdfcf8;
+  color-scheme:dark;
+  --ink:#eee7dc; --soft:#bbb4a8; --accent:#f79a71; --line:#fff2;
+  --wall:#000000; --panel:#2e2c29;
   --gap:clamp(12px, 3vmin, 36px);
   --thumb:clamp(36px, min(6.35vw, 7.4dvh), 74px);
   color:var(--ink); background:var(--wall)
 }
-:root.dark, :root.luminous {
-  color-scheme:dark;
-  --ink:#eee7dc; --soft:#bbb4a8; --accent:#f79a71; --line:#fff2;
-  --wall:#1b1b1a; --bright:#302e2a; --panel:#2e2c29
-}
-:root.luminous { --wall:#000000 }
-.luminous body { background:var(--wall) }
-.luminous #clock { box-shadow:none }
-.luminous .open-case #dial,.luminous .sample canvas { filter:none }
 * { box-sizing:border-box }
-body { margin:0; background:radial-gradient(ellipse at 35% 15%,var(--bright),transparent 85%),linear-gradient(155deg,transparent 45%,#79532309) }
+body { margin:0; background:var(--wall) }
 main {
   height:100vh; height:100dvh; min-height:270px;
   padding:max(10px,var(--clear-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
@@ -46,19 +38,17 @@ svg { width:clamp(21px,2.7vmin,25px); stroke:currentColor; stroke-width:1.7; fil
 @media (hover:hover) { header button:hover,.close:hover { background:var(--line) } }
 button:active { opacity:.74 }
 :focus-visible { outline:3px solid var(--accent); outline-offset:2px }
-#stage { grid-area:clock; min-width:0; min-height:0; container-type:size; display:grid; place-items:center }
+#stage { grid-area:clock; touch-action:pinch-zoom; min-width:0; min-height:0; container-type:size; display:grid; place-items:center }
 #clock {
   --size:min(97cqw,91cqh); width:var(--size); aspect-ratio:1; position:relative;
-  box-shadow:calc(var(--size)*.016) calc(var(--size)*.04) calc(var(--size)*.067) #39231035,
-    calc(var(--size)*.004) calc(var(--size)*.012) calc(var(--size)*.018) #28140237;
-  touch-action:pan-y pinch-zoom
+  touch-action:pinch-zoom
 }
 #clock.wide { --size:min(94cqw,191cqh,1250px); aspect-ratio:2.36; border-radius:7% / 16.52% }
 #clock:active { opacity:1 }
 /* Scale one fixed grid, independent of the current time and system fonts. */
 #clock.minimal { width:100%; height:100%; aspect-ratio:auto; border-radius:0 }
 svg.digits {
-  display:block; width:96%; height:93%; fill:currentColor; stroke:none; color:#fff;
+  display:block; width:96%; height:93%; fill:currentColor; stroke:none; color:#b8b8b8;
   text-anchor:middle; font:600 100px/1 system-ui,-apple-system,sans-serif;
   font-variant-numeric:lining-nums tabular-nums;
   font-optical-sizing:auto
@@ -141,8 +131,6 @@ svg.digits {
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
 .dark #clock { filter:brightness(.63) }
-#clock.open-case { box-shadow:none }
-.open-case #dial { filter:drop-shadow(2px 5px 5px #31190040) }
 #faces {
   grid-area:picker; display:flex; min-width:0; min-height:0; justify-content:safe center;
   gap:clamp(2px,1.4vw,22px); padding:6px; overflow:auto hidden; scrollbar-width:none;
@@ -154,7 +142,6 @@ canvas { display:block; width:100%; height:100% }
   scroll-snap-align:center; border-radius:12px
 }
 .sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative }
-.sample canvas { filter:drop-shadow(1px 3px 3px #23190636) }
 .sample.wide { border-radius:20%; width:calc(1.22 * var(--thumb)) }
 .sample.wide canvas { height:auto }
 .sample::before { content:""; position:absolute; inset:-5px; border:2px solid transparent; border-radius:inherit }
@@ -182,7 +169,7 @@ canvas { display:block; width:100%; height:100% }
   header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
   #version { margin:0 0 2dvh }
-  #faces { overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
+  #faces { touch-action:pan-y pinch-zoom; overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
   #faces button { width:100%; max-width:none; min-width:0; min-height:36px; max-height:calc(var(--thumb) + 14px) }
   :root { --thumb:min(7vw,clamp(26px,11.11dvh - 15px,50px)) }
 }

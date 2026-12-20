@@ -133,7 +133,6 @@ function resize() {
 }
 function selectFace(index,remember=true) {
   active = styles[(index+styles.length)%styles.length];
-  applyTheme();
   board.reset();
   el('flaps').hidden = active!=='flip';
   const plain = active==='minimal';
@@ -144,7 +143,6 @@ function selectFace(index,remember=true) {
   clock.classList.toggle('minimal',plain);
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
-  clock.classList.toggle('open-case',active==='sunburst' || active==='nixie');
   buttons.forEach((button,i) => button.setAttribute('aria-pressed',styles[i] === active));
   if (remember) {
     save('face',active);
@@ -169,23 +167,51 @@ function switchBy(direction) {
   if (fromPicker) buttons[styles.indexOf(active)].focus();
 }
 
-let start;
-clock.onpointerdown = e => {
-  if (e.isPrimary) {
-    swiped = false;
-    clock.setPointerCapture(e.pointerId);
-    start = [e.clientX,e.clientY];
+// Include the space beside round faces and the vertical landscape picker.
+// Keep native scrolling on the thumbnail strip along its own axis.
+let swipeStart, suppressTap = false;
+main.onpointerdown = e => {
+  if (!e.isPrimary) {
+    suppressTap = true;
+    swipeStart = null;
+    return;
+  }
+  suppressTap = false;
+  const picker = faces.contains(e.target);
+  if (e.button !== 0 || e.target.closest('header') ||
+      (picker && getComputedStyle(faces).flexDirection !== 'column')) return;
+  const button = e.target.closest('button');
+  swipeStart = {id:e.pointerId, x:e.clientX, y:e.clientY, picker, button, time:e.timeStamp};
+  (button || e.target).setPointerCapture(e.pointerId);
+};
+main.onpointermove = e => {
+  const s = swipeStart;
+  if (s?.id === e.pointerId && Math.hypot(e.clientX-s.x,e.clientY-s.y) > 10) suppressTap = true;
+};
+main.onpointercancel = main.onlostpointercapture = e => {
+  if (swipeStart?.id === e.pointerId) swipeStart = null;
+};
+main.onpointerup = e => {
+  if (swipeStart?.id !== e.pointerId) return;
+  const {x,y,picker,button,time} = swipeStart;
+  swipeStart = null;
+  const dx = e.clientX - x, dy = e.clientY - y;
+  suppressTap ||= Math.hypot(dx,dy) > 10;
+  // Allow a thumb arc over the clock. On the picker, favor vertical scrolling.
+  if (Math.abs(dx) >= 24 && Math.abs(dx) > Math.abs(dy) * (picker ? 1 : .8)) {
+    switchBy(dx < 0 ? 1 : -1);
+  } else if (button && !suppressTap && e.pointerType === 'touch' && e.timeStamp-time < 500) {
+    // A quick tap after a fling may have no native click. Activate once on release.
+    suppressTap = true;
+    button.click();
   }
 };
-clock.onpointercancel = () => { start = null; };
-let swiped = false;
-clock.onpointerup = e => {
-  if (!start || !e.isPrimary) return;
-  const dx = e.clientX - start[0];
-  swiped = Math.abs(dx)>40 && Math.abs(dx)>Math.abs(e.clientY-start[1]);
-  if (swiped) switchBy(dx<0 ? 1 : -1);
-  start = null;
-};
+main.addEventListener('click',e => {
+  if (!suppressTap || !e.detail) return;
+  suppressTap = false;
+  e.preventDefault();
+  e.stopPropagation();
+},true);
 
 function focusMode(on) {
   main.classList.toggle('focus',on);
@@ -193,8 +219,7 @@ function focusMode(on) {
   revealFace();
   resize();
 }
-clock.onclick = e => {
-  if (swiped && e.detail) { swiped=false; return; }
+clock.onclick = () => {
   const on = !main.classList.contains('focus');
   focusMode(on);
   if (!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
@@ -235,11 +260,8 @@ async function keepAwake() {
 }
 
 function applyTheme() {
-  document.documentElement.classList.toggle('luminous',['minimal','led','nixie','flip'].includes(active));
   document.documentElement.classList.toggle('dark',prefs.night);
   el('night').setAttribute('aria-pressed',prefs.night);
-  document.querySelector('meta[name="theme-color"]').content =
-    getComputedStyle(document.documentElement).getPropertyValue('--wall').trim();
 }
 el('night').onclick = () => {
   prefs.night = !prefs.night;
@@ -265,6 +287,7 @@ for (const dialog of [options,instructions]) {
   };
 }
 translate();
+applyTheme();
 selectFace(Math.max(0,styles.indexOf(savedFace)),false);
 new ResizeObserver(revealFace).observe(faces);
 new ResizeObserver(resize).observe(clock);
