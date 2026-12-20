@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f3f1eb">
-  <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose from eight analog and digital faces including red LED, Nixie tubes and a sunburst clock. Works offline.">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose from nine faces including a minimalist digital clock, red LED and Nixie tubes. Works offline.">
   <title>webClock – Analog and digital desk clock</title>
   <meta name="apple-mobile-web-app-title" content="Clock">
   <meta name="application-name" content="Clock">
@@ -68,6 +68,19 @@ button:active { opacity:.74 }
 }
 #clock.wide { --size:min(94cqw,191cqh,1250px); aspect-ratio:2.36; border-radius:7% / 16.52% }
 #clock:active { opacity:1 }
+/* Scale one fixed grid, independent of the current time and system fonts. */
+#clock.minimal { width:100%; height:100%; aspect-ratio:auto; border-radius:0 }
+svg.digits {
+  display:block; width:96%; height:93%; fill:none; stroke:currentColor;
+  stroke-width:12; stroke-linecap:round; stroke-linejoin:round; color:#f5f4ef
+}
+.digits text {
+  stroke:none; fill:currentColor; text-anchor:middle; font:600 13px system-ui,sans-serif;
+  letter-spacing:1px
+}
+.sample.minimal { background:#000; border-radius:22% }
+.sample.minimal .digits { width:100%; height:100%; padding:8%; stroke-width:16 }
+
 /* Each digit has a fixed axle and a leaf with two printed sides. */
 #flaps {
   position:absolute; inset:9% 4% 12%; display:grid; align-items:center; direction:ltr;
@@ -150,7 +163,7 @@ canvas { display:block; width:100%; height:100% }
 }
 #faces::-webkit-scrollbar { display:none }
 #faces button {
-  flex:none; width:calc(var(--thumb)*1.55); height:calc(var(--thumb) + 16px);
+  flex:1 0 0; max-width:calc(var(--thumb)*1.55); height:calc(var(--thumb) + 16px);
   scroll-snap-align:center; border-radius:12px
 }
 .sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative }
@@ -162,25 +175,26 @@ canvas { display:block; width:100%; height:100% }
 #faces [aria-pressed=true] .sample::before { border-color:var(--accent) }
 @media (hover:hover) { #faces button:hover .sample { transform:translateY(-2px) } }
 @media (max-width:700px) {
-  :root { --thumb:clamp(29px,7.23vw,50px) }
+  :root { --thumb:clamp(25px,6.7vw,46px) }
   header { gap:0 } #version { margin-inline-start:7px; font-size:11px }
-  #faces { padding-inline:0; gap:0 }
-  #faces button { width:12.5% }
+  #faces { padding-inline:0; gap:0; margin-inline:calc(7px - var(--gap)) }
+  #faces button { min-width:40px; max-width:none }
 }
-@media (max-width:379px) {
+@media (max-width:373px) {
   :root { --thumb:36px }
-  #faces button { width:56px }
+  #faces button { min-width:56px }
   header { padding:0 }
 }
 @media (orientation:landscape) and (max-height:600px) {
+  :root { --clear-top:calc(env(safe-area-inset-top, 0px) + 28px) }
   main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,var(--clear-top)) max(7px,env(safe-area-inset-bottom)) }
   header,#faces { flex-direction:column; margin:0; padding:0 }
   header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
   #version { margin:0 0 2dvh }
-  #faces { overflow:hidden auto; scroll-snap-type:y proximity; gap:2px }
-  #faces button { width:100%; height:calc(var(--thumb) + 14px) }
-  :root { --thumb:min(7vw,clamp(30px,12.5dvh - 18px,50px)) }
+  #faces { overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
+  #faces button { width:100%; max-width:none; min-width:0; min-height:36px; max-height:calc(var(--thumb) + 14px) }
+  :root { --thumb:min(7vw,clamp(26px,11.11dvh - 15px,50px)) }
 }
 main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,var(--clear-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
 .focus #faces,.focus header { display:none }
@@ -297,6 +311,7 @@ const messages = {
     "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
     "download": "Download offline HTML",
     "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "minimal": "Minimal",
     "oak": "Oak",
     "station": "Station",
     "roman": "Roman",
@@ -311,7 +326,7 @@ const messages = {
     "format": "24-hour time",
     "awake": "Keep screen on",
     "warning": "Your device may still lock. Check its screen timeout setting.",
-    "usage": "The clock follows your device’s local time. Swipe or use ← → to change faces. Tap the clock to hide or show controls. Use the moon to dim the display. The clock refreshes when you return from another app or unlock the screen.",
+    "usage": "The clock follows your device’s local time. Swipe or use ← → to change faces. Tap the clock to hide or show controls. Use the moon to dim the display. The clock refreshes when you return from another app or unlock the screen. Minimal shows only hours and minutes, stacked in portrait and side by side in landscape.",
     "led": "Red LED",
     "nixie": "Nixie tubes",
     "sunburst": "Sunburst",
@@ -335,6 +350,7 @@ const messages = {
     "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
     "download": "下載離線版 HTML",
     "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "minimal": "極簡",
     "oak": "木框",
     "station": "車站",
     "roman": "羅馬",
@@ -349,7 +365,7 @@ const messages = {
     "format": "24 小時制",
     "awake": "保持螢幕開啟",
     "warning": "裝置仍可能鎖定，請檢查系統的自動鎖定設定。",
-    "usage": "時鐘跟著裝置的當地時間走。左右滑動鐘面或按方向鍵 ← → 換款式。輕點鐘面可收起或叫出控制項，點月亮可調暗畫面。解鎖或從其他 App 回來時會自動校時。",
+    "usage": "時鐘跟著裝置的當地時間走。左右滑動鐘面或按方向鍵 ← → 換款式。輕點鐘面可收起或叫出控制項，點月亮可調暗畫面。解鎖或從其他 App 回來時會自動校時。 極簡鐘只顯示時、分。直放時上下排列，橫放時並排。",
     "led": "紅色 LED",
     "nixie": "輝光管",
     "sunburst": "放射鐘",
@@ -373,6 +389,7 @@ const messages = {
     "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
     "download": "下载离线版 HTML",
     "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "minimal": "极简",
     "oak": "木框",
     "station": "车站",
     "roman": "罗马",
@@ -387,7 +404,7 @@ const messages = {
     "format": "24 小时制",
     "awake": "保持屏幕常亮",
     "warning": "设备仍可能锁屏，请检查系统的自动锁定设置。",
-    "usage": "时钟跟随设备的本地时间。左右滑动表盘或按方向键 ← → 切换样式。轻点表盘可隐藏或显示控件，点月亮可调暗画面。解锁或从其他应用返回时会自动校时。",
+    "usage": "时钟跟随设备的本地时间。左右滑动表盘或按方向键 ← → 切换样式。轻点表盘可隐藏或显示控件，点月亮可调暗画面。解锁或从其他应用返回时会自动校时。 极简时钟只显示时、分。竖屏时上下排列，横屏时并排。",
     "led": "红色 LED",
     "nixie": "辉光管",
     "sunburst": "放射钟",
@@ -411,6 +428,7 @@ const messages = {
     "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
     "download": "オフライン版 HTML を保存",
     "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "minimal": "ミニマル",
     "oak": "木枠",
     "station": "駅時計",
     "roman": "ローマ",
@@ -425,7 +443,7 @@ const messages = {
     "format": "24時間表示",
     "awake": "画面を常時点灯",
     "warning": "端末がロックされる場合があります。自動ロックの設定をご確認ください。",
-    "usage": "端末の現地時刻を表示します。左右のスワイプか矢印キーで時計を切り替えます。時計をタップすると操作ボタンの表示が切り替わり、月をタップすると画面が暗くなります。ロック解除時や他のアプリから戻ったときに時刻を更新します。",
+    "usage": "端末の現地時刻を表示します。左右のスワイプか矢印キーで時計を切り替えます。時計をタップすると操作ボタンの表示が切り替わり、月をタップすると画面が暗くなります。ロック解除時や他のアプリから戻ったときに時刻を更新します。 ミニマルは時と分だけを表示します。縦画面では上下に、横画面では左右に並びます。",
     "led": "赤色 LED",
     "nixie": "ニキシー管",
     "sunburst": "放射時計",
@@ -449,6 +467,7 @@ const messages = {
     "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
     "download": "오프라인 HTML 다운로드",
     "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "minimal": "미니멀",
     "oak": "원목",
     "station": "역 시계",
     "roman": "로마",
@@ -463,7 +482,7 @@ const messages = {
     "format": "24시간제",
     "awake": "화면 켜 두기",
     "warning": "기기가 잠길 수 있습니다. 자동 잠금 설정을 확인하세요.",
-    "usage": "기기의 현지 시간을 표시합니다. 좌우로 밀거나 화살표 키로 시계 모양을 바꾸세요. 시계를 누르면 버튼이 숨겨지거나 표시됩니다. 달을 누르면 화면이 어두워집니다. 잠금을 해제하거나 다른 앱에서 돌아오면 시간이 갱신됩니다.",
+    "usage": "기기의 현지 시간을 표시합니다. 좌우로 밀거나 화살표 키로 시계 모양을 바꾸세요. 시계를 누르면 버튼이 숨겨지거나 표시됩니다. 달을 누르면 화면이 어두워집니다. 잠금을 해제하거나 다른 앱에서 돌아오면 시간이 갱신됩니다. 미니멀은 시와 분만 표시합니다. 세로 화면에서는 위아래로, 가로 화면에서는 나란히 표시합니다.",
     "led": "빨간 LED",
     "nixie": "닉시관",
     "sunburst": "햇살",
@@ -487,6 +506,7 @@ const messages = {
     "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
     "download": "Descargar HTML sin conexión",
     "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "minimal": "Minimalista",
     "oak": "Roble",
     "station": "Estación",
     "roman": "Romano",
@@ -501,7 +521,7 @@ const messages = {
     "format": "Formato de 24 horas",
     "awake": "Mantener la pantalla encendida",
     "warning": "El dispositivo podría bloquearse. Revisa los ajustes de bloqueo automático.",
-    "usage": "Se muestra la hora local del dispositivo. Desliza o usa ← → para cambiar de esfera. Toca el reloj para ocultar o mostrar los controles y la luna para atenuar la pantalla. La hora se actualiza al desbloquear o volver de otra app.",
+    "usage": "Se muestra la hora local del dispositivo. Desliza o usa ← → para cambiar de esfera. Toca el reloj para ocultar o mostrar los controles y la luna para atenuar la pantalla. La hora se actualiza al desbloquear o volver de otra app. La esfera minimalista solo muestra horas y minutos, en dos filas en vertical y en una en horizontal.",
     "led": "LED rojo",
     "nixie": "Tubos Nixie",
     "sunburst": "Sol",
@@ -525,6 +545,7 @@ const messages = {
     "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
     "download": "Baixar HTML para uso offline",
     "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "minimal": "Minimalista",
     "oak": "Carvalho",
     "station": "Estação",
     "roman": "Romano",
@@ -539,7 +560,7 @@ const messages = {
     "format": "Formato de 24 horas",
     "awake": "Manter a tela ligada",
     "warning": "O dispositivo ainda pode bloquear. Confira os ajustes de bloqueio automático.",
-    "usage": "O relógio usa a hora local do dispositivo. Deslize ou use ← → para trocar de mostrador. Toque no relógio para ocultar ou mostrar os controles e na lua para escurecer a tela. A hora é atualizada ao desbloquear ou voltar de outro app.",
+    "usage": "O relógio usa a hora local do dispositivo. Deslize ou use ← → para trocar de mostrador. Toque no relógio para ocultar ou mostrar os controles e na lua para escurecer a tela. A hora é atualizada ao desbloquear ou voltar de outro app. O relógio minimalista mostra apenas horas e minutos, em duas linhas na vertical e numa só na horizontal.",
     "led": "LED vermelho",
     "nixie": "Tubos Nixie",
     "sunburst": "Sol",
@@ -563,6 +584,7 @@ const messages = {
     "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
     "download": "Télécharger le fichier HTML hors ligne",
     "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "minimal": "Minimaliste",
     "oak": "Chêne",
     "station": "Gare",
     "roman": "Romain",
@@ -577,7 +599,7 @@ const messages = {
     "format": "Format 24 heures",
     "awake": "Garder l’écran allumé",
     "warning": "L’appareil peut se verrouiller. Vérifiez le délai de verrouillage automatique.",
-    "usage": "L’horloge suit l’heure locale de l’appareil. Balayez ou utilisez ← → pour changer de cadran. Touchez l’horloge pour masquer ou afficher les commandes et la lune pour assombrir l’écran. L’heure se met à jour au déverrouillage ou au retour d’une autre appli.",
+    "usage": "L’horloge suit l’heure locale de l’appareil. Balayez ou utilisez ← → pour changer de cadran. Touchez l’horloge pour masquer ou afficher les commandes et la lune pour assombrir l’écran. L’heure se met à jour au déverrouillage ou au retour d’une autre appli. Le cadran minimaliste affiche uniquement les heures et les minutes, sur deux lignes en mode portrait et une seule en mode paysage.",
     "led": "LED rouge",
     "nixie": "Tubes Nixie",
     "sunburst": "Soleil",
@@ -601,6 +623,7 @@ const messages = {
     "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
     "download": "HTML für die Offline-Nutzung laden",
     "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "minimal": "Minimalistisch",
     "oak": "Eiche",
     "station": "Bahnhof",
     "roman": "Römisch",
@@ -615,7 +638,7 @@ const messages = {
     "format": "24-Stunden-Format",
     "awake": "Bildschirm anlassen",
     "warning": "Das Gerät kann sich trotzdem sperren. Prüfe die automatische Sperre.",
-    "usage": "Die Uhr zeigt die Ortszeit des Geräts. Wische oder nutze ← → zum Wechseln. Tippe auf die Uhr, um die Bedienelemente ein- oder auszublenden. Der Mond dimmt die Anzeige. Nach dem Entsperren oder der Rückkehr aus einer anderen App wird die Zeit aktualisiert.",
+    "usage": "Die Uhr zeigt die Ortszeit des Geräts. Wische oder nutze ← → zum Wechseln. Tippe auf die Uhr, um die Bedienelemente ein- oder auszublenden. Der Mond dimmt die Anzeige. Nach dem Entsperren oder der Rückkehr aus einer anderen App wird die Zeit aktualisiert. Die minimalistische Uhr zeigt nur Stunden und Minuten, im Hochformat untereinander und im Querformat nebeneinander.",
     "led": "Rote LED",
     "nixie": "Nixie-Röhren",
     "sunburst": "Strahlenuhr",
@@ -639,6 +662,7 @@ const messages = {
     "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
     "download": "Scarica HTML per l’uso offline",
     "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "minimal": "Minimalista",
     "oak": "Rovere",
     "station": "Stazione",
     "roman": "Romano",
@@ -653,7 +677,7 @@ const messages = {
     "format": "Formato 24 ore",
     "awake": "Tieni acceso lo schermo",
     "warning": "Il dispositivo potrebbe bloccarsi. Controlla il blocco automatico.",
-    "usage": "L’orologio segue l’ora locale del dispositivo. Scorri o usa ← → per cambiare quadrante. Tocca l’orologio per nascondere o mostrare i comandi e la luna per ridurre la luminosità. L’ora si aggiorna allo sblocco o al ritorno da un’altra app.",
+    "usage": "L’orologio segue l’ora locale del dispositivo. Scorri o usa ← → per cambiare quadrante. Tocca l’orologio per nascondere o mostrare i comandi e la luna per ridurre la luminosità. L’ora si aggiorna allo sblocco o al ritorno da un’altra app. Il quadrante minimalista mostra solo ore e minuti, su due righe in verticale e su una sola in orizzontale.",
     "led": "LED rosso",
     "nixie": "Tubi Nixie",
     "sunburst": "Raggiera",
@@ -677,6 +701,7 @@ const messages = {
     "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
     "download": "Скачать HTML для работы офлайн",
     "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "minimal": "Минимализм",
     "oak": "Дуб",
     "station": "Вокзал",
     "roman": "Римские",
@@ -691,7 +716,7 @@ const messages = {
     "format": "24-часовой формат",
     "awake": "Не выключать экран",
     "warning": "Устройство может заблокироваться. Проверьте настройки автоблокировки.",
-    "usage": "Часы показывают местное время устройства. Смахните или нажмите ← →, чтобы сменить циферблат. Коснитесь часов, чтобы скрыть или показать кнопки, или луны, чтобы затемнить экран. Время обновится после разблокировки или возврата из другого приложения.",
+    "usage": "Часы показывают местное время устройства. Смахните или нажмите ← →, чтобы сменить циферблат. Коснитесь часов, чтобы скрыть или показать кнопки, или луны, чтобы затемнить экран. Время обновится после разблокировки или возврата из другого приложения. В режиме «Минимализм» видны только часы и минуты. В вертикальной ориентации они расположены друг под другом, в горизонтальной — в одну строку.",
     "led": "Красный LED",
     "nixie": "Газоразрядные индикаторы",
     "sunburst": "Лучи",
@@ -715,6 +740,7 @@ const messages = {
     "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
     "download": "Çevrimdışı HTML dosyasını indir",
     "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "minimal": "Sade",
     "oak": "Meşe",
     "station": "İstasyon",
     "roman": "Roma",
@@ -729,7 +755,7 @@ const messages = {
     "format": "24 saat biçimi",
     "awake": "Ekranı açık tut",
     "warning": "Cihaz kilitlenebilir. Otomatik kilit ayarlarını kontrol edin.",
-    "usage": "Saat cihazın yerel saatini gösterir. Kadran değiştirmek için kaydırın veya ← → tuşlarını kullanın. Denetimleri gizlemek veya göstermek için saate, ekranı karartmak için aya dokunun. Kilidi açınca veya başka bir uygulamadan dönünce saat güncellenir.",
+    "usage": "Saat cihazın yerel saatini gösterir. Kadran değiştirmek için kaydırın veya ← → tuşlarını kullanın. Denetimleri gizlemek veya göstermek için saate, ekranı karartmak için aya dokunun. Kilidi açınca veya başka bir uygulamadan dönünce saat güncellenir. Sade kadranda yalnızca saat ve dakika görünür. Dikey ekranda alt alta, yatay ekranda yan yana gösterilir.",
     "led": "Kırmızı LED",
     "nixie": "Nixie tüpleri",
     "sunburst": "Güneş ışınları",
@@ -753,6 +779,7 @@ const messages = {
     "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
     "download": "تنزيل ملف HTML للعمل دون اتصال",
     "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "minimal": "بسيط",
     "oak": "بلوط",
     "station": "محطة",
     "roman": "روماني",
@@ -767,7 +794,7 @@ const messages = {
     "format": "نظام ٢٤ ساعة",
     "awake": "إبقاء الشاشة مضاءة",
     "warning": "قد يظل الجهاز عرضة للقفل. تحقّق من إعدادات القفل التلقائي.",
-    "usage": "تعرض الساعة توقيت الجهاز المحلي. اسحب أو استخدم السهمين لتغيير التصميم. المس الساعة لإخفاء عناصر التحكم أو إظهارها والقمر لتعتيم الشاشة. يتم تحديث الوقت عند فتح القفل أو العودة من تطبيق آخر.",
+    "usage": "تعرض الساعة توقيت الجهاز المحلي. اسحب أو استخدم السهمين لتغيير التصميم. المس الساعة لإخفاء عناصر التحكم أو إظهارها والقمر لتعتيم الشاشة. يتم تحديث الوقت عند فتح القفل أو العودة من تطبيق آخر. تعرض الساعة البسيطة الساعات والدقائق فقط، في سطرين عند حمل الجهاز عموديًا وفي سطر واحد عند حمله أفقيًا.",
     "led": "LED أحمر",
     "nixie": "أنابيب نيكسي",
     "sunburst": "أشعة الشمس",
@@ -791,6 +818,7 @@ const messages = {
     "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
     "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
     "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "minimal": "सादा",
     "oak": "ओक",
     "station": "स्टेशन",
     "roman": "रोमन",
@@ -805,7 +833,7 @@ const messages = {
     "format": "24 घंटे का प्रारूप",
     "awake": "स्क्रीन चालू रखें",
     "warning": "डिवाइस लॉक हो सकता है। अपने आप लॉक होने की सेटिंग जाँचें।",
-    "usage": "घड़ी डिवाइस का स्थानीय समय दिखाती है। रूप बदलने के लिए स्वाइप करें या ← → दबाएँ। नियंत्रण छिपाने या दिखाने के लिए घड़ी पर और रोशनी कम करने के लिए चाँद पर टैप करें। अनलॉक करने या दूसरे ऐप से लौटने पर समय अपडेट होता है।",
+    "usage": "घड़ी डिवाइस का स्थानीय समय दिखाती है। रूप बदलने के लिए स्वाइप करें या ← → दबाएँ। नियंत्रण छिपाने या दिखाने के लिए घड़ी पर और रोशनी कम करने के लिए चाँद पर टैप करें। अनलॉक करने या दूसरे ऐप से लौटने पर समय अपडेट होता है। सादी घड़ी में सिर्फ़ घंटे और मिनट दिखते हैं। फ़ोन सीधा रखने पर ये ऊपर और नीचे और आड़ा रखने पर एक ही पंक्ति में दिखते हैं।",
     "led": "लाल LED",
     "nixie": "निक्सी ट्यूब",
     "sunburst": "सूर्य किरणें",
@@ -829,6 +857,7 @@ const messages = {
     "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
     "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
     "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "minimal": "সরল",
     "oak": "ওক",
     "station": "স্টেশন",
     "roman": "রোমান",
@@ -843,7 +872,7 @@ const messages = {
     "format": "২৪ ঘণ্টার বিন্যাস",
     "awake": "স্ক্রিন চালু রাখুন",
     "warning": "ডিভাইস লক হতে পারে। স্বয়ংক্রিয় লকের সেটিংস দেখুন।",
-    "usage": "ঘড়িতে ডিভাইসের স্থানীয় সময় দেখায়। ধরন পাল্টাতে সোয়াইপ করুন বা ← → চাপুন। নিয়ন্ত্রণ লুকাতে বা দেখাতে ঘড়িতে আর আলো কমাতে চাঁদে ট্যাপ করুন। আনলক করলে বা অন্য অ্যাপ থেকে ফিরলে সময় আপডেট হয়।",
+    "usage": "ঘড়িতে ডিভাইসের স্থানীয় সময় দেখায়। ধরন পাল্টাতে সোয়াইপ করুন বা ← → চাপুন। নিয়ন্ত্রণ লুকাতে বা দেখাতে ঘড়িতে আর আলো কমাতে চাঁদে ট্যাপ করুন। আনলক করলে বা অন্য অ্যাপ থেকে ফিরলে সময় আপডেট হয়। সরল ঘড়িতে শুধু ঘণ্টা ও মিনিট দেখা যায়। পর্দা লম্বালম্বি থাকলে ওপর-নিচে এবং আড়াআড়ি থাকলে পাশাপাশি দেখা যায়।",
     "led": "লাল LED",
     "nixie": "নিক্সি টিউব",
     "sunburst": "সূর্যরশ্মি",
@@ -867,6 +896,7 @@ const messages = {
     "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
     "download": "Unduh HTML untuk penggunaan offline",
     "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "minimal": "Minimalis",
     "oak": "Kayu",
     "station": "Stasiun",
     "roman": "Romawi",
@@ -881,7 +911,7 @@ const messages = {
     "format": "Format 24 jam",
     "awake": "Biarkan layar menyala",
     "warning": "Perangkat masih bisa terkunci. Periksa setelan kunci otomatis.",
-    "usage": "Jam mengikuti waktu lokal perangkat. Geser atau gunakan ← → untuk berganti tampilan. Ketuk jam untuk menyembunyikan atau menampilkan kontrol dan bulan untuk meredupkan layar. Waktu diperbarui saat membuka kunci atau kembali dari aplikasi lain.",
+    "usage": "Jam mengikuti waktu lokal perangkat. Geser atau gunakan ← → untuk berganti tampilan. Ketuk jam untuk menyembunyikan atau menampilkan kontrol dan bulan untuk meredupkan layar. Waktu diperbarui saat membuka kunci atau kembali dari aplikasi lain. Jam minimalis hanya menampilkan jam dan menit dalam dua baris saat layar tegak dan satu baris saat layar mendatar.",
     "led": "LED merah",
     "nixie": "Tabung Nixie",
     "sunburst": "Sinar matahari",
@@ -905,6 +935,7 @@ const messages = {
     "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
     "download": "Tải tệp HTML dùng ngoại tuyến",
     "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "minimal": "Tối giản",
     "oak": "Gỗ sồi",
     "station": "Nhà ga",
     "roman": "La Mã",
@@ -919,7 +950,7 @@ const messages = {
     "format": "Định dạng 24 giờ",
     "awake": "Giữ màn hình sáng",
     "warning": "Thiết bị vẫn có thể khóa. Hãy kiểm tra cài đặt tự động khóa.",
-    "usage": "Đồng hồ theo giờ địa phương của thiết bị. Vuốt hoặc dùng ← → để đổi mặt. Chạm đồng hồ để ẩn hoặc hiện nút điều khiển và chạm mặt trăng để giảm sáng. Giờ cập nhật khi mở khóa hoặc trở về từ ứng dụng khác.",
+    "usage": "Đồng hồ theo giờ địa phương của thiết bị. Vuốt hoặc dùng ← → để đổi mặt. Chạm đồng hồ để ẩn hoặc hiện nút điều khiển và chạm mặt trăng để giảm sáng. Giờ cập nhật khi mở khóa hoặc trở về từ ứng dụng khác. Đồng hồ tối giản chỉ hiển thị giờ và phút, trên hai dòng khi màn hình dọc và trên một dòng khi màn hình ngang.",
     "led": "LED đỏ",
     "nixie": "Ống Nixie",
     "sunburst": "Tia nắng",
@@ -943,6 +974,7 @@ const messages = {
     "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
     "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
     "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "minimal": "เรียบง่าย",
     "oak": "ไม้โอ๊ก",
     "station": "สถานี",
     "roman": "โรมัน",
@@ -957,7 +989,7 @@ const messages = {
     "format": "รูปแบบ 24 ชั่วโมง",
     "awake": "เปิดหน้าจอค้างไว้",
     "warning": "อุปกรณ์อาจล็อกได้ โปรดตรวจสอบการตั้งค่าล็อกอัตโนมัติ",
-    "usage": "นาฬิกาใช้เวลาท้องถิ่นของอุปกรณ์ ปัดหรือใช้ ← → เพื่อเปลี่ยนหน้าปัด แตะนาฬิกาเพื่อซ่อนหรือแสดงปุ่ม และแตะดวงจันทร์เพื่อหรี่แสง เวลาจะอัปเดตเมื่อปลดล็อกหรือกลับจากแอปอื่น",
+    "usage": "นาฬิกาใช้เวลาท้องถิ่นของอุปกรณ์ ปัดหรือใช้ ← → เพื่อเปลี่ยนหน้าปัด แตะนาฬิกาเพื่อซ่อนหรือแสดงปุ่ม และแตะดวงจันทร์เพื่อหรี่แสง เวลาจะอัปเดตเมื่อปลดล็อกหรือกลับจากแอปอื่น นาฬิกาแบบเรียบง่ายแสดงเฉพาะชั่วโมงและนาที โดยแยกเป็นสองบรรทัดในแนวตั้งและอยู่บรรทัดเดียวกันในแนวนอน",
     "led": "LED สีแดง",
     "nixie": "หลอดนิกซี",
     "sunburst": "รัศมี",
@@ -1028,7 +1060,7 @@ function updateInstallName(code) {
 <script>
 'use strict';
 
-const styles = ['oak', 'led', 'sunburst', 'nixie', 'station', 'flip', 'roman', 'lcd'];
+const styles = ['minimal', 'oak', 'led', 'sunburst', 'nixie', 'station', 'flip', 'roman', 'lcd'];
 const wideFace = name => ['flip','lcd','led','nixie'].includes(name);
 const tau = 2 * Math.PI;
 
@@ -1040,6 +1072,55 @@ function clockTime(now, fullDay) {
     period: fullDay ? '' : h < 12 ? 'AM' : 'PM',
     angles: [(h % 12 + m / 60 + s / 3600) / 12, (m + s / 60) / 60, s / 60]
   };
+}
+
+// Original monoline numerals. All digits share a 68 × 106 cell so a
+// minute change never changes the scale, center, or spacing of the clock.
+const numerals = [
+  'M34 6 C15 6 6 21 6 50 V56 C6 85 15 100 34 100 S62 85 62 56 V50 C62 21 53 6 34 6 Z',
+  'M12 26 L39 7 H41 V100',
+  'M7 29 C10 14 20 6 35 6 C51 6 61 16 61 30 C61 42 55 50 44 61 L7 98 V100 H62',
+  'M8 25 C12 12 22 6 35 6 C51 6 60 16 60 29 C60 42 50 51 35 51 H28 H35 C52 51 62 60 62 75 C62 90 50 100 34 100 C19 100 9 93 6 80',
+  'M51 100 V7 H48 L6 70 V72 H64',
+  'M60 7 H14 L10 51 C16 44 25 40 34 40 C51 40 62 52 62 70 C62 88 50 100 33 100 C19 100 10 93 6 82',
+  'M59 21 C54 11 46 6 35 6 C16 6 6 24 6 55 C6 84 15 100 35 100 C51 100 62 88 62 71 C62 54 51 42 35 42 C19 42 7 54 7 71',
+  'M6 7 H62 V9 L22 100',
+  'M34 50 C18 50 9 41 9 28 C9 15 20 6 34 6 S59 15 59 28 C59 41 50 50 34 50 C17 50 6 60 6 75 C6 90 18 100 34 100 S62 90 62 75 C62 60 51 50 34 50 Z',
+  'M9 85 C14 95 22 100 33 100 C52 100 62 82 62 51 C62 22 53 6 33 6 C17 6 6 18 6 35 C6 52 17 64 33 64 C49 64 61 52 61 35'
+];
+
+function minimalLayout(stacked, period) {
+  const width = stacked ? 150 : 338;
+  const height = stacked ? 232 : 106;
+  return {
+    viewBox: '-2 -2 '+(width+4)+' '+(height+4+(period ? 23 : 0)),
+    cells: [[0,0],[82,0],...(stacked ? [[0,126],[82,126]] : [[188,0],[270,0]])],
+    center: width/2, baseline: height+21
+  };
+}
+
+function makeMinimal() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','digits');
+  svg.setAttribute('aria-hidden','true');
+  const add = tag => svg.appendChild(document.createElementNS(svg.namespaceURI,tag));
+  const digits = Array.from({length:4},()=>add('path'));
+  const dots = add('path');
+  const period = add('text');
+  function update(time,stacked) {
+    const layout = minimalLayout(stacked,time.period);
+    svg.setAttribute('viewBox',layout.viewBox);
+    const value = time.hours + time.minutes;
+    digits.forEach((path,i)=>{
+      path.setAttribute('d',numerals[value[i]]);
+      path.setAttribute('transform','translate('+layout.cells[i].join(' ')+')');
+    });
+    dots.setAttribute('d',stacked ? '' : 'M169 31 h.01 M169 75 h.01');
+    period.setAttribute('x',layout.center);
+    period.setAttribute('y',layout.baseline);
+    period.textContent = time.period;
+  }
+  return {svg,update};
 }
 
 // All coordinates are relative to a 1000-unit case. Draw the case only on resize or face change.
@@ -1694,7 +1775,7 @@ function drawTime(ctx,name,time,seconds) {
   else analogHands(ctx,name,time,seconds);
   ctx.restore();
 }
-if (typeof module !== 'undefined') module.exports = { clockTime, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn };
+if (typeof module !== 'undefined') module.exports = { clockTime, numerals, minimalLayout, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn };
 </script>
 <script>
 'use strict';
@@ -1734,12 +1815,19 @@ for (const [code, text] of Object.entries(messages)) language.add(new Option(tex
 for (const [index,name] of styles.entries()) {
   const button = document.createElement('button');
   const sample = document.createElement('span');
-  const canvas = document.createElement('canvas');
-  sample.className = 'sample' + (wideFace(name) ? ' wide' : '');
-  const c = prepare(canvas,name,180);
-  drawCase(c,name);
-  drawTime(c,name,clockTime(new Date(2000,0,1,10,9,33),true),!wideFace(name));
-  sample.append(canvas);
+  if (name==='minimal') {
+    const preview = makeMinimal();
+    preview.update(clockTime(new Date(2000,0,1,12,34),true),true);
+    sample.className = 'sample minimal';
+    sample.append(preview.svg);
+  } else {
+    const canvas = document.createElement('canvas');
+    sample.className = 'sample' + (wideFace(name) ? ' wide' : '');
+    const c = prepare(canvas,name,180);
+    drawCase(c,name);
+    drawTime(c,name,clockTime(new Date(2000,0,1,10,9,33),true),!wideFace(name));
+    sample.append(canvas);
+  }
   button.append(sample);
   button.onclick = () => selectFace(index);
   faces.append(button);
@@ -1776,12 +1864,18 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 
+const minimal = makeMinimal();
+clock.append(minimal.svg);
+const portrait = matchMedia('(orientation: portrait)');
+portrait.addEventListener('change',()=>{ if (active==='minimal') tick(); });
 const board = makeFlipBoard(el('flaps'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 reducedMotion.addEventListener('change',()=>{ board.reset(); tick(); });
 function render(now) {
   const time = clockTime(now,prefs.format);
-  if (active==='flip') {
+  if (active==='minimal') {
+    minimal.update(time,portrait.matches);
+  } else if (active==='flip') {
     if (document.hidden) board.reset();
     else board.update(now,prefs.format,prefs.seconds,reducedMotion.matches);
   } else {
@@ -1797,11 +1891,12 @@ function tick() {
   clearTimeout(timer);
   const now = new Date();
   render(now);
-  const step = prefs.seconds ? 1000 : 60000;
+  const step = active!=='minimal' && prefs.seconds ? 1000 : 60000;
   if (!document.hidden) timer = setTimeout(tick,step - now.getTime() % step + 8);
 }
 let caseName;
 function resize() {
+  if (active==='minimal') return tick();
   const pixels = Math.min(2400, Math.max(500,Math.round(clock.clientWidth * Math.max(devicePixelRatio,1.7))));
   const name = active==='nixie' ? active + prefs.seconds : active;
   if (caseName === name && el('dial').width === pixels) return tick();
@@ -1815,7 +1910,12 @@ function selectFace(index,remember=true) {
   applyTheme();
   board.reset();
   el('flaps').hidden = active!=='flip';
-  el('hands').hidden = active==='flip';
+  const plain = active==='minimal';
+  minimal.svg.toggleAttribute('hidden',!plain);
+  el('dial').hidden = plain;
+  el('hands').hidden = plain || active==='flip';
+  el('seconds').closest('label').hidden = plain;
+  clock.classList.toggle('minimal',plain);
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
   clock.classList.toggle('open-case',active==='sunburst' || active==='nixie');
@@ -1909,7 +2009,7 @@ async function keepAwake() {
 }
 
 function applyTheme() {
-  document.documentElement.classList.toggle('luminous',['led','nixie','flip'].includes(active));
+  document.documentElement.classList.toggle('luminous',['minimal','led','nixie','flip'].includes(active));
   document.documentElement.classList.toggle('dark',prefs.night);
   el('night').setAttribute('aria-pressed',prefs.night);
   document.querySelector('meta[name="theme-color"]').content =

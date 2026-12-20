@@ -35,12 +35,19 @@ for (const [code, text] of Object.entries(messages)) language.add(new Option(tex
 for (const [index,name] of styles.entries()) {
   const button = document.createElement('button');
   const sample = document.createElement('span');
-  const canvas = document.createElement('canvas');
-  sample.className = 'sample' + (wideFace(name) ? ' wide' : '');
-  const c = prepare(canvas,name,180);
-  drawCase(c,name);
-  drawTime(c,name,clockTime(new Date(2000,0,1,10,9,33),true),!wideFace(name));
-  sample.append(canvas);
+  if (name==='minimal') {
+    const preview = makeMinimal();
+    preview.update(clockTime(new Date(2000,0,1,12,34),true),true);
+    sample.className = 'sample minimal';
+    sample.append(preview.svg);
+  } else {
+    const canvas = document.createElement('canvas');
+    sample.className = 'sample' + (wideFace(name) ? ' wide' : '');
+    const c = prepare(canvas,name,180);
+    drawCase(c,name);
+    drawTime(c,name,clockTime(new Date(2000,0,1,10,9,33),true),!wideFace(name));
+    sample.append(canvas);
+  }
   button.append(sample);
   button.onclick = () => selectFace(index);
   faces.append(button);
@@ -77,12 +84,18 @@ language.onchange = () => {
 };
 window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
 
+const minimal = makeMinimal();
+clock.append(minimal.svg);
+const portrait = matchMedia('(orientation: portrait)');
+portrait.addEventListener('change',()=>{ if (active==='minimal') tick(); });
 const board = makeFlipBoard(el('flaps'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 reducedMotion.addEventListener('change',()=>{ board.reset(); tick(); });
 function render(now) {
   const time = clockTime(now,prefs.format);
-  if (active==='flip') {
+  if (active==='minimal') {
+    minimal.update(time,portrait.matches);
+  } else if (active==='flip') {
     if (document.hidden) board.reset();
     else board.update(now,prefs.format,prefs.seconds,reducedMotion.matches);
   } else {
@@ -98,11 +111,12 @@ function tick() {
   clearTimeout(timer);
   const now = new Date();
   render(now);
-  const step = prefs.seconds ? 1000 : 60000;
+  const step = active!=='minimal' && prefs.seconds ? 1000 : 60000;
   if (!document.hidden) timer = setTimeout(tick,step - now.getTime() % step + 8);
 }
 let caseName;
 function resize() {
+  if (active==='minimal') return tick();
   const pixels = Math.min(2400, Math.max(500,Math.round(clock.clientWidth * Math.max(devicePixelRatio,1.7))));
   const name = active==='nixie' ? active + prefs.seconds : active;
   if (caseName === name && el('dial').width === pixels) return tick();
@@ -116,7 +130,12 @@ function selectFace(index,remember=true) {
   applyTheme();
   board.reset();
   el('flaps').hidden = active!=='flip';
-  el('hands').hidden = active==='flip';
+  const plain = active==='minimal';
+  minimal.svg.toggleAttribute('hidden',!plain);
+  el('dial').hidden = plain;
+  el('hands').hidden = plain || active==='flip';
+  el('seconds').closest('label').hidden = plain;
+  clock.classList.toggle('minimal',plain);
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
   clock.classList.toggle('open-case',active==='sunburst' || active==='nixie');
@@ -210,7 +229,7 @@ async function keepAwake() {
 }
 
 function applyTheme() {
-  document.documentElement.classList.toggle('luminous',['led','nixie','flip'].includes(active));
+  document.documentElement.classList.toggle('luminous',['minimal','led','nixie','flip'].includes(active));
   document.documentElement.classList.toggle('dark',prefs.night);
   el('night').setAttribute('aria-pressed',prefs.night);
   document.querySelector('meta[name="theme-color"]').content =

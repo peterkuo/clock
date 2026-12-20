@@ -69,7 +69,7 @@ test('cache and home screen assets are local', () => {
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
 
-const { clockTime, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn } = createRequire(import.meta.url)('../faces.js');
+const { clockTime, numerals, minimalLayout, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn } = createRequire(import.meta.url)('../faces.js');
 
 test('midnight, noon and 24-hour rollover use the local device time', () => {
   function readAt(h,m,s,fullDay=false) {
@@ -91,9 +91,9 @@ test('hands move by the correct fractions even after a large time jump', () => {
   assert.deepEqual(at(23,59,60),[0,0,0]);
 });
 
-test('all eight faces have distinct names and translated actions', () => {
+test('all nine faces have distinct names and translated actions', () => {
   assert.deepEqual(styles.filter(wideFace),['led','nixie','flip','lcd']);
-  assert.equal(styles.length,8);
+  assert.equal(styles.length,9);
   for (const t of Object.values(messages)) {
     assert.equal(new Set(styles.map(key=>t[key])).size,styles.length);
     for (const key of [...styles,'faces','night','expand','exit','help','settings','close']) assert.ok(t[key].trim());
@@ -120,8 +120,26 @@ test('segment and wire displays cover all digits and both tube layouts', () => {
 });
 
 test('the picker alternates analog and digital faces in swipe order', () => {
-  assert.deepEqual(styles,['oak','led','sunburst','nixie','station','flip','roman','lcd']);
-  assert.ok(styles.every((name,i)=>wideFace(name) === (i%2===1)));
+  assert.deepEqual(styles,['minimal','oak','led','sunburst','nixie','station','flip','roman','lcd']);
+  assert.ok(styles.every((name,i)=>(name==='minimal' || wideFace(name)) === (i%2===0)));
+});
+
+test('minimal keeps four fixed digit cells and reserves room for AM or PM', () => {
+  assert.equal(new Set(numerals).size,10);
+  for (const stacked of [false,true]) {
+    const {cells,viewBox} = minimalLayout(stacked,'');
+    const [x,y,w,h] = viewBox.split(' ').map(Number);
+    assert.equal(cells.length,4);
+    for (const [left,top] of cells) {
+      assert.ok(left>=x && top>=y && left+68<=x+w && top+106<=y+h);
+    }
+    assert.equal(cells[0][0]===cells[2][0],stacked);
+    assert.equal(cells[0][1]===cells[2][1],!stacked);
+    const am = minimalLayout(stacked,'AM');
+    assert.deepEqual(am,minimalLayout(stacked,'PM'));
+    assert.deepEqual(am.cells,cells);
+    assert.ok(am.baseline>y+h);
+  }
 });
 
 test('both motion settings turn a single leaf through the hinge and clean up', () => {

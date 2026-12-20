@@ -2,7 +2,7 @@
 
 [Open webClock](https://peterkuo.github.io/webClock/) · [Standalone HTML](https://peterkuo.github.io/webClock/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
-A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Oak, Red LED, Sunburst, Nixie, Station, Flip, Roman or LCD. No account or remote fonts are required.
+A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Minimal, Oak, Red LED, Sunburst, Nixie, Station, Flip, Roman or LCD. No account or remote fonts are required.
 
 ## Page views
 
@@ -10,6 +10,7 @@ On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) co
 
 ## Using the clock
 
+- [Minimal](https://peterkuo.github.io/webClock/?face=minimal) is the default until you choose another face. It shows hours above minutes in portrait and a single line with a steady colon in landscape. It always hides seconds and preserves your seconds setting for the other faces.
 - Select a miniature, swipe across the clock or press the left and right arrow keys to change faces.
 - Red LED, Nixie and Flip use a pure black background at both brightness levels. Turn off seconds for four large digits. Open a preview such as [Red LED](https://peterkuo.github.io/webClock/?face=led) without changing the last face you picked.
 - Tap the clock to hide the controls. Tap again or press Escape to return. The expand button also requests browser full screen where available.

@@ -55,6 +55,19 @@ button:active { opacity:.74 }
 }
 #clock.wide { --size:min(94cqw,191cqh,1250px); aspect-ratio:2.36; border-radius:7% / 16.52% }
 #clock:active { opacity:1 }
+/* Scale one fixed grid, independent of the current time and system fonts. */
+#clock.minimal { width:100%; height:100%; aspect-ratio:auto; border-radius:0 }
+svg.digits {
+  display:block; width:96%; height:93%; fill:none; stroke:currentColor;
+  stroke-width:12; stroke-linecap:round; stroke-linejoin:round; color:#f5f4ef
+}
+.digits text {
+  stroke:none; fill:currentColor; text-anchor:middle; font:600 13px system-ui,sans-serif;
+  letter-spacing:1px
+}
+.sample.minimal { background:#000; border-radius:22% }
+.sample.minimal .digits { width:100%; height:100%; padding:8%; stroke-width:16 }
+
 /* Each digit has a fixed axle and a leaf with two printed sides. */
 #flaps {
   position:absolute; inset:9% 4% 12%; display:grid; align-items:center; direction:ltr;
@@ -137,7 +150,7 @@ canvas { display:block; width:100%; height:100% }
 }
 #faces::-webkit-scrollbar { display:none }
 #faces button {
-  flex:none; width:calc(var(--thumb)*1.55); height:calc(var(--thumb) + 16px);
+  flex:1 0 0; max-width:calc(var(--thumb)*1.55); height:calc(var(--thumb) + 16px);
   scroll-snap-align:center; border-radius:12px
 }
 .sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative }
@@ -149,25 +162,26 @@ canvas { display:block; width:100%; height:100% }
 #faces [aria-pressed=true] .sample::before { border-color:var(--accent) }
 @media (hover:hover) { #faces button:hover .sample { transform:translateY(-2px) } }
 @media (max-width:700px) {
-  :root { --thumb:clamp(29px,7.23vw,50px) }
+  :root { --thumb:clamp(25px,6.7vw,46px) }
   header { gap:0 } #version { margin-inline-start:7px; font-size:11px }
-  #faces { padding-inline:0; gap:0 }
-  #faces button { width:12.5% }
+  #faces { padding-inline:0; gap:0; margin-inline:calc(7px - var(--gap)) }
+  #faces button { min-width:40px; max-width:none }
 }
-@media (max-width:379px) {
+@media (max-width:373px) {
   :root { --thumb:36px }
-  #faces button { width:56px }
+  #faces button { min-width:56px }
   header { padding:0 }
 }
 @media (orientation:landscape) and (max-height:600px) {
+  :root { --clear-top:calc(env(safe-area-inset-top, 0px) + 28px) }
   main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,var(--clear-top)) max(7px,env(safe-area-inset-bottom)) }
   header,#faces { flex-direction:column; margin:0; padding:0 }
   header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
   #version { margin:0 0 2dvh }
-  #faces { overflow:hidden auto; scroll-snap-type:y proximity; gap:2px }
-  #faces button { width:100%; height:calc(var(--thumb) + 14px) }
-  :root { --thumb:min(7vw,clamp(30px,12.5dvh - 18px,50px)) }
+  #faces { overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
+  #faces button { width:100%; max-width:none; min-width:0; min-height:36px; max-height:calc(var(--thumb) + 14px) }
+  :root { --thumb:min(7vw,clamp(26px,11.11dvh - 15px,50px)) }
 }
 main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,var(--clear-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
 .focus #faces,.focus header { display:none }
