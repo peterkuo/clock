@@ -1,6 +1,6 @@
 # Clock
 
-[Open Clock](https://peterkuo.github.io/clock/) · [Standalone HTML](https://peterkuo.github.io/clock/offline.html) · [Browse all apps](https://peterkuo.github.io/apps/)
+[Open Clock](https://peterkuo.github.io/clock/) · [Standalone HTML](https://peterkuo.github.io/clock/offline.html) · [Browse all apps](https://peterkuo.github.io/webApps/)
 
 A quiet desk clock for iPhone, iPad, Android phones and tablets, and desktop browsers. It shows the device’s local time. Choose Minimal, Oak, Red LED, Sunburst, Nixie, Station, Flip, Roman or LCD. No account or remote fonts are required.
 
