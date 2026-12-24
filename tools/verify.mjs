@@ -81,9 +81,24 @@ test('one portable file with same version and full license', () => {
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.ok(html.includes(read('version.js').trim()));
-  assert.doesNotMatch(html, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
+  const moreApps = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/g;
+  assert.equal((html.match(moreApps) || []).length,1);
+  assert.doesNotMatch(html.replace(moreApps,''), /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
+});
+
+test('R042 shows plain-text author credit beside version and More apps link in Help', () => {
+  const page = read('index.html'), css = read('style.css');
+  assert.match(page, /<span class="version-meta" dir="ltr"><small id="version"><\/small> <span class="author-credit">by TaiOne<\/span><\/span>/);
+  assert.doesNotMatch(page, /class="version-meta"[^>]*tabindex/i);
+  assert.match(css, /\.version-meta\s*\{[^}]*user-select:text/);
+  assert.match(page, /<footer>[\s\S]*?<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[\s\S]*?<\/footer>/);
+  for (const [lang, t] of Object.entries(messages)) {
+    assert.ok(t.moreApps?.includes('TaiOne'), lang+' moreApps');
+    assert.ok(t.moreAppsLabel?.includes('TaiOne') && t.moreAppsLabel !== t.moreApps, lang+' moreAppsLabel');
+  }
+  assert.match(read('app.js'), /el\('moreApps'\)\.setAttribute\('aria-label',t\.moreAppsLabel\)/);
 });
 
 test('keyboard shortcuts trigger the download link', () => {
@@ -569,6 +584,8 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   const version = html.match(/const RELEASE = '(v\d+)';/)[1];
   assert.match(fixedHTML(html,version,license),/Content-Security-Policy/);
   assert.throws(()=>fixedHTML(html+'fetch(url)',version,license));
+  assert.throws(()=>fixedHTML(html+'<a href="https://example.org/">bad</a>',version,license));
+  assert.throws(()=>fixedHTML(html.replace('peterkuo.github.io/webApps/','example.org/'),version,license));
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
 });

@@ -20,14 +20,16 @@ main {
   height:100vh; height:100dvh; min-height:270px;
   padding:max(10px,var(--clear-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
           max(var(--gap),env(safe-area-inset-bottom),3.6dvh) max(var(--gap),env(safe-area-inset-left));
-  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr) auto;
   grid-template-areas:"head" "clock" "picker";
   user-select:none; -webkit-user-select:none
 }
 header,form,#faces,label { display:flex; align-items:center }
 header { grid-area:head; gap:clamp(0px,1vw,12px); padding-inline-start:1vmin }
 strong { font-size:clamp(17px,2.5vmin,23px); letter-spacing:-.045em; font-weight:630 }
-#version { margin-inline-end:auto; font-size:12px; color:var(--soft); letter-spacing:.03em }
+.version-meta { margin-inline-end:auto; font-size:12px; color:var(--soft); letter-spacing:.03em; user-select:text; -webkit-user-select:text; cursor:text; white-space:nowrap }
+#version { font-size:inherit; color:inherit; letter-spacing:inherit }
+.author-credit { color:#9d968a }
 button,select,#offline {
   appearance:none; border:none; background:transparent; font:inherit; color:inherit;
   min-width:44px; min-height:44px; border-radius:50%; padding:0;
@@ -153,14 +155,17 @@ canvas { display:block; width:100%; height:100% }
 @media (hover:hover) { #faces button:hover .sample { transform:translateY(-2px) } }
 @media (max-width:700px) {
   :root { --thumb:clamp(25px,6.7vw,46px) }
-  header { gap:0 } #version { margin-inline-start:7px; font-size:11px }
+  header { gap:0 } .version-meta { margin-inline-start:7px; font-size:11px }
   #faces { padding-inline:0; gap:0; margin-inline:calc(7px - var(--gap)) }
   #faces button { min-width:40px; max-width:none }
 }
 @media (max-width:373px) {
   :root { --thumb:36px }
+  main { padding-inline:8px }
   #faces button { min-width:56px }
   header { padding:0 }
+  header strong { font-size:16px }
+  .version-meta { margin-inline-start:5px; font-size:10.5px }
 }
 @media (orientation:landscape) and (max-height:600px) {
   :root { --clear-top:calc(env(safe-area-inset-top, 0px) + 28px) }
@@ -168,7 +173,7 @@ canvas { display:block; width:100%; height:100% }
   header,#faces { flex-direction:column; margin:0; padding:0 }
   header { justify-content:center; gap:1.3dvh }
   strong { font-size:14px }
-  #version { margin:0 0 2dvh }
+  .version-meta { margin:0 0 2dvh; text-align:center; white-space:normal; line-height:1.25 }
   #faces { touch-action:pan-y pinch-zoom; overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
   #faces button { width:100%; max-width:none; min-width:0; min-height:36px; max-height:calc(var(--thumb) + 14px) }
   :root { --thumb:min(7vw,clamp(26px,11.11dvh - 15px,50px)) }
@@ -212,6 +217,7 @@ select { max-width:60%; appearance:auto }
 #updateStatus:not(:empty), #offline + p, p[data-text="fixedVersion"] { display:block; margin-top:.5rem; font-size:.94rem }
 footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem; color:var(--soft) }
 footer a,summary { display:block; margin-top:.6em; color:var(--accent); cursor:pointer }
+footer a { display:flex; align-items:center; min-height:44px; margin-top:.2em; overflow-wrap:anywhere }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */

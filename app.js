@@ -75,6 +75,7 @@ function translate() {
   }
   for (const node of document.querySelectorAll('.close')) node.setAttribute('aria-label',t.close);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  el('moreApps').setAttribute('aria-label',t.moreAppsLabel);
   buttons.forEach((button,i) => {
     button.setAttribute('aria-label',t[styles[i]]);
     button.title = t[styles[i]];

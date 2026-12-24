@@ -1,5 +1,46 @@
 # webClock 接手紀錄
 
+## v019 · 48h 規範檢查與修補（本機已提交、待清實驗檔後發布，2026-12-25）
+
+- 基準與 Git／GH 狀態：遠端 `origin/main` 為 `a7fa9ca`（`v018`，已部署至 `https://peterkuo.github.io/clock/`）。本輪 `v019` 修改（10 個檔案，不含既有 `README.md` 與 `tools/migration/`）已依授權於本機 `main` 提交；**尚未執行 `git push`／`tools/publish.mjs`／Pages 發布與 `webApps` 同步**，因 `tools/publish.mjs` 要求工作區乾淨，而工作區仍保留先前未提交的 `M README.md` 與 `?? tools/migration/`（含 `.local-tls`，實驗文件明載勿當 Pages 成品），未擅自提交、暫藏或刪除。
+- 共通規範提案：已立案 **R081**（id `2753`，低 Token 自動化驗收補列 `320×568` 防 R042 撐寬溢位）與 **R082**（id `2754`，跨對話派工回報檔路徑邊界），另實證支援 `note-paper` 的 **R045**（id `2717`）。
+- 發布下一步：待使用者決定 `README.md` 與 `tools/migration/` 去留（移出 repo、加入忽略或清理）使 `main` 工作區乾淨後，於 `C:\projects\webApp\webapp-kit` 執行 `node tools/publish-app.mjs clock --publish`（將自動封存 `v018` 至 `history/v018.html`、推送 `v019`、驗證 Pages 並同步 `webApps` 與 Local 清單）。
+- 已自動修補並測試：
+  1. **R042 頂部署名**：`index.html` 將版號包入 `<span class="version-meta" dir="ltr"><small id="version"></small> <span class="author-credit">by TaiOne</span></span>`（`#version` 仍只放 `v019`）；`style.css` 明確設 `user-select: text` 覆蓋 `main` 的禁選，保持不可點擊、無 `tabindex`，配色 `#9d968a`（黑底高對比）。
+  2. **R042 說明底部公開清單連結**：`dialog#instructions footer` 最末端新增 `<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">`；`locales.js` 補齊全部 18 語系 `moreApps` 與 `moreAppsLabel`（保留 `TaiOne` 拼法與「另開分頁」無障礙說明）；`app.js` 同步設定 `aria-label`；`style.css` 為 `footer a` 補 `min-height: 44px`。
+  3. **離線與封存白名單**：`tools/history.mjs` `fixedHTML()` 與 `tools/verify.mjs` 精準白名單放行單一 `#moreApps` 公開清單連結（不更動既有 `history/v001.html`–`v017.html`），其餘外部 `href`/`src` 仍嚴格拒絕。
+  4. **文字空白修正**：移除 `locales.js` 中 `zh-TW`、`zh-CN`、`ja` 的 `usage` 句號後多餘半形空格。
+  5. **窄螢幕水平溢位修正**：修補 `320×568` 實測抓到的 5px 水平溢位（`style.css` 於 `main` 補 `grid-template-columns: minmax(0,1fr)` 並於 `≤373px` 微調 `padding-inline`、`header strong` 與 `.version-meta` 字級／間距）。
+  6. **知識庫**：依 `webapp-kit/template/docs/KNOWLEDGE.md` 建立 [docs/KNOWLEDGE.md](KNOWLEDGE.md)（三層結構）。
+- 驗證結果：
+  - `node tools/offline.mjs` 重建離線單檔通過。
+  - `node --test tools/verify.mjs`：30/30 通過（含新增 R042 與白名單拒絕異常連結測試）。
+  - 無頭 Edge（Playwright，暫存腳本測完已刪）：9 支 JS 語法 OK、無重複 `id`（`index.html` 30 / `offline.html` 21）、CSS 無外部 `url()`/`@import`；`1280×800`、`390×844`、`320×568`、`844×390`、`667×375` 全數 0 水平溢位、0 重疊、0 裁切、`v019 by TaiOne` 可選取且不觸發點擊（`667×375` 直欄為 2 行顯示）；核心流程（9 款切換、翻頁、聚焦/Escape、夜間模式、設定與 `ja` 語系 `localStorage` 重整還原、17 筆歷史展開、18 語系 `?` 連結與無溢位、`file://` 斷網單檔）全過，0 `console.error` / `pageerror` / 失敗請求。
+- 留待討論與未改動項目：
+  - **R053 分享按鈕位置**：`clock` 屬純個人即時工具，建議置於「？」說明頁頂端顯眼處（不加主頁按鈕），待使用者拍板是否新增。
+  - **R037 `from=webApps` 清單入口優先自動查版**：`sw.js`/`site.js`/`download.js` 尚未接入，建議與遷移實驗決策併案處理並完整測試 SW 隔離。
+  - **R034 使用說明按主題分段與粗體**：目前 `usage` 仍為單段純文字，待確認 18 語系分段與重點粗體詞。
+  - **既有未提交 `tools/migration/` 與文件對齊**：下方 D（#284）、B/C（#275）與 #265 實驗紀錄完整保留（實驗基準仍為 `0412af4` 的 `v016`，未影響目前產品）；`docs/RIGHTS.md` 歷史說明仍寫 `v001 至 v014`（實際封存至 `v017`）及 `tools/history.mjs` 第 16 行下載檔名前綴仍為 `webClock-`，留待下次維護確認。
+  - **實機待測**：iPhone/iPad Safari 與主畫面、Android 手機/平板 Chrome（頂端清晰度、真實觸控滑動、安全區、常亮、更新流程、macOS 實鍵 ⌘S、18 語系母語校對）。
+
+## D · iPhone 區網測試 #284
+
+- 使用者已確認手機與電腦在同一私人區網。電腦端已核對 HTTPS、v016、舊入口、worker 與實驗檔隔離。尚未切換實驗版本，未取得 iPhone 離線啟動或更新證據。
+- 使用者不在 iPhone 安裝根憑證。已停止此測試站並核對埠已關閉，清除本輪實驗身分及 QR。後續要用裝置既有信任的獨立 HTTPS 來源，保留同來源的兩條路徑。未修改系統信任、防火牆、DNS 或正式網站，未開公開隧道。
+
+## 僅本機 B、C · 直接委託 #275
+
+- 延續 #265 與回條 #267，所有實作保留在 [tools/migration](../tools/migration/README.md)。產品、一般預覽及歷史仍是 0412af4 的 v016，無封存或發布。實驗版號僅供模擬。
+- B 在 Chrome、Windows WebKit 測試舊視窗與下載保護、回收、逐出後回退、缺少完整副本、同時更新、隱藏狀態及不完整部署。Chrome 另試 1 byte 配額與下載中整個程序關閉，復網後可重試。無完整副本且離線時只能提示重新連線，網站資料全清後偏好無法保證。R009 r2 核對本機 15 版，正式站待驗。
+- C 見 [HTTPS 測試與清理](../tools/migration/HTTPS.md)。重啟後 Node 驗證信任鏈，Chrome 用單一測試公鑰驗證兩個 scope 和手動遷移。首次重啟遇到 Windows 暫存金鑰無法交給 Node，已修正並重測。Windows 將現有網路列為公用，已驗證拒絕區網模式，沒有手機連線或 QR。未更動任何信任、防火牆或 DNS。
+- 主畫面、Safari、背景中斷、飛航及長期閒置仍待實機驗證，請依上方 D 紀錄選擇測試來源。
+
+## 僅本機實驗 · 過渡版遷移（直接委託 #265）
+
+- 產品與一般預覽仍為 v016（0412af4）。[實驗步驟與限制](../tools/migration/README.md) 僅適用獨立 loopback 來源。實驗版號不供發布，未變更產品入口、版本、快取、遠端、清單或歷史檔案。
+- Chrome 與 Windows WebKit 以實際舊 worker 和乾淨環境模擬主畫面。按一次可從 v016 經 v017 到 v018 或 v050，凍結舊站後可更新到 v051。第一段中斷保留 v016，第二段失敗保留 v017，恢復後可手動重試。過渡 worker 先接管時能直接從 v016 升級。Chrome 另驗完整程序離線重啟。
+- 尚待 iPhone 真機確認舊圖示、儲存隔離、長期未啟動和中斷。保留原路徑靜態服務、新站資產清單、快取容量及淘汰策略是正式遷移前的決策。未授權上線。
+
 ## v016 發布 · R005（批次 #230）
 
 - 修正同版快取漏存 versions.js。載入時僅補回缺少的歷史腳本，離線缺檔顯示在地化提示，恢復連線後收合再展開即可重試。歷史索引與單檔仍按需連線取得。

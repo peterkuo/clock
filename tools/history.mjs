@@ -25,11 +25,15 @@ function enableDownload() {
   });
 }
 
+const moreAppsLink = /<a id="moreApps" href="https:\/\/peterkuo\.github\.io\/webApps\/" target="_blank" rel="noopener noreferrer" data-text="moreApps">[^<]*<\/a>/g;
+
 export function fixedHTML(html, version, license) {
+  const moreMatches = html.match(moreAppsLink) || [];
+  const scanned = moreMatches.length <= 1 ? html.replace(moreAppsLink, '') : html;
   if (!/^v\d{3,}$/.test(version) || !html.includes("const RELEASE = '"+version+"';") ||
       !html.includes('<head>') || !html.includes('</body>') ||
       !license.trim() || !html.includes(license.trim().replaceAll('&','&amp;').replaceAll('<','&lt;')) ||
-      /(?:href|src)\s*=|serviceWorker|goatcounter|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/i.test(html))
+      /(?:href|src)\s*=|serviceWorker|goatcounter|\bfetch\s*\(|XMLHttpRequest|sendBeacon|WebSocket/i.test(scanned))
     throw Error('Review offline content and license before archiving '+version);
 
   // Support the starter's storage methods. Fail closed for other persistence schemes.
