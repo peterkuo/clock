@@ -82,7 +82,11 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button class="close">×</button>
     </form>
-    <p data-text="usage"></p>
+    <div class="share-bar">
+      <button id="share" type="button" data-text="share">Share this app</button>
+      <span id="shareStatus" role="status"></span>
+    </div>
+    <div id="usage" class="usage"></div>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

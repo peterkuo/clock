@@ -1,27 +1,22 @@
 # webClock 接手紀錄
 
-## v019 · 48h 規範檢查與修補（本機已提交、待清實驗檔後發布，2026-12-25）
+## v019 · 48h 規範檢查與修補（R042 / R053 / R034 / R037，2026-12-25）
 
-- 基準與 Git／GH 狀態：遠端 `origin/main` 為 `a7fa9ca`（`v018`，已部署至 `https://peterkuo.github.io/clock/`）。本輪 `v019` 修改（10 個檔案，不含既有 `README.md` 與 `tools/migration/`）已依授權於本機 `main` 提交；**尚未執行 `git push`／`tools/publish.mjs`／Pages 發布與 `webApps` 同步**，因 `tools/publish.mjs` 要求工作區乾淨，而工作區仍保留先前未提交的 `M README.md` 與 `?? tools/migration/`（含 `.local-tls`，實驗文件明載勿當 Pages 成品），未擅自提交、暫藏或刪除。
-- 共通規範提案：已立案 **R081**（id `2753`，低 Token 自動化驗收補列 `320×568` 防 R042 撐寬溢位）與 **R082**（id `2754`，跨對話派工回報檔路徑邊界），另實證支援 `note-paper` 的 **R045**（id `2717`）。
-- 發布下一步：待使用者決定 `README.md` 與 `tools/migration/` 去留（移出 repo、加入忽略或清理）使 `main` 工作區乾淨後，於 `C:\projects\webApp\webapp-kit` 執行 `node tools/publish-app.mjs clock --publish`（將自動封存 `v018` 至 `history/v018.html`、推送 `v019`、驗證 Pages 並同步 `webApps` 與 Local 清單）。
-- 已自動修補並測試：
-  1. **R042 頂部署名**：`index.html` 將版號包入 `<span class="version-meta" dir="ltr"><small id="version"></small> <span class="author-credit">by TaiOne</span></span>`（`#version` 仍只放 `v019`）；`style.css` 明確設 `user-select: text` 覆蓋 `main` 的禁選，保持不可點擊、無 `tabindex`，配色 `#9d968a`（黑底高對比）。
-  2. **R042 說明底部公開清單連結**：`dialog#instructions footer` 最末端新增 `<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">`；`locales.js` 補齊全部 18 語系 `moreApps` 與 `moreAppsLabel`（保留 `TaiOne` 拼法與「另開分頁」無障礙說明）；`app.js` 同步設定 `aria-label`；`style.css` 為 `footer a` 補 `min-height: 44px`。
-  3. **離線與封存白名單**：`tools/history.mjs` `fixedHTML()` 與 `tools/verify.mjs` 精準白名單放行單一 `#moreApps` 公開清單連結（不更動既有 `history/v001.html`–`v017.html`），其餘外部 `href`/`src` 仍嚴格拒絕。
-  4. **文字空白修正**：移除 `locales.js` 中 `zh-TW`、`zh-CN`、`ja` 的 `usage` 句號後多餘半形空格。
-  5. **窄螢幕水平溢位修正**：修補 `320×568` 實測抓到的 5px 水平溢位（`style.css` 於 `main` 補 `grid-template-columns: minmax(0,1fr)` 並於 `≤373px` 微調 `padding-inline`、`header strong` 與 `.version-meta` 字級／間距）。
-  6. **知識庫**：依 `webapp-kit/template/docs/KNOWLEDGE.md` 建立 [docs/KNOWLEDGE.md](KNOWLEDGE.md)（三層結構）。
+- 基準與進度：遠端 `origin/main` 原為 `a7fa9ca`（`v018`）。本輪同版 `v019` 補齊 R042、R053、R034、R037 與 `320×568` 溢位修正，並將本機遷移實驗目錄 `tools/migration/` 加入 `.gitignore`（檔案仍完整留於本機，絕不隨 Pages 發布）且還原 `README.md` 指向未追蹤實驗頁的 2 行連結，使 `main` 工作區乾淨可供正式發布。
+- 已完成修補並測試：
+  1. **R042 頂部署名與說明底部連結**：`index.html` 將 `#version` 包入 `<span class="version-meta" dir="ltr"><small id="version"></small> <span class="author-credit">by TaiOne</span></span>`（`user-select: text`、不可點擊、無 `tabindex`）；`dialog#instructions footer` 新增 18 語系 `#moreApps` 連結指向 `https://peterkuo.github.io/webApps/`（另開分頁、`aria-label`、44px 觸控高）；`tools/history.mjs` 與 `tools/verify.mjs` 精準白名單放行單一 `#moreApps` 連結。
+  2. **R053 分享按鈕**：`clock` 屬純個人即時桌鐘，依動機二分置於「？」說明頁頂端顯眼處（`#share`），不增加主頁按鈕；優先呼叫 `navigator.share` 分享乾淨正式網址 `https://peterkuo.github.io/clock/`，不支援時回退剪貼簿複製或可選取網址提示（18 語系）。
+  3. **R034 使用說明分段與粗體**：將 18 語系 `usage` 改為 3 段主題短文搭配關鍵動作 `<strong>` 粗體（純 DOM 節點產生，無 `innerHTML`）。
+  4. **R037 `from=webApps` 清單入口優先**：`sw.js` 與 `site.js` 辨識 `from=webApps` 強制走 `browser` 快取與瀏覽器更新說明、處理後移除內部參數，絕不覆寫個別安裝版 `manual` 快取。
+  5. **窄螢幕水平溢位與文案／文件**：修補 `320×568` 5px 溢位（`main` 補 `grid-template-columns: minmax(0,1fr)` 及 `≤373px` 頁首微調）；更新 `docs/RIGHTS.md` 歷史版本範圍至 `v001–v017`；建立 [docs/KNOWLEDGE.md](KNOWLEDGE.md)。
 - 驗證結果：
-  - `node tools/offline.mjs` 重建離線單檔通過。
-  - `node --test tools/verify.mjs`：30/30 通過（含新增 R042 與白名單拒絕異常連結測試）。
-  - 無頭 Edge（Playwright，暫存腳本測完已刪）：9 支 JS 語法 OK、無重複 `id`（`index.html` 30 / `offline.html` 21）、CSS 無外部 `url()`/`@import`；`1280×800`、`390×844`、`320×568`、`844×390`、`667×375` 全數 0 水平溢位、0 重疊、0 裁切、`v019 by TaiOne` 可選取且不觸發點擊（`667×375` 直欄為 2 行顯示）；核心流程（9 款切換、翻頁、聚焦/Escape、夜間模式、設定與 `ja` 語系 `localStorage` 重整還原、17 筆歷史展開、18 語系 `?` 連結與無溢位、`file://` 斷網單檔）全過，0 `console.error` / `pageerror` / 失敗請求。
-- 留待討論與未改動項目：
-  - **R053 分享按鈕位置**：`clock` 屬純個人即時工具，建議置於「？」說明頁頂端顯眼處（不加主頁按鈕），待使用者拍板是否新增。
-  - **R037 `from=webApps` 清單入口優先自動查版**：`sw.js`/`site.js`/`download.js` 尚未接入，建議與遷移實驗決策併案處理並完整測試 SW 隔離。
-  - **R034 使用說明按主題分段與粗體**：目前 `usage` 仍為單段純文字，待確認 18 語系分段與重點粗體詞。
-  - **既有未提交 `tools/migration/` 與文件對齊**：下方 D（#284）、B/C（#275）與 #265 實驗紀錄完整保留（實驗基準仍為 `0412af4` 的 `v016`，未影響目前產品）；`docs/RIGHTS.md` 歷史說明仍寫 `v001 至 v014`（實際封存至 `v017`）及 `tools/history.mjs` 第 16 行下載檔名前綴仍為 `webClock-`，留待下次維護確認。
-  - **實機待測**：iPhone/iPad Safari 與主畫面、Android 手機/平板 Chrome（頂端清晰度、真實觸控滑動、安全區、常亮、更新流程、macOS 實鍵 ⌘S、18 語系母語校對）。
+  - `node tools/offline.mjs` 重建 `offline.html` 通過。
+  - `node --test tools/verify.mjs`：**32/32 通過**（涵蓋 R042、R053、R034、R037 與單一白名單拒絕異常連結）。
+  - 無頭 Edge（Playwright 暫存腳本測完已刪）：`1280×800`、`390×844`、`320×568`、`844×390`、`667×375` 全數 0 水平溢位；`?from=webApps&lang=zh-TW` 正確移除 `from` 並保留 `lang`；18 語系 `?` 分享鍵／3 段粗體／`#moreApps` 均無溢位；`file://` 斷網單檔正常；0 `console.error`／`pageerror`／失敗請求。
+- 共通規範提案：已立案 **R081**（id `2753`，低 Token 自動化驗收補列 `320×568` 防 R042 撐寬溢位）與 **R082**（id `2754`，跨對話派工回報檔路徑邊界），另實證支援 `note-paper` 的 **R045**（id `2717`）。
+- 實機待測與後續：
+  - 待實機驗收：iPhone／iPad Safari 與主畫面、Android 手機／平板 Chrome（頂端清晰度、安全區、真實觸控滑動、原生分享表單、常亮、更新與 `from=webApps` 行為）、macOS 實鍵 ⌘S、18 語系母語校對。
+  - 本機 `tools/migration/`（下方 `#265`/`#275`/`#284` 紀錄）已由 `.gitignore` 隔離保留，待後續決定獨立 HTTPS 測試來源。
 
 ## D · iPhone 區網測試 #284
 

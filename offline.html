@@ -225,6 +225,11 @@ input:focus-visible + .switch { outline:3px solid var(--accent); outline-offset:
 select,#offline,#update { background:var(--line); border-radius:12px; padding:8px 12px; text-align:center }
 select { max-width:60%; appearance:auto }
 #warning { color:var(--accent); padding-bottom:12px }
+.share-bar { margin:0 0 1rem }
+#share { width:100%; background:var(--accent); color:#1a1410; font-weight:600; border-radius:12px; padding:10px 14px; min-height:44px; overflow-wrap:anywhere }
+#shareStatus:not(:empty) { display:block; margin-top:.45rem; font-size:.9rem; color:var(--soft); user-select:text; -webkit-user-select:text }
+.usage p + p { margin-top:.75rem }
+.usage strong { font-size:inherit; letter-spacing:normal; font-weight:700; color:var(--ink) }
 #update,#offline { width:100%; margin-top:1rem; overflow-wrap:anywhere }
 #update:disabled { opacity:.6 }
 #updateStatus:not(:empty), #offline + p, p[data-text="fixedVersion"] { display:block; margin-top:.5rem; font-size:.94rem }
@@ -290,7 +295,11 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <h2 id="guide" data-text="help">Help</h2>
       <button class="close">×</button>
     </form>
-    <p data-text="usage"></p>
+    <div class="share-bar">
+      <button id="share" type="button" data-text="share">Share this app</button>
+      <span id="shareStatus" role="status"></span>
+    </div>
+    <div id="usage" class="usage"></div>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -360,7 +369,7 @@ const messages = {
     "format": "24-hour time",
     "awake": "Keep screen on",
     "warning": "Your device may still lock. Check its screen timeout setting.",
-    "usage": "The clock follows your device’s local time. Swipe or use ← → to change faces. Tap the clock to hide or show controls. Use the moon to dim the display. The clock refreshes when you return from another app or unlock the screen. Minimal shows only hours and minutes, stacked in portrait and side by side in landscape.",
+    "usage": "Shows your device’s local time. **Swipe** or press **← →** to switch between nine faces.\n\n**Tap the clock** to hide or show controls, and tap the **moon** to dim the display. Time refreshes when you return or unlock.\n\n**Minimal** shows only hours and minutes, stacked in portrait and side by side in landscape.",
     "led": "Red LED",
     "nixie": "Nixie tubes",
     "sunburst": "Sunburst",
@@ -374,7 +383,10 @@ const messages = {
     "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
     "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
     "moreApps": "More apps by TaiOne ↗",
-    "moreAppsLabel": "More apps by TaiOne (opens in a new tab)"
+    "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share this app",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Copy this link:"
   },
   "zh-TW": {
     "androidDevices": "Android 手機和平板",
@@ -411,7 +423,7 @@ const messages = {
     "format": "24 小時制",
     "awake": "保持螢幕開啟",
     "warning": "裝置仍可能鎖定，請檢查系統的自動鎖定設定。",
-    "usage": "時鐘跟著裝置的當地時間走。左右滑動鐘面或按方向鍵 ← → 換款式。輕點鐘面可收起或叫出控制項，點月亮可調暗畫面。解鎖或從其他 App 回來時會自動校時。極簡鐘只顯示時、分。直放時上下排列，橫放時並排。",
+    "usage": "顯示裝置當地時間。**左右滑動**鐘面或按 **← →** 切換九款鐘面。\n\n**輕點鐘面**收起或叫出控制項，點**月亮**調暗畫面；解鎖或從其他 App 切回時自動校時。\n\n**極簡**只顯示時、分，直放時上下排列，橫放時並排。",
     "led": "紅色 LED",
     "nixie": "輝光管",
     "sunburst": "放射鐘",
@@ -425,7 +437,10 @@ const messages = {
     "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
     "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
     "moreApps": "查看 TaiOne 的其他應用程式 ↗",
-    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "share": "分享這個工具",
+    "shareCopied": "已複製網址。",
+    "shareFailed": "請複製網址："
   },
   "zh-CN": {
     "androidDevices": "Android 手机和平板",
@@ -462,7 +477,7 @@ const messages = {
     "format": "24 小时制",
     "awake": "保持屏幕常亮",
     "warning": "设备仍可能锁屏，请检查系统的自动锁定设置。",
-    "usage": "时钟跟随设备的本地时间。左右滑动表盘或按方向键 ← → 切换样式。轻点表盘可隐藏或显示控件，点月亮可调暗画面。解锁或从其他应用返回时会自动校时。极简时钟只显示时、分。竖屏时上下排列，横屏时并排。",
+    "usage": "显示设备本地时间。**左右滑动**表盘或按 **← →** 切换九款表盘。\n\n**轻点表盘**隐藏或显示控件，点**月亮**调暗画面；解锁或从其他应用返回时自动校时。\n\n**极简**只显示时、分，竖屏时上下排列，横屏时并排。",
     "led": "红色 LED",
     "nixie": "辉光管",
     "sunburst": "放射钟",
@@ -476,7 +491,10 @@ const messages = {
     "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
     "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
     "moreApps": "查看 TaiOne 的其他应用 ↗",
-    "moreAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）"
+    "moreAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）",
+    "share": "分享此工具",
+    "shareCopied": "已复制链接。",
+    "shareFailed": "请复制链接："
   },
   "ja": {
     "androidDevices": "Android スマートフォンとタブレット",
@@ -513,7 +531,7 @@ const messages = {
     "format": "24時間表示",
     "awake": "画面を常時点灯",
     "warning": "端末がロックされる場合があります。自動ロックの設定をご確認ください。",
-    "usage": "端末の現地時刻を表示します。左右のスワイプか矢印キーで時計を切り替えます。時計をタップすると操作ボタンの表示が切り替わり、月をタップすると画面が暗くなります。ロック解除時や他のアプリから戻ったときに時刻を更新します。ミニマルは時と分だけを表示します。縦画面では上下に、横画面では左右に並びます。",
+    "usage": "端末の現地時刻を表示します。**左右にスワイプ**または **← →** で9種類の時計を切り替えます。\n\n**時計をタップ**すると操作ボタンを表示・非表示でき、**月**で画面を暗くできます。ロック解除時や復帰時に時刻を更新します。\n\n**ミニマル**は時と分だけを表示し、縦画面では上下、横画面では左右に並びます。",
     "led": "赤色 LED",
     "nixie": "ニキシー管",
     "sunburst": "放射時計",
@@ -527,7 +545,10 @@ const messages = {
     "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
     "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
     "moreApps": "TaiOne の他のアプリを見る ↗",
-    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）"
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）",
+    "share": "このアプリを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "リンクをコピーしてください："
   },
   "ko": {
     "androidDevices": "Android 스마트폰 및 태블릿",
@@ -564,7 +585,7 @@ const messages = {
     "format": "24시간제",
     "awake": "화면 켜 두기",
     "warning": "기기가 잠길 수 있습니다. 자동 잠금 설정을 확인하세요.",
-    "usage": "기기의 현지 시간을 표시합니다. 좌우로 밀거나 화살표 키로 시계 모양을 바꾸세요. 시계를 누르면 버튼이 숨겨지거나 표시됩니다. 달을 누르면 화면이 어두워집니다. 잠금을 해제하거나 다른 앱에서 돌아오면 시간이 갱신됩니다. 미니멀은 시와 분만 표시합니다. 세로 화면에서는 위아래로, 가로 화면에서는 나란히 표시합니다.",
+    "usage": "기기의 현지 시각을 표시합니다. **좌우로 스와이프**하거나 **← →** 키로 9가지 시계를 전환합니다.\n\n**시계를 탭**하면 조작 버튼을 숨기거나 표시하고, **달**을 누르면 화면이 어두워집니다. 잠금 해제나 복귀 시 시각을 새로 고칩니다.\n\n**미니멀**은 시와 분만 표시하며 세로에서는 위아래, 가로에서는 나란히 배치됩니다.",
     "led": "빨간 LED",
     "nixie": "닉시관",
     "sunburst": "햇살",
@@ -578,7 +599,10 @@ const messages = {
     "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
     "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
     "moreApps": "TaiOne의 다른 앱 보기 ↗",
-    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)"
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
+    "share": "이 앱 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFailed": "링크를 복사하세요:"
   },
   "es": {
     "androidDevices": "Teléfonos y tabletas Android",
@@ -615,7 +639,7 @@ const messages = {
     "format": "Formato de 24 horas",
     "awake": "Mantener la pantalla encendida",
     "warning": "El dispositivo podría bloquearse. Revisa los ajustes de bloqueo automático.",
-    "usage": "Se muestra la hora local del dispositivo. Desliza o usa ← → para cambiar de esfera. Toca el reloj para ocultar o mostrar los controles y la luna para atenuar la pantalla. La hora se actualiza al desbloquear o volver de otra app. La esfera minimalista solo muestra horas y minutos, en dos filas en vertical y en una en horizontal.",
+    "usage": "Muestra la hora local del dispositivo. **Desliza** o pulsa **← →** para cambiar entre nueve estilos.\n\n**Toca el reloj** para ocultar o mostrar los controles y toca la **luna** para atenuar la pantalla. La hora se actualiza al volver o desbloquear.\n\n**Minimal** muestra solo horas y minutos, apilados en vertical y en una línea en horizontal.",
     "led": "LED rojo",
     "nixie": "Tubos Nixie",
     "sunburst": "Sol",
@@ -629,7 +653,10 @@ const messages = {
     "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
     "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
     "moreApps": "Más apps de TaiOne ↗",
-    "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)"
+    "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)",
+    "share": "Compartir esta app",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "Copia este enlace:"
   },
   "pt": {
     "androidDevices": "Celulares e tablets Android",
@@ -666,7 +693,7 @@ const messages = {
     "format": "Formato de 24 horas",
     "awake": "Manter a tela ligada",
     "warning": "O dispositivo ainda pode bloquear. Confira os ajustes de bloqueio automático.",
-    "usage": "O relógio usa a hora local do dispositivo. Deslize ou use ← → para trocar de mostrador. Toque no relógio para ocultar ou mostrar os controles e na lua para escurecer a tela. A hora é atualizada ao desbloquear ou voltar de outro app. O relógio minimalista mostra apenas horas e minutos, em duas linhas na vertical e numa só na horizontal.",
+    "usage": "Mostra a hora local do dispositivo. **Deslize** ou use **← →** para alternar entre nove modelos.\n\n**Toque no relógio** para ocultar ou mostrar os controles e toque na **lua** para escurecer a tela. A hora atualiza ao voltar ou desbloquear.\n\n**Minimal** mostra apenas horas e minutos, empilhados em retrato e lado a lado em paisagem.",
     "led": "LED vermelho",
     "nixie": "Tubos Nixie",
     "sunburst": "Sol",
@@ -680,7 +707,10 @@ const messages = {
     "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
     "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
     "moreApps": "Mais apps de TaiOne ↗",
-    "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)"
+    "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)",
+    "share": "Compartilhar este app",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Copie este link:"
   },
   "fr": {
     "androidDevices": "Téléphones et tablettes Android",
@@ -717,7 +747,7 @@ const messages = {
     "format": "Format 24 heures",
     "awake": "Garder l’écran allumé",
     "warning": "L’appareil peut se verrouiller. Vérifiez le délai de verrouillage automatique.",
-    "usage": "L’horloge suit l’heure locale de l’appareil. Balayez ou utilisez ← → pour changer de cadran. Touchez l’horloge pour masquer ou afficher les commandes et la lune pour assombrir l’écran. L’heure se met à jour au déverrouillage ou au retour d’une autre appli. Le cadran minimaliste affiche uniquement les heures et les minutes, sur deux lignes en mode portrait et une seule en mode paysage.",
+    "usage": "Affiche l’heure locale de l’appareil. **Glissez** ou appuyez sur **← →** pour changer parmi neuf cadrans.\n\n**Touchez l’horloge** pour masquer ou afficher les commandes, et la **lune** pour assombrir l’écran. L’heure se met à jour au retour ou au déverrouillage.\n\n**Minimal** n’affiche que les heures et les minutes, empilées en portrait et côte à côte en paysage.",
     "led": "LED rouge",
     "nixie": "Tubes Nixie",
     "sunburst": "Soleil",
@@ -731,7 +761,10 @@ const messages = {
     "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
     "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
     "moreApps": "Autres applis de TaiOne ↗",
-    "moreAppsLabel": "Autres applis de TaiOne (ouvre un nouvel onglet)"
+    "moreAppsLabel": "Autres applis de TaiOne (ouvre un nouvel onglet)",
+    "share": "Partager cette appli",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Copiez ce lien :"
   },
   "de": {
     "androidDevices": "Android-Smartphones und -Tablets",
@@ -768,7 +801,7 @@ const messages = {
     "format": "24-Stunden-Format",
     "awake": "Bildschirm anlassen",
     "warning": "Das Gerät kann sich trotzdem sperren. Prüfe die automatische Sperre.",
-    "usage": "Die Uhr zeigt die Ortszeit des Geräts. Wische oder nutze ← → zum Wechseln. Tippe auf die Uhr, um die Bedienelemente ein- oder auszublenden. Der Mond dimmt die Anzeige. Nach dem Entsperren oder der Rückkehr aus einer anderen App wird die Zeit aktualisiert. Die minimalistische Uhr zeigt nur Stunden und Minuten, im Hochformat untereinander und im Querformat nebeneinander.",
+    "usage": "Zeigt die lokale Gerätezeit an. **Wische** oder nutze **← →**, um zwischen neun Zifferblättern zu wechseln.\n\n**Tippe auf die Uhr**, um Bedienelemente ein- oder auszublenden, und auf den **Mond** zum Abdunkeln. Beim Zurückkehren oder Entsperren wird die Zeit aktualisiert.\n\n**Minimal** zeigt nur Stunden und Minuten, hochkant übereinander und quer nebeneinander.",
     "led": "Rote LED",
     "nixie": "Nixie-Röhren",
     "sunburst": "Strahlenuhr",
@@ -782,7 +815,10 @@ const messages = {
     "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
     "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
     "moreApps": "Weitere Apps von TaiOne ↗",
-    "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)"
+    "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
+    "share": "Diese App teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Link kopieren:"
   },
   "it": {
     "androidDevices": "Telefoni e tablet Android",
@@ -819,7 +855,7 @@ const messages = {
     "format": "Formato 24 ore",
     "awake": "Tieni acceso lo schermo",
     "warning": "Il dispositivo potrebbe bloccarsi. Controlla il blocco automatico.",
-    "usage": "L’orologio segue l’ora locale del dispositivo. Scorri o usa ← → per cambiare quadrante. Tocca l’orologio per nascondere o mostrare i comandi e la luna per ridurre la luminosità. L’ora si aggiorna allo sblocco o al ritorno da un’altra app. Il quadrante minimalista mostra solo ore e minuti, su due righe in verticale e su una sola in orizzontale.",
+    "usage": "Mostra l’ora locale del dispositivo. **Scorri** o premi **← →** per scegliere tra nove quadranti.\n\n**Tocca l’orologio** per nascondere o mostrare i controlli e tocca la **luna** per attenuare lo schermo. L’ora si aggiorna al ritorno o allo sblocco.\n\n**Minimal** mostra solo ore e minuti, impilati in verticale e affiancati in orizzontale.",
     "led": "LED rosso",
     "nixie": "Tubi Nixie",
     "sunburst": "Raggiera",
@@ -833,7 +869,10 @@ const messages = {
     "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
     "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
     "moreApps": "Altre app di TaiOne ↗",
-    "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)"
+    "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)",
+    "share": "Condividi questa app",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Copia questo link:"
   },
   "ru": {
     "androidDevices": "Телефоны и планшеты Android",
@@ -870,7 +909,7 @@ const messages = {
     "format": "24-часовой формат",
     "awake": "Не выключать экран",
     "warning": "Устройство может заблокироваться. Проверьте настройки автоблокировки.",
-    "usage": "Часы показывают местное время устройства. Смахните или нажмите ← →, чтобы сменить циферблат. Коснитесь часов, чтобы скрыть или показать кнопки, или луны, чтобы затемнить экран. Время обновится после разблокировки или возврата из другого приложения. В режиме «Минимализм» видны только часы и минуты. В вертикальной ориентации они расположены друг под другом, в горизонтальной — в одну строку.",
+    "usage": "Показывает местное время устройства. **Смахните** или нажмите **← →**, чтобы переключаться между девятью циферблатами.\n\n**Нажмите на часы**, чтобы скрыть или показать кнопки, и на **луну**, чтобы приглушить экран. Время обновляется после возврата или разблокировки.\n\n**Минимал** показывает только часы и минуты: друг под другом вертикально и в ряд горизонтально.",
     "led": "Красный LED",
     "nixie": "Газоразрядные индикаторы",
     "sunburst": "Лучи",
@@ -884,7 +923,10 @@ const messages = {
     "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
     "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
     "moreApps": "Другие приложения TaiOne ↗",
-    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
+    "share": "Поделиться приложением",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Скопируйте ссылку:"
   },
   "tr": {
     "androidDevices": "Android telefonlar ve tabletler",
@@ -921,7 +963,7 @@ const messages = {
     "format": "24 saat biçimi",
     "awake": "Ekranı açık tut",
     "warning": "Cihaz kilitlenebilir. Otomatik kilit ayarlarını kontrol edin.",
-    "usage": "Saat cihazın yerel saatini gösterir. Kadran değiştirmek için kaydırın veya ← → tuşlarını kullanın. Denetimleri gizlemek veya göstermek için saate, ekranı karartmak için aya dokunun. Kilidi açınca veya başka bir uygulamadan dönünce saat güncellenir. Sade kadranda yalnızca saat ve dakika görünür. Dikey ekranda alt alta, yatay ekranda yan yana gösterilir.",
+    "usage": "Cihazın yerel saatini gösterir. Dokuz kadran arasında geçmek için **kaydırın** veya **← →** tuşlarını kullanın.\n\nKontrolleri gizlemek ya da göstermek için **saate dokunun**, ekranı kısmak için **aya** dokunun. Dönüşte veya kilit açıldığında saat yenilenir.\n\n**Minimal** yalnızca saat ve dakikayı gösterir; dikeyde alt alta, yatayda yan yana durur.",
     "led": "Kırmızı LED",
     "nixie": "Nixie tüpleri",
     "sunburst": "Güneş ışınları",
@@ -935,7 +977,10 @@ const messages = {
     "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
     "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
     "moreApps": "TaiOne’ın diğer uygulamaları ↗",
-    "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)"
+    "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)",
+    "share": "Bu uygulamayı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Bu bağlantıyı kopyalayın:"
   },
   "ar": {
     "androidDevices": "هواتف Android وأجهزته اللوحية",
@@ -972,7 +1017,7 @@ const messages = {
     "format": "نظام ٢٤ ساعة",
     "awake": "إبقاء الشاشة مضاءة",
     "warning": "قد يظل الجهاز عرضة للقفل. تحقّق من إعدادات القفل التلقائي.",
-    "usage": "تعرض الساعة توقيت الجهاز المحلي. اسحب أو استخدم السهمين لتغيير التصميم. المس الساعة لإخفاء عناصر التحكم أو إظهارها والقمر لتعتيم الشاشة. يتم تحديث الوقت عند فتح القفل أو العودة من تطبيق آخر. تعرض الساعة البسيطة الساعات والدقائق فقط، في سطرين عند حمل الجهاز عموديًا وفي سطر واحد عند حمله أفقيًا.",
+    "usage": "يعرض التوقيت المحلي للجهاز. **اسحب** أو استخدم **← →** للتبديل بين تسع واجهات.\n\n**انقر على الساعة** لإخفاء الأزرار أو إظهارها، وانقر على **القمر** لتعتيم الشاشة. يتحدث الوقت عند العودة أو فتح القفل.\n\nيعرض **بسيط** الساعات والدقائق فقط، عموديًا في الوضع الرأسي وجنبًا إلى جنب في الوضع الأفقي.",
     "led": "LED أحمر",
     "nixie": "أنابيب نيكسي",
     "sunburst": "أشعة الشمس",
@@ -986,7 +1031,10 @@ const messages = {
     "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
     "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
     "moreApps": "تطبيقات أخرى من TaiOne ↗",
-    "moreAppsLabel": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)"
+    "moreAppsLabel": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
+    "share": "مشاركة هذا التطبيق",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "انسخ هذا الرابط:"
   },
   "hi": {
     "androidDevices": "Android फ़ोन और टैबलेट",
@@ -1023,7 +1071,7 @@ const messages = {
     "format": "24 घंटे का प्रारूप",
     "awake": "स्क्रीन चालू रखें",
     "warning": "डिवाइस लॉक हो सकता है। अपने आप लॉक होने की सेटिंग जाँचें।",
-    "usage": "घड़ी डिवाइस का स्थानीय समय दिखाती है। रूप बदलने के लिए स्वाइप करें या ← → दबाएँ। नियंत्रण छिपाने या दिखाने के लिए घड़ी पर और रोशनी कम करने के लिए चाँद पर टैप करें। अनलॉक करने या दूसरे ऐप से लौटने पर समय अपडेट होता है। सादी घड़ी में सिर्फ़ घंटे और मिनट दिखते हैं। फ़ोन सीधा रखने पर ये ऊपर और नीचे और आड़ा रखने पर एक ही पंक्ति में दिखते हैं।",
+    "usage": "डिवाइस का स्थानीय समय दिखाता है। नौ घड़ी शैलियाँ बदलने के लिए **स्वाइप करें** या **← →** दबाएँ।\n\nनियंत्रण छिपाने या दिखाने के लिए **घड़ी पर टैप करें** और स्क्रीन मध्यम करने के लिए **चाँद** दबाएँ। वापस आने या अनलॉक पर समय अपडेट होता है।\n\n**मिनिमल** केवल घंटे और मिनट दिखाता है—पोर्ट्रेट में ऊपर-नीचे और लैंडस्केप में साथ-साथ।",
     "led": "लाल LED",
     "nixie": "निक्सी ट्यूब",
     "sunburst": "सूर्य किरणें",
@@ -1037,7 +1085,10 @@ const messages = {
     "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
     "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
     "moreApps": "TaiOne के अन्य ऐप ↗",
-    "moreAppsLabel": "TaiOne के अन्य ऐप (नए टैब में खुलता है)"
+    "moreAppsLabel": "TaiOne के अन्य ऐप (नए टैब में खुलता है)",
+    "share": "यह ऐप साझा करें",
+    "shareCopied": "लिंक कॉपी हो गया।",
+    "shareFailed": "यह लिंक कॉपी करें:"
   },
   "bn": {
     "androidDevices": "Android ফোন ও ট্যাবলেট",
@@ -1074,7 +1125,7 @@ const messages = {
     "format": "২৪ ঘণ্টার বিন্যাস",
     "awake": "স্ক্রিন চালু রাখুন",
     "warning": "ডিভাইস লক হতে পারে। স্বয়ংক্রিয় লকের সেটিংস দেখুন।",
-    "usage": "ঘড়িতে ডিভাইসের স্থানীয় সময় দেখায়। ধরন পাল্টাতে সোয়াইপ করুন বা ← → চাপুন। নিয়ন্ত্রণ লুকাতে বা দেখাতে ঘড়িতে আর আলো কমাতে চাঁদে ট্যাপ করুন। আনলক করলে বা অন্য অ্যাপ থেকে ফিরলে সময় আপডেট হয়। সরল ঘড়িতে শুধু ঘণ্টা ও মিনিট দেখা যায়। পর্দা লম্বালম্বি থাকলে ওপর-নিচে এবং আড়াআড়ি থাকলে পাশাপাশি দেখা যায়।",
+    "usage": "ডিভাইসের স্থানীয় সময় দেখায়। নয়টি ঘড়ির ধরন বদলাতে **সোয়াইপ করুন** বা **← →** চাপুন।\n\nনিয়ন্ত্রণ লুকাতে বা দেখাতে **ঘড়িতে ট্যাপ করুন** এবং আলো কমাতে **চাঁদ** চাপুন। ফিরে এলে বা আনলক করলে সময় আপডেট হয়।\n\n**মিনিমাল** শুধু ঘণ্টা ও মিনিট দেখায়—পোর্ট্রেটে উপর-নিচে এবং ল্যান্ডস্কেপে পাশাপাশি।",
     "led": "লাল LED",
     "nixie": "নিক্সি টিউব",
     "sunburst": "সূর্যরশ্মি",
@@ -1088,7 +1139,10 @@ const messages = {
     "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
     "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
     "moreApps": "TaiOne-এর আরও অ্যাপ ↗",
-    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাবে খুলবে)"
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাবে খুলবে)",
+    "share": "এই অ্যাপটি শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "shareFailed": "এই লিংকটি কপি করুন:"
   },
   "id": {
     "androidDevices": "Ponsel dan tablet Android",
@@ -1125,7 +1179,7 @@ const messages = {
     "format": "Format 24 jam",
     "awake": "Biarkan layar menyala",
     "warning": "Perangkat masih bisa terkunci. Periksa setelan kunci otomatis.",
-    "usage": "Jam mengikuti waktu lokal perangkat. Geser atau gunakan ← → untuk berganti tampilan. Ketuk jam untuk menyembunyikan atau menampilkan kontrol dan bulan untuk meredupkan layar. Waktu diperbarui saat membuka kunci atau kembali dari aplikasi lain. Jam minimalis hanya menampilkan jam dan menit dalam dua baris saat layar tegak dan satu baris saat layar mendatar.",
+    "usage": "Menampilkan waktu lokal perangkat. **Geser** atau tekan **← →** untuk berpindah di antara sembilan tampilan.\n\n**Ketuk jam** untuk menyembunyikan atau menampilkan kontrol, lalu ketuk **bulan** untuk meredupkan layar. Waktu diperbarui saat kembali atau membuka kunci.\n\n**Minimal** hanya menampilkan jam dan menit, bertumpuk di potret dan berdampingan di lanskap.",
     "led": "LED merah",
     "nixie": "Tabung Nixie",
     "sunburst": "Sinar matahari",
@@ -1139,7 +1193,10 @@ const messages = {
     "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
     "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
     "moreApps": "Aplikasi lain dari TaiOne ↗",
-    "moreAppsLabel": "Aplikasi lain dari TaiOne (terbuka di tab baru)"
+    "moreAppsLabel": "Aplikasi lain dari TaiOne (terbuka di tab baru)",
+    "share": "Bagikan aplikasi ini",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Salin tautan ini:"
   },
   "vi": {
     "androidDevices": "Điện thoại và máy tính bảng Android",
@@ -1176,7 +1233,7 @@ const messages = {
     "format": "Định dạng 24 giờ",
     "awake": "Giữ màn hình sáng",
     "warning": "Thiết bị vẫn có thể khóa. Hãy kiểm tra cài đặt tự động khóa.",
-    "usage": "Đồng hồ theo giờ địa phương của thiết bị. Vuốt hoặc dùng ← → để đổi mặt. Chạm đồng hồ để ẩn hoặc hiện nút điều khiển và chạm mặt trăng để giảm sáng. Giờ cập nhật khi mở khóa hoặc trở về từ ứng dụng khác. Đồng hồ tối giản chỉ hiển thị giờ và phút, trên hai dòng khi màn hình dọc và trên một dòng khi màn hình ngang.",
+    "usage": "Hiển thị giờ địa phương của thiết bị. **Vuốt** hoặc nhấn **← →** để chuyển giữa chín kiểu mặt đồng hồ.\n\n**Chạm vào đồng hồ** để ẩn hoặc hiện nút điều khiển và chạm **mặt trăng** để giảm độ sáng. Giờ tự cập nhật khi quay lại hoặc mở khóa.\n\n**Tối giản** chỉ hiển thị giờ và phút, xếp dọc khi cầm đứng và nằm ngang khi xoay ngang.",
     "led": "LED đỏ",
     "nixie": "Ống Nixie",
     "sunburst": "Tia nắng",
@@ -1190,7 +1247,10 @@ const messages = {
     "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
     "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
     "moreApps": "Ứng dụng khác của TaiOne ↗",
-    "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong tab mới)"
+    "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong tab mới)",
+    "share": "Chia sẻ ứng dụng này",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Sao chép liên kết này:"
   },
   "th": {
     "androidDevices": "โทรศัพท์และแท็บเล็ต Android",
@@ -1227,7 +1287,7 @@ const messages = {
     "format": "รูปแบบ 24 ชั่วโมง",
     "awake": "เปิดหน้าจอค้างไว้",
     "warning": "อุปกรณ์อาจล็อกได้ โปรดตรวจสอบการตั้งค่าล็อกอัตโนมัติ",
-    "usage": "นาฬิกาใช้เวลาท้องถิ่นของอุปกรณ์ ปัดหรือใช้ ← → เพื่อเปลี่ยนหน้าปัด แตะนาฬิกาเพื่อซ่อนหรือแสดงปุ่ม และแตะดวงจันทร์เพื่อหรี่แสง เวลาจะอัปเดตเมื่อปลดล็อกหรือกลับจากแอปอื่น นาฬิกาแบบเรียบง่ายแสดงเฉพาะชั่วโมงและนาที โดยแยกเป็นสองบรรทัดในแนวตั้งและอยู่บรรทัดเดียวกันในแนวนอน",
+    "usage": "แสดงเวลาท้องถิ่นของอุปกรณ์ **ปัดซ้ายขวา**หรือกด **← →** เพื่อเปลี่ยนหน้าปัดทั้งเก้าแบบ\n\n**แตะที่นาฬิกา**เพื่อซ่อนหรือแสดงปุ่ม และแตะ**พระจันทร์**เพื่อหรี่แสง เวลาจะอัปเดตเมื่อกลับมาหรือปลดล็อก\n\n**มินิมอล**แสดงเฉพาะชั่วโมงและนาที เรียงบนล่างในแนวตั้งและเรียงคู่กันในแนวนอน",
     "led": "LED สีแดง",
     "nixie": "หลอดนิกซี",
     "sunburst": "รัศมี",
@@ -1241,7 +1301,10 @@ const messages = {
     "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
     "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
     "moreApps": "แอปอื่นๆ จาก TaiOne ↗",
-    "moreAppsLabel": "แอปอื่นๆ จาก TaiOne (เปิดในแท็บใหม่)"
+    "moreAppsLabel": "แอปอื่นๆ จาก TaiOne (เปิดในแท็บใหม่)",
+    "share": "แชร์แอปนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "คัดลอกลิงก์นี้:"
   }
 };
 
@@ -2076,6 +2139,25 @@ for (const [index,name] of styles.entries()) {
   buttons.push(button);
 }
 
+function renderUsage(text) {
+  const box = el('usage');
+  if (!box) return;
+  box.replaceChildren(...text.split('\n\n').map(block => {
+    const p = document.createElement('p');
+    for (const part of block.split(/(\*\*[^*]+\*\*)/)) {
+      if (!part) continue;
+      if (part.startsWith('**') && part.endsWith('**')) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        p.append(strong);
+      } else {
+        p.append(part);
+      }
+    }
+    return p;
+  }));
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
@@ -2090,6 +2172,8 @@ function translate() {
   }
   for (const node of document.querySelectorAll('.close')) node.setAttribute('aria-label',t.close);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  renderUsage(t.usage);
+  el('shareStatus').textContent = '';
   el('moreApps').setAttribute('aria-label',t.moreAppsLabel);
   buttons.forEach((button,i) => {
     button.setAttribute('aria-label',t[styles[i]]);
@@ -2294,7 +2378,29 @@ for (const key of ['seconds','format','awake']) {
   };
 }
 el('settings').onclick = () => options.showModal();
-el('help').onclick = () => instructions.showModal();
+el('help').onclick = () => { el('shareStatus').textContent = ''; instructions.showModal(); };
+el('share').onclick = async () => {
+  const shareUrl = 'https://peterkuo.github.io/clock/';
+  const title = homeNames[document.documentElement.lang] || 'Clock';
+  const status = el('shareStatus');
+  status.textContent = '';
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      status.textContent = t.shareCopied;
+      return;
+    } catch { /* Fall back to selectable URL below. */ }
+  }
+  status.textContent = t.shareFailed + ' ' + shareUrl;
+};
 for (const dialog of [options,instructions]) {
   dialog.onclick = e => {
     if (e.target !== dialog) return;

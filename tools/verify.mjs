@@ -101,6 +101,56 @@ test('R042 shows plain-text author credit beside version and More apps link in H
   assert.match(read('app.js'), /el\('moreApps'\)\.setAttribute\('aria-label',t\.moreAppsLabel\)/);
 });
 
+test('R053 places Share button at the top of Help and R034 formats usage with bold paragraphs', () => {
+  const page = read('index.html');
+  assert.match(page, /<dialog id="instructions"[\s\S]*?<form method="dialog">[\s\S]*?<\/form>\s*<div class="share-bar">\s*<button id="share" type="button" data-text="share">/);
+  assert.doesNotMatch(page, /<header>[\s\S]*?id="share"[\s\S]*?<\/header>/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['share','shareCopied','shareFailed']) assert.ok(t[key]?.trim(), lang+' '+key);
+    assert.ok(t.usage.split('\n\n').length >= 3, lang+' usage paragraphs');
+    assert.match(t.usage, /\*\*[^*]+\*\*/, lang+' usage bold');
+  }
+});
+
+test('R037 from=webApps routes to browser cache without altering installed cache', async () => {
+  const scope='https://example.org/app/';
+  const events={}, state={manual:1,browser:1};
+  let online=2;
+  const version = n => new Response("const RELEASE = 'v00" + n + "';");
+  const mode = key => key.split(':').at(-1);
+  const caches = {
+    open: async key=>({
+      match:async()=>version(state[mode(key)]),
+      addAll:async()=>{state[mode(key)]=online;}
+    }),
+    match:async(file,{cacheName})=>new Response('<head></head><script src="./app.js"></script>'+state[mode(cacheName)])
+  };
+  const self={registration:{scope},addEventListener(k,fn){events[k]=fn;}};
+  runInNewContext(read('sw.js'),{self,caches,Request:class {}, Response,URL,setTimeout,clearTimeout,
+    fetch:async()=>version(online)});
+  let result;
+  events.fetch({request:{url:scope+'?from=webApps&lang=zh-TW',mode:'navigate',method:'GET'},respondWith(p){result=p;}});
+  const html = await (await result).text();
+  assert.match(html, /__assets=browser.*2$/);
+  assert.match(html, /__fromWebApps=true/);
+  assert.deepEqual(state, {manual:1,browser:2});
+
+  const hint = {dataset:{text:'browserUpdates'}};
+  const elements = {update:{hidden:false}, updateStatus:{dataset:{}}, language:{addEventListener(){}}, instructions:{open:true}};
+  const document = {documentElement:{lang:'en'}, visibilityState:'visible',
+    getElementById:id => elements[id], querySelector:q => q==='[data-text="browserUpdates"]' ? hint : {open:true}};
+  const active = {postMessage(){}};
+  const navigator = {standalone:true,serviceWorker:{controller:active,register:async () => ({}), ready:Promise.resolve({active})}};
+  let replaced = '';
+  runInNewContext(read('site.js'), {document, navigator, messages, RELEASE:'v019',
+    window:{__fromWebApps:false}, history:{state:null, replaceState(_,__,u){replaced=u;}},
+    matchLanguage:() => null, URL, URLSearchParams, MessageChannel, setTimeout, clearTimeout,
+    location:{protocol:'https:', href:'https://example.org/clock/?from=webApps&lang=zh-TW', search:'?from=webApps&lang=zh-TW', reload(){}}});
+  assert.equal(elements.update.hidden, true);
+  assert.equal(hint.dataset.text, 'browserUpdates');
+  assert.equal(replaced, 'https://example.org/clock/?lang=zh-TW');
+});
+
 test('keyboard shortcuts trigger the download link', () => {
   let keydown, calls = 0;
   runInNewContext(read('download.js'), {document:{

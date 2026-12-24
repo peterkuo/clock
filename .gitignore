@@ -18,3 +18,6 @@ coverage/
 Thumbs.db
 desktop.ini
 *.swp
+
+# Local-only migration lab (never publish to Pages)
+tools/migration/

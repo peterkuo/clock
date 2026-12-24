@@ -61,6 +61,25 @@ for (const [index,name] of styles.entries()) {
   buttons.push(button);
 }
 
+function renderUsage(text) {
+  const box = el('usage');
+  if (!box) return;
+  box.replaceChildren(...text.split('\n\n').map(block => {
+    const p = document.createElement('p');
+    for (const part of block.split(/(\*\*[^*]+\*\*)/)) {
+      if (!part) continue;
+      if (part.startsWith('**') && part.endsWith('**')) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        p.append(strong);
+      } else {
+        p.append(part);
+      }
+    }
+    return p;
+  }));
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
@@ -75,6 +94,8 @@ function translate() {
   }
   for (const node of document.querySelectorAll('.close')) node.setAttribute('aria-label',t.close);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  renderUsage(t.usage);
+  el('shareStatus').textContent = '';
   el('moreApps').setAttribute('aria-label',t.moreAppsLabel);
   buttons.forEach((button,i) => {
     button.setAttribute('aria-label',t[styles[i]]);
@@ -279,7 +300,29 @@ for (const key of ['seconds','format','awake']) {
   };
 }
 el('settings').onclick = () => options.showModal();
-el('help').onclick = () => instructions.showModal();
+el('help').onclick = () => { el('shareStatus').textContent = ''; instructions.showModal(); };
+el('share').onclick = async () => {
+  const shareUrl = 'https://peterkuo.github.io/clock/';
+  const title = homeNames[document.documentElement.lang] || 'Clock';
+  const status = el('shareStatus');
+  status.textContent = '';
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title, url: shareUrl });
+      return;
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      status.textContent = t.shareCopied;
+      return;
+    } catch { /* Fall back to selectable URL below. */ }
+  }
+  status.textContent = t.shareFailed + ' ' + shareUrl;
+};
 for (const dialog of [options,instructions]) {
   dialog.onclick = e => {
     if (e.target !== dialog) return;
