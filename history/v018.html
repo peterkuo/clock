@@ -1,0 +1,2290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose from nine faces including a minimalist digital clock, red LED and Nixie tubes. Works offline.">
+  <title>Clock – Analog and digital desk clock</title>
+  <meta name="apple-mobile-web-app-title" content="Clock">
+  <meta name="application-name" content="Clock">
+  <meta name="robots" content="noindex">
+  <style>
+/* Keep controls clear of the status bar and the translucent upper edge. */
+:root {
+  --clear-top: calc(env(safe-area-inset-top, 0px) + 28px);
+}
+@supports (height: 1svh) {
+  :root { --clear-top: calc(env(safe-area-inset-top, 0px) + clamp(20px, 5.5svh, 52px)) }
+}
+:root {
+  font: 100%/1.5 system-ui, sans-serif;
+  color-scheme:dark;
+  --ink:#eee7dc; --soft:#bbb4a8; --accent:#f79a71; --line:#fff2;
+  --wall:#000000; --panel:#2e2c29;
+  --gap:clamp(12px, 3vmin, 36px);
+  --thumb:clamp(36px, min(6.35vw, 7.4dvh), 74px);
+  color:var(--ink); background:var(--wall)
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--wall) }
+main {
+  height:100vh; height:100dvh; min-height:270px;
+  padding:max(10px,var(--clear-top),1.8vmin) max(var(--gap),env(safe-area-inset-right))
+          max(var(--gap),env(safe-area-inset-bottom),3.6dvh) max(var(--gap),env(safe-area-inset-left));
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  grid-template-areas:"head" "clock" "picker";
+  user-select:none; -webkit-user-select:none
+}
+header,form,#faces,label { display:flex; align-items:center }
+header { grid-area:head; gap:clamp(0px,1vw,12px); padding-inline-start:1vmin }
+strong { font-size:clamp(17px,2.5vmin,23px); letter-spacing:-.045em; font-weight:630 }
+#version { margin-inline-end:auto; font-size:12px; color:var(--soft); letter-spacing:.03em }
+button,select,#offline {
+  appearance:none; border:none; background:transparent; font:inherit; color:inherit;
+  min-width:44px; min-height:44px; border-radius:50%; padding:0;
+  display:grid; place-items:center; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent
+}
+svg { width:clamp(21px,2.7vmin,25px); stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round }
+:root:not(.dark) #night svg+svg,.dark #night svg:first-child,[hidden] { display:none !important }
+@media (hover:hover) { header button:hover,.close:hover { background:var(--line) } }
+button:active { opacity:.74 }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+#stage { grid-area:clock; touch-action:pinch-zoom; min-width:0; min-height:0; container-type:size; display:grid; place-items:center }
+#clock {
+  --size:min(97cqw,91cqh); width:var(--size); aspect-ratio:1; position:relative;
+  touch-action:pinch-zoom
+}
+#clock.wide { --size:min(94cqw,191cqh,1250px); aspect-ratio:2.36; border-radius:7% / 16.52% }
+#clock:active { opacity:1 }
+/* Scale one fixed grid, independent of the current time and system fonts. */
+#clock.minimal { width:100%; height:100%; aspect-ratio:auto; border-radius:0 }
+svg.digits {
+  display:block; width:96%; height:93%; fill:currentColor; stroke:none; color:#b8b8b8;
+  text-anchor:middle; font:600 100px/1 system-ui,-apple-system,sans-serif;
+  font-variant-numeric:lining-nums tabular-nums;
+  font-optical-sizing:auto
+}
+.digits .colon { stroke:currentColor; stroke-width:13; stroke-linecap:round }
+.digits .period { font-size:11px; letter-spacing:.7px }
+.sample.minimal { background:#000; border-radius:22% }
+.sample.minimal .digits { width:100%; height:100%; padding:7% }
+
+/* Each digit has a fixed axle and a leaf with two printed sides. */
+#flaps {
+  position:absolute; inset:9% 4% 12%; display:grid; align-items:center; direction:ltr;
+  grid-template-columns:1fr 1fr 2.6% 1fr 1fr; gap:1.1%;
+  color:#fffdf3; pointer-events:none; container-type:size;
+}
+#flaps.with-seconds { grid-template-columns:1fr 1fr 2.3% 1fr 1fr 2.3% .74fr .74fr }
+#flaps.with-period:not(.with-seconds) { left:12% }
+.meridiem { position:absolute; right:100%; width:10%; font:bold 4.1cqw Arial,sans-serif }
+.with-seconds .meridiem { right:0; width:23%; top:0; font-size:3.8cqw }
+#flaps:not(.with-seconds) :nth-child(n+7) { display:none }
+.separator { display:grid; gap:7cqw; justify-items:center }
+.separator::before,.separator::after { content:''; width:1.75cqw; aspect-ratio:1; background:#fff6e7; border-radius:50% }
+.tile {
+  position:relative; width:100%; height:100%; container-type:size;
+  --depth:705cqh; --pivot:22%;
+  --stretch:1.05; --edge:max(1px,.8cqh);
+}
+/* Aim each pair toward its inner gap so the moving edges stay apart. */
+.tile:nth-child(3n+2) { --pivot:78% }
+.with-seconds .tile { --depth:480cqh; --stretch:1.24 }
+.with-seconds .tile:nth-last-child(-n+2) { --depth:360cqh; height:72% }
+.half,.turn,.hinge { position:absolute; inset:0 }
+.half {
+  height:50%; overflow:hidden; border-radius:8% 8% 3% 3% / 10% 10% 3% 3%;
+  background:linear-gradient(#51514e,#383836 30%,#252524);
+  box-shadow:inset 0 var(--edge) #ffffff26,inset 0 calc(-1 * var(--edge)) #0009;
+}
+.half.bottom {
+  top:50%; border-radius:3% 3% 8% 8% / 3% 3% 10% 10%;
+  background:linear-gradient(#42423f,#343432 40%,#292927);
+}
+.half::before {
+  content:attr(data-digit); position:absolute; inset:0; height:200%; display:grid; place-items:center;
+  font:bold min(151cqw,94cqh)/1 Arial, sans-serif; transform:scaleY(var(--stretch));
+}
+.bottom::before { top:-100% }
+.hinge {
+  z-index:3; top:50%; height:max(1px,1.4cqh); transform:translateY(-50%);
+  background:#0b0b0a; box-shadow:0 1px #ffffff26;
+}
+.hinge::before,.hinge::after {
+  content:''; position:absolute; width:5%; height:10cqh; left:5%; top:50%; transform:translateY(-50%);
+  border-radius:24%; box-shadow:0 1px 2px #000b;
+  background:linear-gradient(#151515,#72706a 28%,#aaa89f 37%,#414140 48%,#0d0d0d 70%,#333);
+}
+.hinge::after { left:auto; right:5% }
+.tile:has(.turn) { z-index:2 }
+/* The thin outer edge stays visible when the printed side is edge-on.
+   Put it above the axle and rotate it with the leaf, even across the side swap. */
+.turn:not(.flat)::after {
+  content:''; position:absolute; z-index:4;
+  --thickness:max(1.5px,1.55cqh);
+  inset-inline:3%; top:calc(50% - var(--thickness) / 2); height:var(--thickness);
+  border-radius:30% / 45%;
+  background:linear-gradient(#d0cec1,#77766e 36%,#494844 65%,#141412);
+  transform-origin:var(--pivot) center;
+  transform:perspective(var(--depth)) rotateX(var(--rotation)) translateY(-50cqh) rotateX(90deg);
+}
+.turn .half::after {
+  content:''; position:absolute; inset:0;
+  background:rgba(0,0,0,var(--dim,0)); border-radius:inherit
+}
+.turn .falling {
+  z-index:1; transform-origin:var(--pivot) bottom;
+  box-shadow:inset 0 var(--edge) #ffffff45, inset 0 calc(-1 * var(--edge)) #080806,
+    0 2cqh 4cqh #000b
+}
+.turn .bottom.falling { transform-origin:var(--pivot) top }
+.turn.flat .falling { box-shadow:none }
+canvas { display:block; width:100%; height:100% }
+#clock canvas { position:absolute; inset:0 }
+.dark #clock { filter:brightness(.63) }
+#faces {
+  grid-area:picker; display:flex; min-width:0; min-height:0; justify-content:safe center;
+  gap:clamp(2px,1.4vw,22px); padding:6px; overflow:auto hidden; scrollbar-width:none;
+  overscroll-behavior:contain; scroll-snap-type:x proximity
+}
+#faces::-webkit-scrollbar { display:none }
+#faces button {
+  flex:1 0 0; max-width:calc(var(--thumb)*1.55); height:calc(var(--thumb) + 16px);
+  scroll-snap-align:center; border-radius:12px
+}
+.sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative }
+.sample.wide { border-radius:20%; width:calc(1.22 * var(--thumb)) }
+.sample.wide canvas { height:auto }
+.sample::before { content:""; position:absolute; inset:-5px; border:2px solid transparent; border-radius:inherit }
+.wide.sample::before { inset:8% -5px; border-radius:14% / 26% }
+.sample.minimal.wide { height:calc(.62 * var(--thumb)); border-radius:14% / 26% }
+.sample.minimal.wide .digits { padding:3% }
+.sample.minimal.wide::before { inset:-4px }
+#faces [aria-pressed=true] .sample::before { border-color:var(--accent) }
+@media (hover:hover) { #faces button:hover .sample { transform:translateY(-2px) } }
+@media (max-width:700px) {
+  :root { --thumb:clamp(25px,6.7vw,46px) }
+  header { gap:0 } #version { margin-inline-start:7px; font-size:11px }
+  #faces { padding-inline:0; gap:0; margin-inline:calc(7px - var(--gap)) }
+  #faces button { min-width:40px; max-width:none }
+}
+@media (max-width:373px) {
+  :root { --thumb:36px }
+  #faces button { min-width:56px }
+  header { padding:0 }
+}
+@media (orientation:landscape) and (max-height:600px) {
+  :root { --clear-top:calc(env(safe-area-inset-top, 0px) + 28px) }
+  main { grid-template-areas:"head clock picker"; grid-template-columns:12% minmax(0,1fr) 12%; grid-template-rows:minmax(0,1fr); padding-block:max(5px,var(--clear-top)) max(7px,env(safe-area-inset-bottom)) }
+  header,#faces { flex-direction:column; margin:0; padding:0 }
+  header { justify-content:center; gap:1.3dvh }
+  strong { font-size:14px }
+  #version { margin:0 0 2dvh }
+  #faces { touch-action:pan-y pinch-zoom; overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
+  #faces button { width:100%; max-width:none; min-width:0; min-height:36px; max-height:calc(var(--thumb) + 14px) }
+  :root { --thumb:min(7vw,clamp(26px,11.11dvh - 15px,50px)) }
+}
+main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,var(--clear-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
+.focus #faces,.focus header { display:none }
+.focus #clock { --size:min(98cqw,94cqh) }
+.focus #clock.wide { --size:min(100cqw,217cqh) }
+
+dialog {
+  width:min(92vw,27rem); max-height:86dvh; overflow:auto; border:1px solid var(--line);
+  color:var(--ink); border-radius:22px; background:var(--panel); padding:0 22px 22px;
+  box-shadow:0 16px 64px #23130033; overflow-wrap:anywhere
+}
+dialog::backdrop { background:#211b1359; backdrop-filter:blur(5px) }
+form { position:sticky; top:0; z-index:1; background:var(--panel); padding-block:12px; justify-content:space-between }
+h2,h3,p { margin:0 }
+h2 { font-size:1.25rem }
+.close { font:26px/1 Arial,sans-serif; margin-inline-end:-10px }
+h3 { margin:1em 0 .25rem; font-size:1rem }
+label { position:relative; min-height:58px; cursor:pointer; justify-content:space-between; gap:10px; border-top:1px solid var(--line) }
+.switch {
+  flex:none; width:46px; height:28px; padding:3px; border-radius:24px;
+  display:flex; align-items:center; background:#86847e; pointer-events:none
+}
+.switch::before {
+  content:""; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 3px #0003
+}
+/* Keep the native checkbox interactive without using its intrinsic size to draw the switch. */
+input[role="switch"] {
+  position:absolute; inset-inline-end:0; top:50%; transform:translateY(-50%);
+  width:46px; height:28px; margin:0; opacity:0; cursor:pointer
+}
+input:checked + .switch { background:var(--accent); justify-content:flex-end }
+input:focus-visible + .switch { outline:3px solid var(--accent); outline-offset:2px }
+select,#offline,#update { background:var(--line); border-radius:12px; padding:8px 12px; text-align:center }
+select { max-width:60%; appearance:auto }
+#warning { color:var(--accent); padding-bottom:12px }
+#update,#offline { width:100%; margin-top:1rem; overflow-wrap:anywhere }
+#update:disabled { opacity:.6 }
+#updateStatus:not(:empty), #offline + p, p[data-text="fixedVersion"] { display:block; margin-top:.5rem; font-size:.94rem }
+footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem; color:var(--soft) }
+footer a,summary { display:block; margin-top:.6em; color:var(--accent); cursor:pointer }
+pre { white-space:pre-wrap; overflow-wrap:anywhere }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
+#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
+#versions[open] { padding-bottom:10px }
+#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
+.current-version { font-weight:600 }
+#pastVersions { list-style:none; padding:0; margin:0 }
+#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
+#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
+#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
+#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
+#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
+#allVersions { width:100%; margin-top:4px; cursor:pointer }
+#versions [hidden] { display:none }
+#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
+#pastVersions a:active { opacity:.72 }
+</style>
+</head>
+<body>
+  <main dir="ltr">
+    <header>
+      <strong>Clock</strong>
+      <small id="version"></small>
+      <button id="night" aria-pressed="false">
+        <svg viewBox="0 0 24 24"><path d="M20.8 14.2A9 9 0 0 1 9.8 3.1a9 9 0 1 0 11 11.1Z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+      <button id="expand"><svg viewBox="0 0 24 24"><path d="M3.5 9V4.5a1 1 0 0 1 1-1H9m6 0h4.5a1 1 0 0 1 1 1V9m0 6v4.5a1 1 0 0 1-1 1H15m-6 0H4.5a1 1 0 0 1-1-1V15"/></svg></button>
+      <button id="settings" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg></button>
+      <button id="help" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.4 9a2.65 2.65 0 1 1 4.3 2.15c-1.25.86-1.7 1.16-1.7 2.45m0 3.05v.1"/></svg></button>
+    </header>
+    <div id="stage">
+      <button id="clock">
+        <canvas id="dial" aria-hidden="true"></canvas>
+        <canvas id="hands" aria-hidden="true"></canvas>
+        <span id="flaps" aria-hidden="true" hidden></span>
+      </button>
+    </div>
+    <div id="faces" role="group"></div>
+  </main>
+  <dialog id="options" aria-labelledby="preferences">
+    <form method="dialog">
+      <h2 id="preferences" data-text="settings">Settings</h2>
+      <button class="close">×</button>
+    </form>
+    <label><span data-text="seconds">Seconds</span><input type="checkbox" role="switch" id="seconds"><span class="switch" aria-hidden="true"></span></label>
+    <label><span data-text="format">24-hour time</span><input type="checkbox" role="switch" id="format"><span class="switch" aria-hidden="true"></span></label>
+    <label><span data-text="awake">Keep screen on</span><input type="checkbox" role="switch" id="awake"><span class="switch" aria-hidden="true"></span></label>
+    <p id="warning" role="status" data-text="warning" hidden></p>
+    <label><span data-text="language">Language</span><select id="language"></select></label>
+  </dialog>
+  <dialog id="instructions" aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button class="close">×</button>
+    </form>
+    <p data-text="usage"></p>
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v018';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "androidDevices": "Android phones and tablets",
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "minimal": "Minimal",
+    "oak": "Oak",
+    "station": "Station",
+    "roman": "Roman",
+    "flip": "Flip",
+    "lcd": "LCD",
+    "night": "Night mode",
+    "expand": "Full screen",
+    "exit": "Return to controls",
+    "faces": "Clock faces",
+    "settings": "Settings",
+    "seconds": "Seconds",
+    "format": "24-hour time",
+    "awake": "Keep screen on",
+    "warning": "Your device may still lock. Check its screen timeout setting.",
+    "usage": "The clock follows your device’s local time. Swipe or use ← → to change faces. Tap the clock to hide or show controls. Use the moon to dim the display. The clock refreshes when you return from another app or unlock the screen. Minimal shows only hours and minutes, stacked in portrait and side by side in landscape.",
+    "led": "Red LED",
+    "nixie": "Nixie tubes",
+    "sunburst": "Sunburst",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version."
+  },
+  "zh-TW": {
+    "androidDevices": "Android 手機和平板",
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "minimal": "極簡",
+    "oak": "木框",
+    "station": "車站",
+    "roman": "羅馬",
+    "flip": "翻頁",
+    "lcd": "液晶",
+    "night": "夜間模式",
+    "expand": "全螢幕",
+    "exit": "顯示控制項",
+    "faces": "鐘面",
+    "settings": "設定",
+    "seconds": "顯示秒數",
+    "format": "24 小時制",
+    "awake": "保持螢幕開啟",
+    "warning": "裝置仍可能鎖定，請檢查系統的自動鎖定設定。",
+    "usage": "時鐘跟著裝置的當地時間走。左右滑動鐘面或按方向鍵 ← → 換款式。輕點鐘面可收起或叫出控制項，點月亮可調暗畫面。解鎖或從其他 App 回來時會自動校時。 極簡鐘只顯示時、分。直放時上下排列，橫放時並排。",
+    "led": "紅色 LED",
+    "nixie": "輝光管",
+    "sunburst": "放射鐘",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。"
+  },
+  "zh-CN": {
+    "androidDevices": "Android 手机和平板",
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "minimal": "极简",
+    "oak": "木框",
+    "station": "车站",
+    "roman": "罗马",
+    "flip": "翻页",
+    "lcd": "液晶",
+    "night": "夜间模式",
+    "expand": "全屏",
+    "exit": "显示控件",
+    "faces": "表盘",
+    "settings": "设置",
+    "seconds": "显示秒数",
+    "format": "24 小时制",
+    "awake": "保持屏幕常亮",
+    "warning": "设备仍可能锁屏，请检查系统的自动锁定设置。",
+    "usage": "时钟跟随设备的本地时间。左右滑动表盘或按方向键 ← → 切换样式。轻点表盘可隐藏或显示控件，点月亮可调暗画面。解锁或从其他应用返回时会自动校时。 极简时钟只显示时、分。竖屏时上下排列，横屏时并排。",
+    "led": "红色 LED",
+    "nixie": "辉光管",
+    "sunburst": "放射钟",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。"
+  },
+  "ja": {
+    "androidDevices": "Android スマートフォンとタブレット",
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "minimal": "ミニマル",
+    "oak": "木枠",
+    "station": "駅時計",
+    "roman": "ローマ",
+    "flip": "パタパタ",
+    "lcd": "液晶",
+    "night": "夜間モード",
+    "expand": "全画面",
+    "exit": "操作ボタンを表示",
+    "faces": "文字盤",
+    "settings": "設定",
+    "seconds": "秒を表示",
+    "format": "24時間表示",
+    "awake": "画面を常時点灯",
+    "warning": "端末がロックされる場合があります。自動ロックの設定をご確認ください。",
+    "usage": "端末の現地時刻を表示します。左右のスワイプか矢印キーで時計を切り替えます。時計をタップすると操作ボタンの表示が切り替わり、月をタップすると画面が暗くなります。ロック解除時や他のアプリから戻ったときに時刻を更新します。 ミニマルは時と分だけを表示します。縦画面では上下に、横画面では左右に並びます。",
+    "led": "赤色 LED",
+    "nixie": "ニキシー管",
+    "sunburst": "放射時計",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。"
+  },
+  "ko": {
+    "androidDevices": "Android 스마트폰 및 태블릿",
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "minimal": "미니멀",
+    "oak": "원목",
+    "station": "역 시계",
+    "roman": "로마",
+    "flip": "플립",
+    "lcd": "액정",
+    "night": "야간 모드",
+    "expand": "전체 화면",
+    "exit": "버튼 표시",
+    "faces": "시계 모양",
+    "settings": "설정",
+    "seconds": "초 표시",
+    "format": "24시간제",
+    "awake": "화면 켜 두기",
+    "warning": "기기가 잠길 수 있습니다. 자동 잠금 설정을 확인하세요.",
+    "usage": "기기의 현지 시간을 표시합니다. 좌우로 밀거나 화살표 키로 시계 모양을 바꾸세요. 시계를 누르면 버튼이 숨겨지거나 표시됩니다. 달을 누르면 화면이 어두워집니다. 잠금을 해제하거나 다른 앱에서 돌아오면 시간이 갱신됩니다. 미니멀은 시와 분만 표시합니다. 세로 화면에서는 위아래로, 가로 화면에서는 나란히 표시합니다.",
+    "led": "빨간 LED",
+    "nixie": "닉시관",
+    "sunburst": "햇살",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요."
+  },
+  "es": {
+    "androidDevices": "Teléfonos y tabletas Android",
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "minimal": "Minimalista",
+    "oak": "Roble",
+    "station": "Estación",
+    "roman": "Romano",
+    "flip": "Solapas",
+    "lcd": "LCD",
+    "night": "Modo nocturno",
+    "expand": "Pantalla completa",
+    "exit": "Mostrar controles",
+    "faces": "Esferas",
+    "settings": "Ajustes",
+    "seconds": "Segundos",
+    "format": "Formato de 24 horas",
+    "awake": "Mantener la pantalla encendida",
+    "warning": "El dispositivo podría bloquearse. Revisa los ajustes de bloqueo automático.",
+    "usage": "Se muestra la hora local del dispositivo. Desliza o usa ← → para cambiar de esfera. Toca el reloj para ocultar o mostrar los controles y la luna para atenuar la pantalla. La hora se actualiza al desbloquear o volver de otra app. La esfera minimalista solo muestra horas y minutos, en dos filas en vertical y en una en horizontal.",
+    "led": "LED rojo",
+    "nixie": "Tubos Nixie",
+    "sunburst": "Sol",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva."
+  },
+  "pt": {
+    "androidDevices": "Celulares e tablets Android",
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "minimal": "Minimalista",
+    "oak": "Carvalho",
+    "station": "Estação",
+    "roman": "Romano",
+    "flip": "Flip",
+    "lcd": "LCD",
+    "night": "Modo noturno",
+    "expand": "Tela cheia",
+    "exit": "Mostrar controles",
+    "faces": "Mostradores",
+    "settings": "Configurações",
+    "seconds": "Segundos",
+    "format": "Formato de 24 horas",
+    "awake": "Manter a tela ligada",
+    "warning": "O dispositivo ainda pode bloquear. Confira os ajustes de bloqueio automático.",
+    "usage": "O relógio usa a hora local do dispositivo. Deslize ou use ← → para trocar de mostrador. Toque no relógio para ocultar ou mostrar os controles e na lua para escurecer a tela. A hora é atualizada ao desbloquear ou voltar de outro app. O relógio minimalista mostra apenas horas e minutos, em duas linhas na vertical e numa só na horizontal.",
+    "led": "LED vermelho",
+    "nixie": "Tubos Nixie",
+    "sunburst": "Sol",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente."
+  },
+  "fr": {
+    "androidDevices": "Téléphones et tablettes Android",
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "minimal": "Minimaliste",
+    "oak": "Chêne",
+    "station": "Gare",
+    "roman": "Romain",
+    "flip": "Volets",
+    "lcd": "LCD",
+    "night": "Mode nuit",
+    "expand": "Plein écran",
+    "exit": "Afficher les commandes",
+    "faces": "Cadrans",
+    "settings": "Réglages",
+    "seconds": "Secondes",
+    "format": "Format 24 heures",
+    "awake": "Garder l’écran allumé",
+    "warning": "L’appareil peut se verrouiller. Vérifiez le délai de verrouillage automatique.",
+    "usage": "L’horloge suit l’heure locale de l’appareil. Balayez ou utilisez ← → pour changer de cadran. Touchez l’horloge pour masquer ou afficher les commandes et la lune pour assombrir l’écran. L’heure se met à jour au déverrouillage ou au retour d’une autre appli. Le cadran minimaliste affiche uniquement les heures et les minutes, sur deux lignes en mode portrait et une seule en mode paysage.",
+    "led": "LED rouge",
+    "nixie": "Tubes Nixie",
+    "sunburst": "Soleil",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente."
+  },
+  "de": {
+    "androidDevices": "Android-Smartphones und -Tablets",
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "minimal": "Minimalistisch",
+    "oak": "Eiche",
+    "station": "Bahnhof",
+    "roman": "Römisch",
+    "flip": "Klappuhr",
+    "lcd": "LCD",
+    "night": "Nachtmodus",
+    "expand": "Vollbild",
+    "exit": "Bedienelemente einblenden",
+    "faces": "Zifferblätter",
+    "settings": "Einstellungen",
+    "seconds": "Sekunden",
+    "format": "24-Stunden-Format",
+    "awake": "Bildschirm anlassen",
+    "warning": "Das Gerät kann sich trotzdem sperren. Prüfe die automatische Sperre.",
+    "usage": "Die Uhr zeigt die Ortszeit des Geräts. Wische oder nutze ← → zum Wechseln. Tippe auf die Uhr, um die Bedienelemente ein- oder auszublenden. Der Mond dimmt die Anzeige. Nach dem Entsperren oder der Rückkehr aus einer anderen App wird die Zeit aktualisiert. Die minimalistische Uhr zeigt nur Stunden und Minuten, im Hochformat untereinander und im Querformat nebeneinander.",
+    "led": "Rote LED",
+    "nixie": "Nixie-Röhren",
+    "sunburst": "Strahlenuhr",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter."
+  },
+  "it": {
+    "androidDevices": "Telefoni e tablet Android",
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "minimal": "Minimalista",
+    "oak": "Rovere",
+    "station": "Stazione",
+    "roman": "Romano",
+    "flip": "Palette",
+    "lcd": "LCD",
+    "night": "Modalità notte",
+    "expand": "Schermo intero",
+    "exit": "Mostra comandi",
+    "faces": "Quadranti",
+    "settings": "Impostazioni",
+    "seconds": "Secondi",
+    "format": "Formato 24 ore",
+    "awake": "Tieni acceso lo schermo",
+    "warning": "Il dispositivo potrebbe bloccarsi. Controlla il blocco automatico.",
+    "usage": "L’orologio segue l’ora locale del dispositivo. Scorri o usa ← → per cambiare quadrante. Tocca l’orologio per nascondere o mostrare i comandi e la luna per ridurre la luminosità. L’ora si aggiorna allo sblocco o al ritorno da un’altra app. Il quadrante minimalista mostra solo ore e minuti, su due righe in verticale e su una sola in orizzontale.",
+    "led": "LED rosso",
+    "nixie": "Tubi Nixie",
+    "sunburst": "Raggiera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente."
+  },
+  "ru": {
+    "androidDevices": "Телефоны и планшеты Android",
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "minimal": "Минимализм",
+    "oak": "Дуб",
+    "station": "Вокзал",
+    "roman": "Римские",
+    "flip": "Флип",
+    "lcd": "ЖК",
+    "night": "Ночной режим",
+    "expand": "На весь экран",
+    "exit": "Показать кнопки",
+    "faces": "Циферблаты",
+    "settings": "Настройки",
+    "seconds": "Секунды",
+    "format": "24-часовой формат",
+    "awake": "Не выключать экран",
+    "warning": "Устройство может заблокироваться. Проверьте настройки автоблокировки.",
+    "usage": "Часы показывают местное время устройства. Смахните или нажмите ← →, чтобы сменить циферблат. Коснитесь часов, чтобы скрыть или показать кнопки, или луны, чтобы затемнить экран. Время обновится после разблокировки или возврата из другого приложения. В режиме «Минимализм» видны только часы и минуты. В вертикальной ориентации они расположены друг под другом, в горизонтальной — в одну строку.",
+    "led": "Красный LED",
+    "nixie": "Газоразрядные индикаторы",
+    "sunburst": "Лучи",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз."
+  },
+  "tr": {
+    "androidDevices": "Android telefonlar ve tabletler",
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "minimal": "Sade",
+    "oak": "Meşe",
+    "station": "İstasyon",
+    "roman": "Roma",
+    "flip": "Yapraklı",
+    "lcd": "LCD",
+    "night": "Gece modu",
+    "expand": "Tam ekran",
+    "exit": "Denetimleri göster",
+    "faces": "Kadranlar",
+    "settings": "Ayarlar",
+    "seconds": "Saniye",
+    "format": "24 saat biçimi",
+    "awake": "Ekranı açık tut",
+    "warning": "Cihaz kilitlenebilir. Otomatik kilit ayarlarını kontrol edin.",
+    "usage": "Saat cihazın yerel saatini gösterir. Kadran değiştirmek için kaydırın veya ← → tuşlarını kullanın. Denetimleri gizlemek veya göstermek için saate, ekranı karartmak için aya dokunun. Kilidi açınca veya başka bir uygulamadan dönünce saat güncellenir. Sade kadranda yalnızca saat ve dakika görünür. Dikey ekranda alt alta, yatay ekranda yan yana gösterilir.",
+    "led": "Kırmızı LED",
+    "nixie": "Nixie tüpleri",
+    "sunburst": "Güneş ışınları",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin."
+  },
+  "ar": {
+    "androidDevices": "هواتف Android وأجهزته اللوحية",
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "minimal": "بسيط",
+    "oak": "بلوط",
+    "station": "محطة",
+    "roman": "روماني",
+    "flip": "قلّاب",
+    "lcd": "LCD",
+    "night": "الوضع الليلي",
+    "expand": "ملء الشاشة",
+    "exit": "إظهار عناصر التحكم",
+    "faces": "تصاميم الساعة",
+    "settings": "الإعدادات",
+    "seconds": "الثواني",
+    "format": "نظام ٢٤ ساعة",
+    "awake": "إبقاء الشاشة مضاءة",
+    "warning": "قد يظل الجهاز عرضة للقفل. تحقّق من إعدادات القفل التلقائي.",
+    "usage": "تعرض الساعة توقيت الجهاز المحلي. اسحب أو استخدم السهمين لتغيير التصميم. المس الساعة لإخفاء عناصر التحكم أو إظهارها والقمر لتعتيم الشاشة. يتم تحديث الوقت عند فتح القفل أو العودة من تطبيق آخر. تعرض الساعة البسيطة الساعات والدقائق فقط، في سطرين عند حمل الجهاز عموديًا وفي سطر واحد عند حمله أفقيًا.",
+    "led": "LED أحمر",
+    "nixie": "أنابيب نيكسي",
+    "sunburst": "أشعة الشمس",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث."
+  },
+  "hi": {
+    "androidDevices": "Android फ़ोन और टैबलेट",
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "minimal": "सादा",
+    "oak": "ओक",
+    "station": "स्टेशन",
+    "roman": "रोमन",
+    "flip": "फ्लिप",
+    "lcd": "LCD",
+    "night": "रात्रि मोड",
+    "expand": "पूरी स्क्रीन",
+    "exit": "नियंत्रण दिखाएँ",
+    "faces": "घड़ी के रूप",
+    "settings": "सेटिंग",
+    "seconds": "सेकंड",
+    "format": "24 घंटे का प्रारूप",
+    "awake": "स्क्रीन चालू रखें",
+    "warning": "डिवाइस लॉक हो सकता है। अपने आप लॉक होने की सेटिंग जाँचें।",
+    "usage": "घड़ी डिवाइस का स्थानीय समय दिखाती है। रूप बदलने के लिए स्वाइप करें या ← → दबाएँ। नियंत्रण छिपाने या दिखाने के लिए घड़ी पर और रोशनी कम करने के लिए चाँद पर टैप करें। अनलॉक करने या दूसरे ऐप से लौटने पर समय अपडेट होता है। सादी घड़ी में सिर्फ़ घंटे और मिनट दिखते हैं। फ़ोन सीधा रखने पर ये ऊपर और नीचे और आड़ा रखने पर एक ही पंक्ति में दिखते हैं।",
+    "led": "लाल LED",
+    "nixie": "निक्सी ट्यूब",
+    "sunburst": "सूर्य किरणें",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।"
+  },
+  "bn": {
+    "androidDevices": "Android ফোন ও ট্যাবলেট",
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "minimal": "সরল",
+    "oak": "ওক",
+    "station": "স্টেশন",
+    "roman": "রোমান",
+    "flip": "ফ্লিপ",
+    "lcd": "LCD",
+    "night": "রাতের মোড",
+    "expand": "পূর্ণ স্ক্রিন",
+    "exit": "নিয়ন্ত্রণ দেখান",
+    "faces": "ঘড়ির ধরন",
+    "settings": "সেটিংস",
+    "seconds": "সেকেন্ড",
+    "format": "২৪ ঘণ্টার বিন্যাস",
+    "awake": "স্ক্রিন চালু রাখুন",
+    "warning": "ডিভাইস লক হতে পারে। স্বয়ংক্রিয় লকের সেটিংস দেখুন।",
+    "usage": "ঘড়িতে ডিভাইসের স্থানীয় সময় দেখায়। ধরন পাল্টাতে সোয়াইপ করুন বা ← → চাপুন। নিয়ন্ত্রণ লুকাতে বা দেখাতে ঘড়িতে আর আলো কমাতে চাঁদে ট্যাপ করুন। আনলক করলে বা অন্য অ্যাপ থেকে ফিরলে সময় আপডেট হয়। সরল ঘড়িতে শুধু ঘণ্টা ও মিনিট দেখা যায়। পর্দা লম্বালম্বি থাকলে ওপর-নিচে এবং আড়াআড়ি থাকলে পাশাপাশি দেখা যায়।",
+    "led": "লাল LED",
+    "nixie": "নিক্সি টিউব",
+    "sunburst": "সূর্যরশ্মি",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।"
+  },
+  "id": {
+    "androidDevices": "Ponsel dan tablet Android",
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "minimal": "Minimalis",
+    "oak": "Kayu",
+    "station": "Stasiun",
+    "roman": "Romawi",
+    "flip": "Flip",
+    "lcd": "LCD",
+    "night": "Mode malam",
+    "expand": "Layar penuh",
+    "exit": "Tampilkan kontrol",
+    "faces": "Tampilan jam",
+    "settings": "Pengaturan",
+    "seconds": "Detik",
+    "format": "Format 24 jam",
+    "awake": "Biarkan layar menyala",
+    "warning": "Perangkat masih bisa terkunci. Periksa setelan kunci otomatis.",
+    "usage": "Jam mengikuti waktu lokal perangkat. Geser atau gunakan ← → untuk berganti tampilan. Ketuk jam untuk menyembunyikan atau menampilkan kontrol dan bulan untuk meredupkan layar. Waktu diperbarui saat membuka kunci atau kembali dari aplikasi lain. Jam minimalis hanya menampilkan jam dan menit dalam dua baris saat layar tegak dan satu baris saat layar mendatar.",
+    "led": "LED merah",
+    "nixie": "Tabung Nixie",
+    "sunburst": "Sinar matahari",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru."
+  },
+  "vi": {
+    "androidDevices": "Điện thoại và máy tính bảng Android",
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "minimal": "Tối giản",
+    "oak": "Gỗ sồi",
+    "station": "Nhà ga",
+    "roman": "La Mã",
+    "flip": "Lật",
+    "lcd": "LCD",
+    "night": "Chế độ đêm",
+    "expand": "Toàn màn hình",
+    "exit": "Hiện nút điều khiển",
+    "faces": "Mặt đồng hồ",
+    "settings": "Cài đặt",
+    "seconds": "Giây",
+    "format": "Định dạng 24 giờ",
+    "awake": "Giữ màn hình sáng",
+    "warning": "Thiết bị vẫn có thể khóa. Hãy kiểm tra cài đặt tự động khóa.",
+    "usage": "Đồng hồ theo giờ địa phương của thiết bị. Vuốt hoặc dùng ← → để đổi mặt. Chạm đồng hồ để ẩn hoặc hiện nút điều khiển và chạm mặt trăng để giảm sáng. Giờ cập nhật khi mở khóa hoặc trở về từ ứng dụng khác. Đồng hồ tối giản chỉ hiển thị giờ và phút, trên hai dòng khi màn hình dọc và trên một dòng khi màn hình ngang.",
+    "led": "LED đỏ",
+    "nixie": "Ống Nixie",
+    "sunburst": "Tia nắng",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn."
+  },
+  "th": {
+    "androidDevices": "โทรศัพท์และแท็บเล็ต Android",
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "minimal": "เรียบง่าย",
+    "oak": "ไม้โอ๊ก",
+    "station": "สถานี",
+    "roman": "โรมัน",
+    "flip": "พลิก",
+    "lcd": "LCD",
+    "night": "โหมดกลางคืน",
+    "expand": "เต็มหน้าจอ",
+    "exit": "แสดงปุ่มควบคุม",
+    "faces": "หน้าปัด",
+    "settings": "การตั้งค่า",
+    "seconds": "วินาที",
+    "format": "รูปแบบ 24 ชั่วโมง",
+    "awake": "เปิดหน้าจอค้างไว้",
+    "warning": "อุปกรณ์อาจล็อกได้ โปรดตรวจสอบการตั้งค่าล็อกอัตโนมัติ",
+    "usage": "นาฬิกาใช้เวลาท้องถิ่นของอุปกรณ์ ปัดหรือใช้ ← → เพื่อเปลี่ยนหน้าปัด แตะนาฬิกาเพื่อซ่อนหรือแสดงปุ่ม และแตะดวงจันทร์เพื่อหรี่แสง เวลาจะอัปเดตเมื่อปลดล็อกหรือกลับจากแอปอื่น นาฬิกาแบบเรียบง่ายแสดงเฉพาะชั่วโมงและนาที โดยแยกเป็นสองบรรทัดในแนวตั้งและอยู่บรรทัดเดียวกันในแนวนอน",
+    "led": "LED สีแดง",
+    "nixie": "หลอดนิกซี",
+    "sunburst": "รัศมี",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+// Generated by tools/home.mjs from tools/directory-names.json.
+const homeNames = {
+  "en": "Clock",
+  "zh-TW": "時鐘",
+  "zh-CN": "时钟",
+  "ja": "時計",
+  "ko": "시계",
+  "es": "Reloj",
+  "pt": "Relógio",
+  "fr": "Horloge",
+  "de": "Uhr",
+  "it": "Orologio",
+  "ru": "Часы",
+  "tr": "Saat",
+  "ar": "الساعة",
+  "hi": "घड़ी",
+  "bn": "ঘড়ি",
+  "id": "Jam",
+  "vi": "Đồng hồ",
+  "th": "นาฬิกา"
+};
+
+function updateInstallName(code) {
+  const name = homeNames[code];
+  document.title = name;
+  for (const meta of document.querySelectorAll('meta[name="apple-mobile-web-app-title"],meta[name="application-name"]')) {
+    meta.content = name;
+  }
+  const link = document.getElementById('installManifest');
+  if (!link || location.protocol === 'file:') return;
+  const url = code === 'en' ? './manifest.webmanifest' : './manifest-' + code + '.webmanifest';
+  if (link.getAttribute('href') !== url) link.setAttribute('href', url);
+}
+</script>
+<script>
+'use strict';
+
+const styles = ['minimal', 'oak', 'led', 'sunburst', 'nixie', 'station', 'flip', 'roman', 'lcd'];
+const wideFace = name => ['flip','lcd','led','nixie'].includes(name);
+const tau = 2 * Math.PI;
+
+function clockTime(now, fullDay) {
+  const h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  const two = n => String(n).padStart(2, '0');
+  return {
+    hours: two(fullDay ? h : h % 12 || 12), minutes: two(m), seconds: two(s),
+    period: fullDay ? '' : h < 12 ? 'AM' : 'PM',
+    angles: [(h % 12 + m / 60 + s / 3600) / 12, (m + s / 60) / 60, s / 60]
+  };
+}
+
+// Keep each numeral on a fixed center, including on systems whose default
+// font lacks tabular figures. Only the glyphs change as the clock advances.
+function minimalLayout(stacked, period) {
+  const width = stacked ? 120 : 268;
+  const height = stacked ? 168 : 78;
+  return {
+    viewBox: '0 -3 '+width+' '+(height+4+(period ? 18 : 0)),
+    cells: [[30,74],[90,74],...(stacked ? [[30,164],[90,164]] : [[178,74],[238,74]])],
+    center: width/2, baseline: height+14
+  };
+}
+
+function makeMinimal() {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('class','digits');
+  svg.setAttribute('aria-hidden','true');
+  const add = (name,tag='text') => {
+    const node = document.createElementNS(svg.namespaceURI,tag);
+    node.setAttribute('class',name);
+    return svg.appendChild(node);
+  };
+  const digits = Array.from({length:4},()=>add('number'));
+  const colon = add('colon','path');
+  const period = add('period');
+  function update(time,stacked) {
+    const layout = minimalLayout(stacked,time.period);
+    svg.setAttribute('viewBox',layout.viewBox);
+    const value = time.hours + time.minutes;
+    digits.forEach((text,i)=>{
+      const [x,y] = layout.cells[i];
+      text.setAttribute('x',x);
+      text.setAttribute('y',y);
+      text.textContent = value[i];
+    });
+    // Keep the separator round and vertically centered across system fonts.
+    colon.setAttribute('d',stacked ? '' : 'M134 19 h.01 M134 57 h.01');
+    period.setAttribute('x',layout.center);
+    period.setAttribute('y',layout.baseline);
+    period.textContent = time.period;
+  }
+  return {svg,update};
+}
+
+// All coordinates are relative to a 1000-unit case. Draw the case only on resize or face change.
+function prepare(canvas, name, pixels) {
+  canvas.width = pixels;
+  canvas.height = wideFace(name) ? Math.round(pixels / 2.36) : pixels;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(pixels / 1000, pixels / 1000);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  return ctx;
+}
+
+function gradient(c, y1, y2, colors, x1=0, x2=0) {
+  const g = c.createLinearGradient(x1,y1,x2,y2);
+  colors.forEach((color,i) => g.addColorStop(i / (colors.length-1),color));
+  return g;
+}
+function disc(c, radius, fill, x=0, y=0) {
+  c.fillStyle = fill;
+  c.beginPath();
+  c.arc(x,y,radius,0,tau);
+  c.fill();
+}
+function rect(c,x,y,w,h,r,fill) {
+  c.fillStyle = fill;
+  c.beginPath();
+  c.roundRect(x,y,w,h,r);
+  c.fill();
+}
+function shadow(c,blur=0,x=0,y=0,color='#28170470') {
+  const scale = c.canvas.width / 1000;
+  c.shadowColor = color;
+  c.shadowBlur = scale * blur;
+  c.shadowOffsetX = scale * x;
+  c.shadowOffsetY = scale * y;
+}
+
+// Follow the circumference with slightly wandering, broken bands of bent wood.
+function veneer(c) {
+  const n = c.canvas.width;
+  if (n < 200) return;
+  const image = c.getImageData(0,0,n,n);
+  const data = image.data;
+  let seed = 123;
+  function noise() {
+    seed = Math.imul(seed,1664525) + 1013904223 | 0;
+    return seed / 2147483648;
+  }
+  for (let y=0; y<n; y++) {
+    const dy = (y+.5)*1000/n - 500;
+    for (let x=0; x<n; x++) {
+      const dx = (x+.5)*1000/n - 500;
+      const r2 = dx*dx + dy*dy;
+      if (r2 > 250000 || r2 < 438*438) continue;
+      const a = Math.atan2(dy,dx);
+      const r = Math.sqrt(r2) + 2.4*Math.sin(6*a) + Math.sin(13*a) + 0.23*Math.sin(40*a);
+      const streak = Math.sin(1.35*r + 2*Math.sin(.51*r+4*a) + .9*Math.sin(8*a));
+      const pore = Math.sin(4.9*r+3*Math.sin(11*a)+Math.sin(1.9*r));
+      const v = 7*noise() + 5*Math.sin(.46*r+2*a) + 5*streak + 5*pore -
+        (streak > .9 ? 11 : 0) - (pore > .84 ? 9 : 0);
+      const i = (y*n+x)*4;
+      data[i] += v;
+      data[i+1] += v;
+      data[i+2] += .82*v;
+    }
+  }
+  c.putImageData(image,0,0);
+}
+
+function analogCase(c,name) {
+  const oak = name === 'oak', roman = name === 'roman';
+  c.save();
+  c.translate(500,500);
+  const slant = (...colors) => gradient(c,-390,390,colors,-314,314);
+  const rim = oak
+    ? slant('#c38a53','#a86838','#e2ae76','#cd9254','#aa6939','#d39960','#a4602f')
+    : roman
+    ? slant('#ffe6a4','#9a6428','#efcf93','#a87632','#ffedae','#956127','#dba960')
+    : slant('#626363','#1d1e1e','#3a3a39','#141615','#494a49','#191a19');
+  disc(c,500,slant('#fff8de','#594538','#291a13'));
+  disc(c,498,rim);
+  if (oak) veneer(c);
+  disc(c,497,slant('#fff9d99c','#ffffff00','#3614006e'));
+  disc(c,493,slant('#fff4c932','#ffffff00','#46190039'));
+  disc(c,455,slant('#4a2712ad','#fff7dc99'));
+  disc(c,452,slant('#0000008a','#ffffff00','#fff5c653'));
+  disc(c,444,slant('#24170c','#4c3924','#fff9dc'));
+  const paper = roman ? ['#25323b','#121b22'] : oak ? ['#fffdf3','#f6f2e6'] : ['#fff','#efefeb'];
+  disc(c,442,slant(...paper));
+  const shade = c.createRadialGradient(8,16,382,8,16,466);
+  for (const [p,col] of [[0,'#3e240c00'],[.5,'#41220e08'],[.75,'#2c15072b'],[1,'#150c02be']]) shade.addColorStop(p,col);
+  disc(c,442,shade);
+
+  const ink = roman ? '#e9c886' : '#252523';
+  if (roman) {
+    c.strokeStyle = ink;
+    c.lineWidth = 2;
+    for (const r of [416,378,287]) {
+      c.beginPath(); c.arc(0,0,r,0,tau); c.stroke();
+    }
+  }
+  const mini = c.canvas.width < 200;
+  for (let i=0; i<60; i++) {
+    const hour = i % 5 === 0;
+    if (mini && !hour) continue;
+    c.save();
+    c.rotate(i*tau/60);
+    const w = name === 'station' ? (hour ? 34 : 10) : (hour ? 11 : 4);
+    const h = name === 'station' ? (hour ? 110 : 38) : roman ? 38 : (hour ? 32 : 15);
+    const width = mini ? 30 : roman ? (hour ? 6 : 2.5) : w;
+    rect(c,-width/2,roman ? -416 : -410,width,mini ? 63 : h,roman ? 0 : 1.5,ink);
+    c.restore();
+  }
+  if (!mini && name !== 'station') {
+    const numerals = ['XII','I','II','III','IIII','V','VI','VII','VIII','IX','X','XI'];
+    c.fillStyle = ink;
+    c.font = roman ? '67px Georgia, serif' : '600 85px "Segoe UI", Arial, sans-serif';
+    for (let i=0; i<12; i++) {
+      const a = i*tau/12;
+      const label = roman ? numerals[i] : String(i || 12);
+      const box = c.measureText(label);
+      c.save();
+      c.translate(322*Math.sin(a),-322*Math.cos(a));
+      if (roman) c.rotate(a);
+      c.fillText(label,0,(box.actualBoundingBoxAscent-box.actualBoundingBoxDescent)/2,roman ? 132 : 112);
+      c.restore();
+    }
+  }
+  c.restore();
+}
+
+function analogHands(c,name,time,seconds) {
+  const mini = c.canvas.width < 200, roman = name === 'roman';
+  c.translate(500,500);
+  for (const i of [0,1,2]) {
+    if (!seconds && i===2) continue;
+    c.save();
+    c.rotate(time.angles[i]*tau);
+    const length = (name==='sunburst' ? [165,227,240] : [247,366,401])[i];
+    const accent = roman ? '#ffe4a6' : '#d74420';
+    const w = (mini ? [52,39,16] : name === 'station' ? [52,34,9] : [31,20,5])[i];
+    shadow(c,7,3,6);
+    if (i === 2) {
+      rect(c,-w/2,-length,w,length+91,w/2,accent);
+      if (name==='station') disc(c,43,accent,0,-289);
+    } else if (roman) {
+      c.fillStyle = gradient(c,0,0,['#fff0bf','#b98137'],-18,18);
+      const width = mini ? w : i ? 14 : 21;
+      c.beginPath(); c.moveTo(0,-length);
+      c.lineTo(width,-length*.71); c.lineTo(width*.35,36);
+      c.lineTo(-width*.35,36); c.lineTo(-width,-length*.71);
+      c.closePath(); c.fill();
+    } else {
+      const tail = name === 'station' ? 85 : 24;
+      rect(c,-w/2,-length,w,length+tail,name==='station' ? 1 : w*.32,
+        gradient(c,0,0,['#474642','#242422','#171715'],-w/2,w/2));
+    }
+    c.restore();
+  }
+  shadow(c,5,1,3);
+  disc(c,mini ? 39 : 24,roman ? '#c7a362' : '#282723');
+  shadow(c);
+  disc(c,16,seconds && !roman ? '#d74420' : '#b28d59');
+  disc(c,7,gradient(c,-7,7,['#f9e4b9','#a67a49']));
+}
+
+// Each string names the lit segments from the top bar clockwise, then the center bar.
+const segments = ['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+function segmentDigit(c,n,x,y,scale,ledInset=null) {
+  c.save();
+  c.translate(x,y);
+  c.scale(scale,scale);
+  c.transform(1,0,-.04,1,0,0);
+  function bar(letter,x,y,turn) {
+    const lit = segments[n].includes(letter);
+    const led = ledInset !== null;
+    if (led && !lit) return;
+    c.save();
+    c.translate(x,y);
+    if (turn) c.rotate(tau/4);
+    if (!led) {
+      c.fillStyle = lit ? '#202922' : '#40504610';
+      c.beginPath();
+    }
+    const tip=57-ledInset*1.35, w=13-ledInset, side=tip-w;
+    c.moveTo(-tip,0); c.lineTo(-side,-w); c.lineTo(side,-w); c.lineTo(tip,0);
+    c.lineTo(side,w); c.lineTo(-side,w); c.closePath();
+    if (!led) c.fill();
+    c.restore();
+  }
+  bar('a',0,-120); bar('b',60,-60,true); bar('c',60,60,true);
+  bar('d',0,120); bar('e',-60,60,true); bar('f',-60,-60,true); bar('g',0,0);
+  c.restore();
+}
+
+function digitalCase(c,name) {
+  const flip = name==='flip';
+  const frame = flip ? ['#62615f','#252626','#121212'] : ['#fffef7','#e3dfd6','#b9b3a5'];
+  rect(c,0,0,1000,424,70,gradient(c,0,424,frame));
+  rect(c,3,3,994,402,67,gradient(c,0,402,flip ? ['#757571','#383837','#252524'] : ['#fffef9','#e2ded6']));
+  rect(c,9,10,982,389,63,gradient(c,0,395,flip ? ['#393a39','#242423'] : ['#f8f6ed','#e4dfd4']));
+  const inset = flip ? 28 : 48;
+  const width = 1000-2*inset, height = 410-2*inset;
+  rect(c,inset-5,inset-5,width+10,height+10,35,gradient(c,0,420,['#141411','#b7b4a7']));
+  rect(c,inset,inset,width,height,30,flip ? '#111' : '#505749');
+  if (!flip) {
+    rect(c,60,60,880,290,20,gradient(c,60,350,['#717867','#b8c2a9','#cbd2be']));
+  }
+}
+
+// Only consecutive ticks turn the cards. Resume, clock corrections and setting
+// changes go straight to the current time, without replaying missed digits.
+function flipReading(now, fullDay, seconds) {
+  const time = clockTime(now,fullDay);
+  const step = seconds ? 1000 : 60000;
+  return {
+    tick: Math.floor(now.getTime()/step),
+    digits: time.hours + time.minutes + (seconds ? time.seconds : ''),
+    period: time.period
+  };
+}
+function canTurn(previous,next) {
+  return !!previous && previous.tick+1 === next.tick &&
+    previous.digits.length === next.digits.length && !!previous.period === !!next.period;
+}
+
+// Both halves follow the same axle. The old face rotates toward the viewer;
+// after the edge passes the axle the new face falls into the bottom slot.
+function flapPose(progress, reduced) {
+  if (reduced) {
+    // A short, flat fold with no perspective, light flash or rebound.
+    return {back:progress >= .5, scale:Math.abs(1 - progress*2), shade:0};
+  }
+  // Ease out of the latch, keep the middle of the turn readable, then
+  // accelerate into the stop. The last 9% is a single small rebound.
+  const fall = Math.min(1, progress / .91);
+  const angle = 180 * (fall + .07 * (fall**8 + (1-fall)**8 - 1));
+  const back = angle >= 90;
+  const rebound = 5 * Math.sin(Math.PI * Math.max(0, progress - .91) / .09);
+  const tilt = back ? 180 - angle + rebound : -angle;
+  return {back, tilt, shade:Math.sin(Math.abs(tilt) * Math.PI / 180)};
+}
+
+function makeFlipBoard(board) {
+  const part = (name,digit='') => {
+    const node = document.createElement('span');
+    node.className = name;
+    node.dataset.digit = digit;
+    return node;
+  };
+  const tiles = [];
+  const period = part('meridiem');
+  board.append(period);
+  for (let i=0;i<6;i++) {
+    if (i===2 || i===4) board.append(part('separator'));
+    const tile = part('tile');
+    tile.append(part('half top'),part('half bottom'),part('hinge'));
+    board.append(tile);
+    tiles.push(tile);
+  }
+  let previous, frame;
+  const moving = [];
+  function stop() {
+    cancelAnimationFrame(frame);
+    for (const {turn} of moving) turn.remove();
+    moving.length = 0;
+  }
+  function reset() {
+    stop();
+    previous = null;
+  }
+  function draw(timestamp) {
+    for (let i=moving.length-1;i>=0;i--) {
+      const card = moving[i];
+      const {turn, leaf, shade, start, duration, digit, reduced} = card;
+      const progress = Math.max(0, (timestamp - start) / duration);
+      if (progress >= 1) {
+        turn.remove();
+        moving.splice(i,1);
+        continue;
+      }
+      const pose = flapPose(progress,reduced);
+      if (pose.back && !card.flipped) {
+        leaf.className = 'half bottom falling';
+        leaf.dataset.digit = digit;
+        card.flipped = true;
+      }
+      // Explicit transforms avoid relying on interpolated visibility and
+      // simultaneous CSS animation start/end events in the compositor.
+      leaf.style.transform = reduced
+        ? 'scaleY(' + pose.scale + ')'
+        : 'perspective(var(--depth)) rotateX(' + pose.tilt + 'deg)';
+      if (!reduced) {
+        turn.style.setProperty('--rotation', (pose.back ? pose.tilt - 180 : pose.tilt) + 'deg');
+        leaf.style.setProperty('--dim', pose.shade * (pose.back ? .08 : .42));
+        shade.style.setProperty('--dim', pose.shade * .58);
+      }
+    }
+    if (moving.length) frame = requestAnimationFrame(draw);
+  }
+  function update(now,fullDay,seconds,reduced) {
+    const next = flipReading(now,fullDay,seconds);
+    if (previous && previous.tick===next.tick && previous.digits===next.digits &&
+        previous.period===next.period) return;
+    stop();
+    const animate = canTurn(previous,next);
+    const start = performance.now();
+    board.classList.toggle('with-seconds',seconds);
+    board.classList.toggle('with-period',!fullDay);
+    period.textContent = next.period;
+    for (const [i,tile] of tiles.entries()) {
+      const digit = next.digits[i] || '';
+      const old = previous?.digits[i] || '';
+      if (previous && digit===old) continue;
+      tile.children[0].dataset.digit = tile.children[1].dataset.digit = digit;
+      if (!digit || !animate) continue;
+
+      const turn = part(reduced ? 'turn flat' : 'turn');
+      const shade = part('half bottom shade',old);
+      const leaf = part('half top falling',old);
+      turn.append(shade,leaf);
+      tile.append(turn);
+      const duration = reduced ? 400 : i<4 ? 900 : 800;
+      moving.push({turn,leaf,shade,start,duration,digit,reduced});
+    }
+    previous = next;
+    if (moving.length) draw(start);
+  }
+  return {reset,update};
+}
+
+// The small selector image stays still. The large case uses the hinged board.
+function flipThumbnail(c,time) {
+  const digits = time.hours + time.minutes;
+  for (let i=0;i<4;i++) {
+    const x=149+225*i+(i>1 ? 27 : 0);
+    rect(c,x-108,37,216,336,18,gradient(c,37,373,['#535450','#292a29','#3d3d3b','#2e2e2c']));
+    c.fillStyle='#fbf8f0';
+    c.font='bold 315px Arial, sans-serif';
+    c.fillText(digits[i],x,220,193);
+    rect(c,x-108,203,216,7,0,'#0b0b0a');
+  }
+  for (const y of [150,260]) disc(c,9,'#fbf8f0',500,y);
+}
+function lcdTime(c,time,seconds) {
+  const digits = time.hours + time.minutes;
+  c.save();
+  c.translate(100,205);
+  c.scale(seconds || time.period ? .84 : 1,1);
+  for (let i=0; i<4; i++) {
+    segmentDigit(c,digits[i],120+172*i+(i>1?44:0),0,.9);
+  }
+  for (const y of [-55,55]) disc(c,13,'#202922',400,y);
+  c.restore();
+  if (time.period) {
+    c.font = 'bold 48px Arial, sans-serif';
+    c.fillStyle='#202922';
+    c.fillText(time.period,838,seconds ? 120 : 208);
+  }
+  if (seconds) {
+    for (const i of [0,1]) segmentDigit(c,time.seconds[i],801+74*i,259,.4);
+  }
+}
+
+// Twelve folded walnut rays, alternating with shorter brass pins.
+function sunburst(c) {
+  c.save();
+  c.translate(500,500);
+  for (let i=0; i<12; i++) {
+    c.rotate(tau/12);
+    c.save();
+    c.rotate(tau/24);
+    rect(c,-5,-403,10,245,5,gradient(c,0,0,['#936434','#ffdda1','#a06f37'],-5,5));
+    disc(c,14,gradient(c,-422,-396,['#ffe0a2','#a36d36']),0,-405);
+    c.restore();
+    for (const sign of [-1,1]) {
+      c.beginPath();
+      c.moveTo(0,-499); c.lineTo(sign*54,-322); c.lineTo(sign*19,-175); c.lineTo(0,-175);
+      c.closePath();
+      c.fillStyle = gradient(c,-499,-195,sign<0
+        ? ['#d59a5f','#bc7442','#774029']
+        : ['#955031','#733a22','#522c22']);
+      c.fill();
+    }
+  }
+  c.scale(1.18,1.18);
+  shadow(c,16,2,10);
+  disc(c,235,gradient(c,-230,225,['#fce9b3','#ad783b','#e6b461','#7d4c26'],-140,140));
+  shadow(c);
+  disc(c,221,'#6c451f');
+  disc(c,217,gradient(c,-210,210,['#fffbeb','#efdfbf']));
+  for (let i=0; i<60; i++) {
+    c.rotate(tau/60);
+    if (i%5===0) rect(c,-6,-202,12,32,2,'#463227');
+    else disc(c,2.7,'#735138',0,-194);
+  }
+  c.restore();
+}
+
+function ledCase(c) {
+  rect(c,0,0,1000,424,59,gradient(c,0,424,['#686564','#201f1f','#0e0d0d']));
+  rect(c,3,3,994,405,57,gradient(c,0,403,['#a3a09d','#474443','#252424','#333131']));
+  rect(c,7,8,986,396,53,gradient(c,0,396,['#474548','#1a1a1b','#242324']));
+  rect(c,25,26,950,360,39,gradient(c,26,382,['#060405','#141212','#666262']));
+  rect(c,29,30,942,352,36,gradient(c,30,382,['#14080b','#090204','#140407']));
+  rect(c,30,31,940,349,35,gradient(c,20,355,['#ffffff16','#ffffff02','#ffffff00'],0,150));
+}
+
+// Diffusion in the tinted acrylic lens spreads much farther than the bright
+// core. Draw the whole set together to avoid clipping light at digit edges.
+function ledTime(c,time,seconds) {
+  const digits = time.hours + time.minutes;
+  const left = time.period ? 48 : 0;
+  const right = seconds ? 164 : 0;
+  const center = 500 + (left-right)/2;
+  const span = (860-left-right)/4.42;
+  const scale = span/176;
+  c.beginPath();
+  c.roundRect(30,31,940,349,35);
+  c.clip();
+  function emit(inset) {
+    c.beginPath();
+    for (let i=0; i<4; i++) {
+      const x = center + span * (i-1.5 + (i<2 ? -.21 : .21));
+      segmentDigit(c,digits[i],x,205,scale,inset);
+    }
+    for (const y of [-53,53]) {
+      const r = (14-inset)*scale;
+      c.moveTo(center+r,205+y*scale);
+      c.arc(center,205+y*scale,r,0,tau);
+    }
+    if (seconds) {
+      for (const i of [0,1]) segmentDigit(c,time.seconds[i],814+81*i,205+scale*133-60,.45,inset);
+    }
+    c.fill();
+    if (time.period && inset===0) {
+      c.font = 'bold 34px Arial, sans-serif';
+      c.fillText(time.period,86,99);
+    }
+  }
+  c.fillStyle='#ff1308';
+  for (const [blur,glow] of [[94,'#ff0204d6'],[44,'#ff0000ef'],[17,'#ff0401'],[7,'#ff0905']]) {
+    shadow(c,blur*scale,0,0,glow);
+    emit(0);
+  }
+  shadow(c,7*scale,0,0,'#ff4428');
+  c.fillStyle='#ff5a45';
+  emit(2);
+  shadow(c,9*scale,0,0,'#ff7963');
+  c.fillStyle='#ff806a';
+  emit(4);
+  shadow(c);
+  for (const [inset,ink] of [[5,'#ff927a'],[6,'#ff9e88'],[8,'#ffae9a'],[10,'#ffb6a3']]) {
+    c.fillStyle=ink;
+    emit(inset);
+  }
+  shadow(c);
+  // A faint, soft reflection at the upper and lower bevels of the lens.
+  for (const y of [32,380]) {
+    rect(c,55,y,890,2,1,gradient(c,0,0,['#ff391700','#ff301465','#ff391700'],55,945));
+  }
+}
+
+// Front view of glass discharge tubes on a dark walnut plinth.
+function tubeLayout(seconds) {
+  return seconds ? [106,251,428,572,749,894] : [179,375,625,821];
+}
+function tubeCase(c,seconds) {
+  const positions = tubeLayout(seconds);
+  const r = seconds ? 68 : 86;
+  const metal = (x,w) => gradient(c,0,0,
+    ['#37271a','#976636','#ffe5a5','#af7134','#64381f','#a46a39','#422517'],x-w,x+w);
+  // Solid wooden plinth, with long grain running under the sockets.
+  rect(c,18,391,964,32,10,'#211811');
+  rect(c,2,329,996,87,13,gradient(c,329,416,['#a36c43','#4f2c19','#78411f','#492515']));
+  c.save();
+  c.clip();
+  for (let i=0; i<124; i++) {
+    const y=337+i*.66;
+    c.strokeStyle=i%4===0?'#ffc27e26':'#20080130';
+    c.lineWidth=.5+Math.sin(i*3.2)*.35;
+    c.beginPath();
+    c.moveTo(0,y);
+    c.bezierCurveTo(420,y+6*Math.sin(i*.1),560,y-7*Math.cos(i*.08),1000,y+2*Math.sin(i));
+    c.stroke();
+  }
+  c.restore();
+  rect(c,2,325,996,28,9,gradient(c,325,353,['#422615','#8a5130','#a36d47','#da9560','#382114']));
+  for (let i=2; i<positions.length; i+=2) {
+    const center = (positions[i-1]+positions[i])/2;
+    rect(c,center-10,119,20,211,10,gradient(c,0,0,['#2e2421','#94795e','#191414','#51483e'],center-10,center+10));
+    rect(c,center-15,309,30,27,4,metal(center,15));
+    for (const y of [153,211]) {
+      shadow(c,12,0,0,'#ff5b00');
+      disc(c,7,'#ff5700',center,y);
+      disc(c,4,'#ffcc7f',center,y);
+      shadow(c);
+    }
+  }
+  for (const x of positions) {
+    c.save();
+    c.translate(x,0);
+    c.scale(r/68,1);
+    // The clear dome and the pinched tip are separate from the metal cage.
+    const glass = new Path2D('M-68 310 V91 Q-68 33 -23 24 Q-7 21 -5 9 Q0 -1 5 9 Q8 21 24 24 Q68 34 68 91 V310 Z');
+    c.fillStyle = gradient(c,0,0,['#342e2b','#ccc9c3bb','#655f57b0','#2a2929a1','#8b847caf','#e3dcd7bf','#373332'],-68,68);
+    c.fill(glass);
+    c.lineWidth=1.8;
+    c.strokeStyle='#352d29a6'; c.stroke(glass);
+    c.save(); c.clip(glass);
+    const crown=c.createRadialGradient(-19,30,1,0,48,65);
+    crown.addColorStop(0,'#fffbeab8');
+    crown.addColorStop(.43,'#e9d4b936');
+    crown.addColorStop(.81,'#403a32a0');
+    crown.addColorStop(1,'#140e0c16');
+    rect(c,-68,0,136,102,0,crown);
+    rect(c,-68,22,136,285,0,gradient(c,20,99,['#fffcec18','#51463867','#1e1412dc']));
+    for (const x of [-34,-30,18,23,34]) {
+      rect(c,x,38+Math.abs(x)/3,1.7,24,1,'#504535');
+    }
+    rect(c,-31,38,59,6,3,gradient(c,38,44,['#2f2520','#b09b79','#312720']));
+    for(const side of [-1,1]) {
+      rect(c,side*39-2,39,4,274,2,metal(side*39,2));
+      rect(c,side*21-4,47,8,19,3,'#252525');
+    }
+    rect(c,-47,48,94,14,6,gradient(c,48,62,['#131414','#b6aea2','#262324']));
+    for(let i=-4;i<=4;i++) rect(c,i*10-1.25,279,2.5,37,1,'#b79364');
+    rect(c,-56,63,112,227,12,gradient(c,0,0,['#161515','#2c2321','#141214','#251e1b','#131212'],-56,56));
+    // Unlit wire numerals sit at slightly different depths in the stack.
+    c.save();
+    c.translate(0,175); c.scale(.94,.96);
+    if (c.canvas.width>200) for (const [index,path] of wireDigits.entries()) {
+      const wire = new Path2D(path);
+      c.translate(.17,.1);
+      c.lineWidth=3.2; c.strokeStyle='#080505b0'; c.stroke(wire);
+      c.lineWidth=1.25; c.strokeStyle=index%2 ? '#7c726957' : '#94887c47'; c.stroke(wire);
+    }
+    c.restore();
+    for (const y of [58,285]) {
+      rect(c,-58,y,116,9,3,gradient(c,y,y+9,['#141213','#bdb4a4','#615347','#211917']));
+      for (const x of [-44,44]) disc(c,3,'#120d0a',x,y+4);
+    }
+    for (const sign of [-1,1]) {
+      rect(c,sign*54-2,63,4,222,2,metal(sign*54,2));
+      rect(c,sign*62-3,55,6,256,3,gradient(c,55,311,['#ffffff22','#fffdf385','#ffffff17','#fff6ee4d']));
+    }
+    c.strokeStyle='#fffdf6a8'; c.lineWidth=3.5; c.lineCap='round';
+    c.stroke(new Path2D('M-60 79 Q-56 37 -18 31 M-2 12 L-6 22 M54 56 Q59 61 60 75'));
+    c.restore();
+    rect(c,-68,305,136,33,9,gradient(c,305,338,['#30231b','#121110','#31241e','#0d0806']));
+    rect(c,-67,307,134,19,3,metal(0,67));
+    for(const y of [309,322,325]) rect(c,-66,y,132,1,0,'#261609ad');
+    rect(c,-59,332,118,1,0,'#e2a06785');
+    c.restore();
+  }
+}
+
+const wireDigits = [
+  'M0 -99 C66 -99 66 99 0 99 C-66 99 -66 -99 0 -99Z',
+  'M-32 -59 Q-8 -72 4 -96 V96 M-25 96 H33',
+  'M-45 -55 C-43 -114 43 -113 43 -55 C43 -8 -42 48 -44 95 H46',
+  'M-42 -94 H42 L-16 -12 C58 -26 64 98 0 98 Q-32 98 -45 68',
+  'M25 98 V-98 L-50 38 H48',
+  'M38 -94 H-34 L-42 -5 C-2 -38 44 -9 44 40 C44 107 -22 114 -44 72',
+  'M32 -96 C-37 -55 -50 13 -43 54 C-30 120 44 107 44 39 C44 -23 -28 -37 -43 24',
+  'M-45 -95 H46 Q-19 20 -19 97',
+  'M0 0 C-64 -33 -45 -99 0 -99 C45 -99 64 -33 0 0 C-67 32 -51 99 0 99 C51 99 67 32 0 0Z',
+  'M-32 96 C37 55 50 -13 43 -54 C30 -120 -44 -107 -44 -39 C-44 23 28 37 43 -24'
+];
+// Reuse the fine anode grid in front of each lit cathode.
+let anode;
+function tubeMesh() {
+  if (anode) return anode;
+  anode=new Path2D();
+  const r=6.5, h=Math.sqrt(3)*r;
+  for (let col=-6;col<=6;col++) {
+    for(let row=-11;row<=11;row++) {
+      const x=1.5*r*col, y=h*(row+(col%2)*.5);
+      anode.moveTo(x-r,y);
+      anode.lineTo(x-r/2,y-h/2);
+      anode.lineTo(x+r/2,y-h/2);
+      anode.lineTo(x+r,y);
+    }
+  }
+  return anode;
+}
+function tubeTime(c,time,seconds) {
+  const digits=time.hours + time.minutes + time.seconds;
+  const small=c.canvas.width<700;
+  for (const [i,x] of tubeLayout(seconds).entries()) {
+    c.save();
+    c.translate(x,175);
+    if (!seconds) c.scale(86/68,1);
+    const wire = new Path2D(wireDigits[digits[i]]);
+    c.save();
+    c.scale(.94,.96);
+    c.lineCap='round'; c.lineJoin='round';
+    // Orange discharge around a thin, darker wire. Keep more luminous area
+    // per stroke on phones, where the individual wires are subpixel.
+    for (const [width,blur,ink] of [[18,42,'#ff39003b'],[12,23,'#ff4600ab'],[8,9,'#ff760c'],[4,4,'#ffde86']]) {
+      c.lineWidth = width + (small ? 2 : 0);
+      c.strokeStyle = ink;
+      shadow(c,blur,0,0,'#ff4800');
+      c.stroke(wire);
+    }
+    shadow(c);
+    if (!small) {
+      c.strokeStyle='#a6350f88'; c.lineWidth=1.1;
+      c.stroke(wire);
+    }
+    c.restore();
+    if (!small) {
+      c.save();
+      c.beginPath(); c.rect(-52,-108,104,218); c.clip();
+      const mesh=tubeMesh();
+      c.lineWidth=1.2; c.strokeStyle='#0806084d'; c.stroke(mesh);
+      c.translate(0,-.6); c.lineWidth=.65; c.strokeStyle='#ffeece42'; c.stroke(mesh);
+      c.restore();
+    }
+    // Window reflections run across the glass in front of the grid.
+    rect(c,-60,-112,14,222,7,gradient(c,-112,103,['#fff9de42','#fff9de15','#ffffff03']));
+    rect(c,-50,-120,7,163,4,gradient(c,-120,43,['#fff9de6c','#fff9de21','#ffffff00']));
+    rect(c,-40,-107,2,150,1,gradient(c,-107,43,['#ffffff5f','#ffffff04']));
+    rect(c,47,-99,7,204,3,gradient(c,-92,95,['#ffcf9b0f','#ffcc9761','#ffffff04']));
+    c.translate(0,123); c.scale(1,.32);
+    const pool = c.createRadialGradient(0,0,0,0,0,54);
+    pool.addColorStop(0,'#ff730358'); pool.addColorStop(1,'#ff520000');
+    rect(c,-55,-55,110,110,0,pool);
+    c.restore();
+  }
+  if (time.period) {
+    c.font = 'bold 38px Arial, sans-serif';
+    c.fillStyle = '#f9cd87';
+    c.fillText(time.period,500,385);
+  }
+}
+
+function drawCase(ctx,name,seconds) {
+  if (name==='sunburst') sunburst(ctx);
+  else if (name==='led') ledCase(ctx);
+  else if (name==='nixie') tubeCase(ctx,seconds);
+  else if (wideFace(name)) digitalCase(ctx,name);
+  else analogCase(ctx,name);
+}
+function drawTime(ctx,name,time,seconds) {
+  ctx.save();
+  if (name==='led') ledTime(ctx,time,seconds);
+  else if (name==='nixie') tubeTime(ctx,time,seconds);
+  else if (name==='flip') flipThumbnail(ctx,time);
+  else if (name==='lcd') lcdTime(ctx,time,seconds);
+  else analogHands(ctx,name,time,seconds);
+  ctx.restore();
+}
+if (typeof module !== 'undefined') module.exports = { clockTime, styles, wideFace, segments, tubeLayout, wireDigits, flipReading, canTurn };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const main = document.querySelector('main');
+const clock = el('clock');
+const language = el('language');
+const faces = el('faces');
+const options = el('options');
+const instructions = el('instructions');
+
+function readPref(key) {
+  try { return localStorage.getItem('archive:webClock:v018:' + 'webClock.' + key); } catch { return null; }
+}
+function save(key,value) {
+  try {
+    if (value == null) localStorage.removeItem('archive:webClock:v018:' + 'webClock.' + key);
+    else localStorage.setItem('archive:webClock:v018:' + 'webClock.' + key, value);
+  } catch { /* Storage can be disabled for local files. */ }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || matchLanguage(readPref('language'));
+let t, active, live, timer;
+const requestedFace = new URLSearchParams(location.search).get('face');
+const savedFace = styles.includes(requestedFace) ? requestedFace : readPref('face');
+const buttons = [];
+const prefs = {seconds:true, format:true, awake:false, night:false};
+for (const key of Object.keys(prefs)) {
+  const pref = readPref(key);
+  if (pref !== null) prefs[key] = pref === 'true';
+}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+
+const portrait = matchMedia('(orientation: portrait)');
+const thumbnailTime = clockTime(new Date(2000,0,1,10,9,33),true);
+for (const [index,name] of styles.entries()) {
+  const button = document.createElement('button');
+  const sample = document.createElement('span');
+  if (name==='minimal') {
+    const preview = makeMinimal();
+    sample.className = 'sample minimal';
+    const updatePreview = () => {
+      sample.classList.toggle('wide', !portrait.matches);
+      preview.update(thumbnailTime,portrait.matches);
+    };
+    updatePreview();
+    portrait.addEventListener('change',updatePreview);
+    sample.append(preview.svg);
+  } else {
+    const canvas = document.createElement('canvas');
+    sample.className = 'sample' + (wideFace(name) ? ' wide' : '');
+    const c = prepare(canvas,name,180);
+    drawCase(c,name);
+    drawTime(c,name,thumbnailTime,!wideFace(name));
+    sample.append(canvas);
+  }
+  button.append(sample);
+  button.onclick = () => selectFace(index);
+  faces.append(button);
+  buttons.push(button);
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  document.documentElement.lang = code;
+  updateInstallName(code);
+  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['night','expand','help','settings','faces']) {
+    el(id).setAttribute('aria-label',t[id]);
+    if (id !== 'faces') el(id).title = t[id];
+  }
+  for (const node of document.querySelectorAll('.close')) node.setAttribute('aria-label',t.close);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  buttons.forEach((button,i) => {
+    button.setAttribute('aria-label',t[styles[i]]);
+    button.title = t[styles[i]];
+  });
+  if (active) tick();
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  save('language',choice);
+  const url = new URL(location.href);
+  url.searchParams.delete('lang');
+  if (location.protocol !== 'file:') history.replaceState(null,'',url);
+  translate();
+};
+window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
+
+const minimal = makeMinimal();
+clock.append(minimal.svg);
+portrait.addEventListener('change',()=>{ if (active==='minimal') tick(); });
+const board = makeFlipBoard(el('flaps'));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+reducedMotion.addEventListener('change',()=>{ board.reset(); tick(); });
+function render(now) {
+  const time = clockTime(now,prefs.format);
+  if (active==='minimal') {
+    minimal.update(time,portrait.matches);
+  } else if (active==='flip') {
+    if (document.hidden) board.reset();
+    else board.update(now,prefs.format,prefs.seconds,reducedMotion.matches);
+  } else {
+    live.clearRect(0,0,1000,1000);
+    drawTime(live,active,time,prefs.seconds);
+  }
+  const readout = time.hours + ':' + time.minutes + (time.period ? ' ' + time.period : '');
+  const label = readout + ' · ' + (main.classList.contains('focus') ? t.exit : t.expand);
+  if (clock.getAttribute('aria-label') !== label) clock.setAttribute('aria-label',label);
+}
+
+function tick() {
+  clearTimeout(timer);
+  const now = new Date();
+  render(now);
+  const step = active!=='minimal' && prefs.seconds ? 1000 : 60000;
+  if (!document.hidden) timer = setTimeout(tick,step - now.getTime() % step + 8);
+}
+let caseName;
+function resize() {
+  if (active==='minimal') return tick();
+  const pixels = Math.min(2400, Math.max(500,Math.round(clock.clientWidth * Math.max(devicePixelRatio,1.7))));
+  const name = active==='nixie' ? active + prefs.seconds : active;
+  if (caseName === name && el('dial').width === pixels) return tick();
+  caseName = name;
+  drawCase(prepare(el('dial'),active,pixels),active,prefs.seconds);
+  live = prepare(el('hands'),active,pixels);
+  tick();
+}
+function selectFace(index,remember=true) {
+  active = styles[(index+styles.length)%styles.length];
+  board.reset();
+  el('flaps').hidden = active!=='flip';
+  const plain = active==='minimal';
+  minimal.svg.toggleAttribute('hidden',!plain);
+  el('dial').hidden = plain;
+  el('hands').hidden = plain || active==='flip';
+  el('seconds').closest('label').hidden = plain;
+  clock.classList.toggle('minimal',plain);
+  const wide = wideFace(active);
+  clock.classList.toggle('wide',wide);
+  buttons.forEach((button,i) => button.setAttribute('aria-pressed',styles[i] === active));
+  if (remember) {
+    save('face',active);
+    const url = new URL(location.href);
+    if (url.searchParams.has('face') && location.protocol !== 'file:') {
+      url.searchParams.delete('face');
+      history.replaceState(null,'',url);
+    }
+  }
+  revealFace();
+  resize();
+}
+function revealFace() {
+  const button = buttons[styles.indexOf(active)];
+  if (button && !main.classList.contains('focus')) {
+    button.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+}
+function switchBy(direction) {
+  const fromPicker = buttons.includes(document.activeElement);
+  selectFace(styles.indexOf(active)+direction);
+  if (fromPicker) buttons[styles.indexOf(active)].focus();
+}
+
+// Include the space beside round faces and the vertical landscape picker.
+// Keep native scrolling on the thumbnail strip along its own axis.
+let swipeStart, suppressTap = false;
+main.onpointerdown = e => {
+  if (!e.isPrimary) {
+    suppressTap = true;
+    swipeStart = null;
+    return;
+  }
+  suppressTap = false;
+  const picker = faces.contains(e.target);
+  if (e.button !== 0 || e.target.closest('header') ||
+      (picker && getComputedStyle(faces).flexDirection !== 'column')) return;
+  const button = e.target.closest('button');
+  swipeStart = {id:e.pointerId, x:e.clientX, y:e.clientY, picker, button, time:e.timeStamp};
+  (button || e.target).setPointerCapture(e.pointerId);
+};
+main.onpointermove = e => {
+  const s = swipeStart;
+  if (s?.id === e.pointerId && Math.hypot(e.clientX-s.x,e.clientY-s.y) > 10) suppressTap = true;
+};
+main.onpointercancel = main.onlostpointercapture = e => {
+  if (swipeStart?.id === e.pointerId) swipeStart = null;
+};
+main.onpointerup = e => {
+  if (swipeStart?.id !== e.pointerId) return;
+  const {x,y,picker,button,time} = swipeStart;
+  swipeStart = null;
+  const dx = e.clientX - x, dy = e.clientY - y;
+  suppressTap ||= Math.hypot(dx,dy) > 10;
+  // Allow a thumb arc over the clock. On the picker, favor vertical scrolling.
+  if (Math.abs(dx) >= 24 && Math.abs(dx) > Math.abs(dy) * (picker ? 1 : .8)) {
+    switchBy(dx < 0 ? 1 : -1);
+  } else if (button && !suppressTap && e.pointerType === 'touch' && e.timeStamp-time < 500) {
+    // A quick tap after a fling may have no native click. Activate once on release.
+    suppressTap = true;
+    button.click();
+  }
+};
+main.addEventListener('click',e => {
+  if (!suppressTap || !e.detail) return;
+  suppressTap = false;
+  e.preventDefault();
+  e.stopPropagation();
+},true);
+
+function focusMode(on) {
+  main.classList.toggle('focus',on);
+  clock.focus({preventScroll:true});
+  revealFace();
+  resize();
+}
+clock.onclick = () => {
+  const on = !main.classList.contains('focus');
+  focusMode(on);
+  if (!on && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+};
+el('expand').onclick = () => {
+  focusMode(true);
+  if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(()=>{});
+};
+document.addEventListener('fullscreenchange',()=>{ if (!document.fullscreenElement) focusMode(false); });
+document.addEventListener('keydown',e => {
+  if (options.open || instructions.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key === 'Escape' && main.classList.contains('focus')) clock.click();
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    switchBy(e.key==='ArrowLeft' ? -1 : 1);
+  }
+});
+
+let lock, requesting = false;
+const wantsLock = () => prefs.awake && !document.hidden;
+async function keepAwake() {
+  el('warning').hidden = true;
+  if (!wantsLock()) {
+    if (lock) await lock.release().catch(()=>{});
+    return;
+  }
+  if (requesting || lock) return;
+  requesting = true;
+  try {
+    lock = await navigator.wakeLock.request('screen');
+    lock.addEventListener('release',()=>{
+      lock = null;
+      if (wantsLock()) el('warning').hidden = false;
+    });
+    if (!wantsLock()) await lock.release();
+  } catch { el('warning').hidden = !wantsLock(); }
+  finally { requesting = false; }
+}
+
+function applyTheme() {
+  document.documentElement.classList.toggle('dark',prefs.night);
+  el('night').setAttribute('aria-pressed',prefs.night);
+}
+el('night').onclick = () => {
+  prefs.night = !prefs.night;
+  save('night',prefs.night);
+  applyTheme();
+};
+for (const key of ['seconds','format','awake']) {
+  el(key).checked = prefs[key];
+  el(key).onchange = () => {
+    prefs[key] = el(key).checked;
+    save(key,prefs[key]);
+    if (key==='awake') keepAwake();
+    resize();
+  };
+}
+el('settings').onclick = () => options.showModal();
+el('help').onclick = () => instructions.showModal();
+for (const dialog of [options,instructions]) {
+  dialog.onclick = e => {
+    if (e.target !== dialog) return;
+    const r = dialog.getBoundingClientRect();
+    if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dialog.close();
+  };
+}
+translate();
+applyTheme();
+selectFace(Math.max(0,styles.indexOf(savedFace)),false);
+new ResizeObserver(revealFace).observe(faces);
+new ResizeObserver(resize).observe(clock);
+function resume() { board.reset(); tick(); keepAwake(); }
+window.addEventListener('pageshow',resume);
+document.addEventListener('visibilitychange',resume);
+window.addEventListener('focus',resume);
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webClock-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
