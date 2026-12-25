@@ -1,5 +1,23 @@
 # webClock 接手紀錄
 
+## v020 · R2 規範升級、UI 打磨、CI 與封存 v019（2026-12-25）
+
+- 基準與進度：自 `origin/main` `96a59d2`（`v019`）升級至 `v020`，並以 `node tools/history.mjs 96a59d232cf20b53c6c763050e2dee844a68e70f` 封存上一版 `history/v019.html` 與更新 `history/index.json`（保留 `v001–v019` 完整隔離歷史）。
+- 已完成升級與 UI 打磨：
+  1. **四層知識庫與收尾規則**：`docs/KNOWLEDGE.md` 升級為四層結構（保留願景、憲法與真人原話 → 給人看的技術真相與決策依據 → 核心決策與踩坑 → 近期收件區，壓縮 ≤ 150 行）；`AGENTS.md` 補齊第一／二層必讀與標準收尾 SOP 提醒。
+  2. **防禦性前端（穩健性底線）**：`app.js` 保留既有 `webClock.*` 鍵名並新增 `schemaVersion = '1'` 與 `readJsonPref` 安全解析（嚴格僅接受合法 boolean／face／language，損毀值安全降級不白屏，且嚴禁 `localStorage.clear()` 以維持 `history.mjs` 隔離正則相容）；新增全域 `error` / `unhandledrejection` 逃生出口 `#errorBanner`（含 18 語系 `errorNotice`、`resetSettings`、`reloadPage`，逐鍵清除偏好並以 `location.replace(location.href)` 自救重載，相容 `verify.mjs` 不在 `offline.html` 混入更新重載邏輯）。
+  3. **系列一致性與 UI/UX 打磨**：`style.css` 補齊共用 CSS Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`，保留 `--wall`/`--panel`）、補齊 `@media (prefers-reduced-motion: reduce)`（不影響翻頁鐘 JS `requestAnimationFrame` 400ms 平面翻折）、將窄螢幕與橫放手機 `#faces button` 最小觸控目標自 `40px`/`36px` 升至 `44px`、強化對話框頂邊高光與分隔層次、Hover/Active 微回饋、`select`/`#update`/`#offline` 細邊框與 `#offline small` 層次。
+  4. **微互動契約、R053 分享打磨、Open Graph 與快捷鍵**：複製／分享成功改用 `popover="manual"` 浮動 `#toast`（約 1.8 秒自動淡出、Top Layer 不被 `<dialog>` 遮住、完全零擠動版面，失敗回退才展開 `#shareStatus` 供手動選取）；補齊 `?` 快捷鍵開關說明（置於 `e.shiftKey` 判斷之前並避開輸入框焦點）與 `#help` 提示 ` (?)`；`index.html` 補齊 `og:type`、`og:title`、`og:description`（`og:url`/`og:image` 置於 `<!-- web:head -->` 內以免污染 `offline.html`）。
+  5. **GitHub Actions CI 與煙霧測試**：`tools/preview.mjs` 匯出 `isAllowedPreviewFile`；新增 `tools/smoke.mjs`（Silent-on-Pass，支援本機多視窗／觸控／儲存／R053／Toast／離線單檔與 `--url` 線上巡檢）與 `.github/workflows/verify.yml`。
+- 驗證結果：
+  - `node tools/offline.mjs` 重建 `offline.html` 通過；`node --check tools/smoke.mjs` 通過。
+  - `node --test tools/verify.mjs`：**33/33 通過**（新增 R2 基準守衛測試）。
+  - 無頭 Edge CDP 暫存煙霧測試（測完已刪）：`1280×800`、`390×844`、`320×568`、`844×390`、`667×375` 全數 0 水平溢位與全主要按鈕／縮圖 ≥ 44×44px；損毀 `localStorage` 降級與 `schemaVersion='1'` 寫入、切換鐘面與夜間模式重整還原、`?` 開說明與 `#share` 複製成功浮動 Toast 零擠動＋1.8s 自動淡出、`Esc` 關彈窗、18 語系 `320px` 說明視窗無溢位、`history/v019.html` 載入、`#errorBanner` 自救按鈕、`offline.html` `file://` 斷網、`?from=webApps&lang=zh-TW` 參數清理全數 PASS，0 `console.error` / 0 `pageerror` / 0 HTTP ≥ 400。
+- 備註與待辦：
+  - 本輪環境對 `https://peterkuo.github.io/clock/` 連線逾時（`curl` exit 28），發布後由 GitHub Actions `Post-deploy Pages smoke check` 與後續人工確認線上 `v020` 部署與實機驗收（iPhone／iPad Safari 與主畫面、Android Chrome、macOS 實鍵 `⌘S`）。
+  - `webApps` 公開清單未在本對話修改（交由協調者統一批次同步）。
+  - 本機 `tools/migration/` 仍由 `.gitignore` 隔離保留。
+
 ## v019 · 48h 規範檢查與修補（R042 / R053 / R034 / R037，2026-12-25）
 
 - 基準與進度：遠端 `origin/main` 原為 `a7fa9ca`（`v018`）。本輪同版 `v019` 補齊 R042、R053、R034、R037 與 `320×568` 溢位修正，並將本機遷移實驗目錄 `tools/migration/` 加入 `.gitignore`（檔案仍完整留於本機，絕不隨 Pages 發布）且還原 `README.md` 指向未追蹤實驗頁的 2 行連結，使 `main` 工作區乾淨可供正式發布。

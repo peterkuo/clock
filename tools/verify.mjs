@@ -639,3 +639,26 @@ test('archive builder refuses networked, unlicensed or unsupported storage copie
   assert.throws(()=>fixedHTML(html,version,''));
   assert.throws(()=>fixedHTML(html+'localStorage.clear()',version,license));
 });
+
+test('R2 baseline: design tokens, reduced-motion, Open Graph, defensive storage, error escape hatch and ? shortcut', () => {
+  const html = read('index.html'), css = read('style.css'), app = read('app.js');
+  for (const prop of ['og:type','og:title','og:description','og:url','og:image']) {
+    assert.match(html, new RegExp('<meta property="' + prop + '" content="[^"]+">'), prop);
+  }
+  for (const token of ['--bg:','--surface:','--ink:','--accent:','--line:','--radius:','--tap-min:44px']) {
+    assert.ok(css.includes(token), token);
+  }
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(css, /\.toast\s*\{[^}]*position:fixed/);
+  assert.match(html, /id="toast"[^>]*popover="manual"/);
+  assert.match(html, /id="errorBanner"[^>]*role="alert"/);
+  assert.match(app, /SCHEMA_VERSION\s*=\s*'1'/);
+  assert.match(app, /window\.addEventListener\('error'/);
+  assert.match(app, /window\.addEventListener\('unhandledrejection'/);
+  assert.match(app, /e\.key === '\?'/);
+  assert.match(app, /showToast\(t\.shareCopied\)/);
+  assert.doesNotMatch(app, /localStorage\.clear\(/);
+  for (const [lang, t] of Object.entries(messages)) {
+    for (const key of ['errorNotice','resetSettings','reloadPage']) assert.ok(t[key]?.trim(), lang+' '+key);
+  }
+});

@@ -53,7 +53,10 @@ const messages = {
     "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
     "share": "Share this app",
     "shareCopied": "Link copied.",
-    "shareFailed": "Copy this link:"
+    "shareFailed": "Copy this link:",
+    "errorNotice": "Something went wrong. You can reload or reset saved settings.",
+    "resetSettings": "Reset settings",
+    "reloadPage": "Reload"
   },
   "zh-TW": {
     "androidDevices": "Android 手機和平板",
@@ -107,7 +110,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
     "share": "分享這個工具",
     "shareCopied": "已複製網址。",
-    "shareFailed": "請複製網址："
+    "shareFailed": "請複製網址：",
+    "errorNotice": "發生未預期的問題，您可以重新載入或重設設定。",
+    "resetSettings": "重設設定",
+    "reloadPage": "重新載入"
   },
   "zh-CN": {
     "androidDevices": "Android 手机和平板",
@@ -161,7 +167,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）",
     "share": "分享此工具",
     "shareCopied": "已复制链接。",
-    "shareFailed": "请复制链接："
+    "shareFailed": "请复制链接：",
+    "errorNotice": "发生意外问题，您可以重新加载或重置设置。",
+    "resetSettings": "重置设置",
+    "reloadPage": "重新加载"
   },
   "ja": {
     "androidDevices": "Android スマートフォンとタブレット",
@@ -215,7 +224,10 @@ const messages = {
     "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）",
     "share": "このアプリを共有",
     "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクをコピーしてください："
+    "shareFailed": "リンクをコピーしてください：",
+    "errorNotice": "予期しない問題が発生しました。再読み込みするか設定をリセットできます。",
+    "resetSettings": "設定をリセット",
+    "reloadPage": "再読み込み"
   },
   "ko": {
     "androidDevices": "Android 스마트폰 및 태블릿",
@@ -269,7 +281,10 @@ const messages = {
     "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
     "share": "이 앱 공유",
     "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 복사하세요:"
+    "shareFailed": "링크를 복사하세요:",
+    "errorNotice": "예기치 않은 문제가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
+    "resetSettings": "설정 초기화",
+    "reloadPage": "새로고침"
   },
   "es": {
     "androidDevices": "Teléfonos y tabletas Android",
@@ -323,7 +338,10 @@ const messages = {
     "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)",
     "share": "Compartir esta app",
     "shareCopied": "Enlace copiado.",
-    "shareFailed": "Copia este enlace:"
+    "shareFailed": "Copia este enlace:",
+    "errorNotice": "Ocurrió un problema inesperado. Puedes recargar o restablecer los ajustes.",
+    "resetSettings": "Restablecer ajustes",
+    "reloadPage": "Recargar"
   },
   "pt": {
     "androidDevices": "Celulares e tablets Android",
@@ -377,7 +395,10 @@ const messages = {
     "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)",
     "share": "Compartilhar este app",
     "shareCopied": "Link copiado.",
-    "shareFailed": "Copie este link:"
+    "shareFailed": "Copie este link:",
+    "errorNotice": "Ocorreu um problema inesperado. Você pode recarregar ou redefinir as configurações.",
+    "resetSettings": "Redefinir configurações",
+    "reloadPage": "Recarregar"
   },
   "fr": {
     "androidDevices": "Téléphones et tablettes Android",
@@ -431,7 +452,10 @@ const messages = {
     "moreAppsLabel": "Autres applis de TaiOne (ouvre un nouvel onglet)",
     "share": "Partager cette appli",
     "shareCopied": "Lien copié.",
-    "shareFailed": "Copiez ce lien :"
+    "shareFailed": "Copiez ce lien :",
+    "errorNotice": "Un problème est survenu. Vous pouvez recharger ou réinitialiser les réglages.",
+    "resetSettings": "Réinitialiser",
+    "reloadPage": "Recharger"
   },
   "de": {
     "androidDevices": "Android-Smartphones und -Tablets",
@@ -485,7 +509,10 @@ const messages = {
     "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
     "share": "Diese App teilen",
     "shareCopied": "Link kopiert.",
-    "shareFailed": "Link kopieren:"
+    "shareFailed": "Link kopieren:",
+    "errorNotice": "Ein unerwarteter Fehler ist aufgetreten. Du kannst neu laden oder die Einstellungen zurücksetzen.",
+    "resetSettings": "Zurücksetzen",
+    "reloadPage": "Neu laden"
   },
   "it": {
     "androidDevices": "Telefoni e tablet Android",
@@ -539,7 +566,10 @@ const messages = {
     "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)",
     "share": "Condividi questa app",
     "shareCopied": "Link copiato.",
-    "shareFailed": "Copia questo link:"
+    "shareFailed": "Copia questo link:",
+    "errorNotice": "Si è verificato un problema imprevisto. Puoi ricaricare o reimpostare le impostazioni.",
+    "resetSettings": "Reimposta",
+    "reloadPage": "Ricarica"
   },
   "ru": {
     "androidDevices": "Телефоны и планшеты Android",
@@ -593,7 +623,10 @@ const messages = {
     "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
     "share": "Поделиться приложением",
     "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Скопируйте ссылку:"
+    "shareFailed": "Скопируйте ссылку:",
+    "errorNotice": "Произошла непредвиденная ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "resetSettings": "Сбросить настройки",
+    "reloadPage": "Перезагрузить"
   },
   "tr": {
     "androidDevices": "Android telefonlar ve tabletler",
@@ -647,7 +680,10 @@ const messages = {
     "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)",
     "share": "Bu uygulamayı paylaş",
     "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bu bağlantıyı kopyalayın:"
+    "shareFailed": "Bu bağlantıyı kopyalayın:",
+    "errorNotice": "Beklenmedik bir sorun oluştu. Sayfayı yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
+    "resetSettings": "Ayarları sıfırla",
+    "reloadPage": "Yeniden yükle"
   },
   "ar": {
     "androidDevices": "هواتف Android وأجهزته اللوحية",
@@ -701,7 +737,10 @@ const messages = {
     "moreAppsLabel": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
     "share": "مشاركة هذا التطبيق",
     "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "انسخ هذا الرابط:"
+    "shareFailed": "انسخ هذا الرابط:",
+    "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "reloadPage": "إعادة التحميل"
   },
   "hi": {
     "androidDevices": "Android फ़ोन और टैबलेट",
@@ -755,7 +794,10 @@ const messages = {
     "moreAppsLabel": "TaiOne के अन्य ऐप (नए टैब में खुलता है)",
     "share": "यह ऐप साझा करें",
     "shareCopied": "लिंक कॉपी हो गया।",
-    "shareFailed": "यह लिंक कॉपी करें:"
+    "shareFailed": "यह लिंक कॉपी करें:",
+    "errorNotice": "कुछ अप्रत्याशित समस्या हुई। आप पेज पुनः लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
+    "resetSettings": "सेटिंग्स रीसेट करें",
+    "reloadPage": "पुनः लोड करें"
   },
   "bn": {
     "androidDevices": "Android ফোন ও ট্যাবলেট",
@@ -809,7 +851,10 @@ const messages = {
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাবে খুলবে)",
     "share": "এই অ্যাপটি শেয়ার করুন",
     "shareCopied": "লিংক কপি হয়েছে।",
-    "shareFailed": "এই লিংকটি কপি করুন:"
+    "shareFailed": "এই লিংকটি কপি করুন:",
+    "errorNotice": "একটি অপ্রত্যাশিত সমস্যা হয়েছে। আপনি রিলোড করতে বা সেটিংস রিসেট করতে পারেন।",
+    "resetSettings": "সেটিংস রিসেট করুন",
+    "reloadPage": "রিলোড করুন"
   },
   "id": {
     "androidDevices": "Ponsel dan tablet Android",
@@ -863,7 +908,10 @@ const messages = {
     "moreAppsLabel": "Aplikasi lain dari TaiOne (terbuka di tab baru)",
     "share": "Bagikan aplikasi ini",
     "shareCopied": "Tautan disalin.",
-    "shareFailed": "Salin tautan ini:"
+    "shareFailed": "Salin tautan ini:",
+    "errorNotice": "Terjadi masalah tak terduga. Anda dapat memuat ulang atau mengatur ulang setelan.",
+    "resetSettings": "Atur ulang setelan",
+    "reloadPage": "Muat ulang"
   },
   "vi": {
     "androidDevices": "Điện thoại và máy tính bảng Android",
@@ -917,7 +965,10 @@ const messages = {
     "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong tab mới)",
     "share": "Chia sẻ ứng dụng này",
     "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Sao chép liên kết này:"
+    "shareFailed": "Sao chép liên kết này:",
+    "errorNotice": "Đã xảy ra sự cố bất ngờ. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "resetSettings": "Đặt lại cài đặt",
+    "reloadPage": "Tải lại"
   },
   "th": {
     "androidDevices": "โทรศัพท์และแท็บเล็ต Android",
@@ -971,7 +1022,10 @@ const messages = {
     "moreAppsLabel": "แอปอื่นๆ จาก TaiOne (เปิดในแท็บใหม่)",
     "share": "แชร์แอปนี้",
     "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "คัดลอกลิงก์นี้:"
+    "shareFailed": "คัดลอกลิงก์นี้:",
+    "errorNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "reloadPage": "โหลดใหม่"
   }
 };
 

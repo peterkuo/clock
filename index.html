@@ -6,10 +6,15 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose from nine faces including a minimalist digital clock, red LED and Nixie tubes. Works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Clock – Analog and digital desk clock">
+  <meta property="og:description" content="A quiet desk clock for phones, tablets and desktops. Choose from nine faces including a minimalist digital clock, red LED and Nixie tubes. Works offline.">
   <title>Clock – Analog and digital desk clock</title>
   <meta name="apple-mobile-web-app-title" content="Clock">
   <meta name="application-name" content="Clock">
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/clock/">
+  <meta property="og:image" content="https://peterkuo.github.io/clock/icons/app-512.png">
   <link rel="canonical" href="https://peterkuo.github.io/clock/">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/clock/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/clock/?lang=en">
@@ -114,5 +119,13 @@
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
+  <div id="errorBanner" class="error-banner" role="alert" popover="manual" hidden>
+    <p id="errorMessage" data-text="errorNotice">Something went wrong.</p>
+    <div class="error-actions">
+      <button id="errorReset" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="errorReload" type="button" data-text="reloadPage">Reload</button>
+    </div>
+  </div>
 </body>
 </html>

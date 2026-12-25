@@ -8,6 +8,9 @@ const faces = el('faces');
 const options = el('options');
 const instructions = el('instructions');
 
+const SCHEMA_VERSION = '1';
+const PREF_KEYS = ['schemaVersion','language','face','seconds','format','awake','night'];
+
 function readPref(key) {
   try { return localStorage.getItem('webClock.' + key); } catch { return null; }
 }
@@ -17,7 +20,60 @@ function save(key,value) {
     else localStorage.setItem('webClock.' + key, value);
   } catch { /* Storage can be disabled for local files. */ }
 }
+function readJsonPref(key, fallback = null) {
+  const raw = readPref(key);
+  if (raw == null) return fallback;
+  try { return JSON.parse(raw); } catch { return fallback; }
+}
+function initStorage() {
+  const current = readPref('schemaVersion');
+  if (current !== SCHEMA_VERSION) save('schemaVersion', SCHEMA_VERSION);
+}
+function resetSettings() {
+  for (const key of PREF_KEYS) save(key, null);
+  location.replace(location.href);
+}
 
+let toastTimer, toastHideTimer;
+function showToast(text) {
+  const toast = el('toast');
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
+  toast.textContent = text;
+  toast.hidden = false;
+  if (typeof toast.showPopover === 'function') {
+    try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch { /* Fallback to fixed positioning. */ }
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    toastHideTimer = setTimeout(() => {
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+      toast.hidden = true;
+    }, 240);
+  }, 1800);
+}
+
+let errorShown = false;
+function showErrorBanner(detail) {
+  const text = typeof detail === 'string' ? detail : String(detail?.message || detail || '');
+  if (/ResizeObserver loop/i.test(text)) return;
+  if (errorShown) return;
+  errorShown = true;
+  const banner = el('errorBanner');
+  if (!banner) return;
+  banner.hidden = false;
+  if (typeof banner.showPopover === 'function') {
+    try { if (!banner.matches(':popover-open')) banner.showPopover(); } catch {}
+  }
+}
+window.addEventListener('error', e => showErrorBanner(e.error || e.message));
+window.addEventListener('unhandledrejection', e => showErrorBanner(e.reason));
+
+initStorage();
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || matchLanguage(readPref('language'));
 let t, active, live, timer;
 const requestedFace = new URLSearchParams(location.search).get('face');
@@ -26,7 +82,7 @@ const buttons = [];
 const prefs = {seconds:true, format:true, awake:false, night:false};
 for (const key of Object.keys(prefs)) {
   const pref = readPref(key);
-  if (pref !== null) prefs[key] = pref === 'true';
+  if (pref === 'true' || pref === 'false') prefs[key] = pref === 'true';
 }
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -90,7 +146,7 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['night','expand','help','settings','faces']) {
     el(id).setAttribute('aria-label',t[id]);
-    if (id !== 'faces') el(id).title = t[id];
+    if (id !== 'faces') el(id).title = id === 'help' ? t[id] + ' (?)' : t[id];
   }
   for (const node of document.querySelectorAll('.close')) node.setAttribute('aria-label',t.close);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
@@ -252,6 +308,17 @@ el('expand').onclick = () => {
 };
 document.addEventListener('fullscreenchange',()=>{ if (!document.fullscreenElement) focusMode(false); });
 document.addEventListener('keydown',e => {
+  const target = e.target;
+  const typing = target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+  if (e.key === '?' && !e.altKey && !e.ctrlKey && !e.metaKey && !typing) {
+    e.preventDefault();
+    if (instructions.open) instructions.close();
+    else {
+      if (options.open) options.close();
+      el('help').click();
+    }
+    return;
+  }
   if (options.open || instructions.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (e.key === 'Escape' && main.classList.contains('focus')) clock.click();
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -317,12 +384,14 @@ el('share').onclick = async () => {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      status.textContent = t.shareCopied;
+      showToast(t.shareCopied);
       return;
     } catch { /* Fall back to selectable URL below. */ }
   }
   status.textContent = t.shareFailed + ' ' + shareUrl;
 };
+el('errorReset').onclick = resetSettings;
+el('errorReload').onclick = () => location.replace(location.href);
 for (const dialog of [options,instructions]) {
   dialog.onclick = e => {
     if (e.target !== dialog) return;

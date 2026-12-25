@@ -6,6 +6,9 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#000000">
   <meta name="description" content="A quiet desk clock for phones, tablets and desktops. Choose from nine faces including a minimalist digital clock, red LED and Nixie tubes. Works offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Clock – Analog and digital desk clock">
+  <meta property="og:description" content="A quiet desk clock for phones, tablets and desktops. Choose from nine faces including a minimalist digital clock, red LED and Nixie tubes. Works offline.">
   <title>Clock – Analog and digital desk clock</title>
   <meta name="apple-mobile-web-app-title" content="Clock">
   <meta name="application-name" content="Clock">
@@ -21,11 +24,12 @@
 :root {
   font: 100%/1.5 system-ui, sans-serif;
   color-scheme:dark;
+  --wall:#000000; --bg:var(--wall); --panel:#2e2c29; --surface:var(--panel);
   --ink:#eee7dc; --soft:#bbb4a8; --accent:#f79a71; --line:#fff2;
-  --wall:#000000; --panel:#2e2c29;
+  --radius:12px; --tap-min:44px;
   --gap:clamp(12px, 3vmin, 36px);
   --thumb:clamp(36px, min(6.35vw, 7.4dvh), 74px);
-  color:var(--ink); background:var(--wall)
+  color:var(--ink); background:var(--bg)
 }
 * { box-sizing:border-box }
 body { margin:0; background:var(--wall) }
@@ -45,8 +49,9 @@ strong { font-size:clamp(17px,2.5vmin,23px); letter-spacing:-.045em; font-weight
 .author-credit { color:#9d968a }
 button,select,#offline {
   appearance:none; border:none; background:transparent; font:inherit; color:inherit;
-  min-width:44px; min-height:44px; border-radius:50%; padding:0;
-  display:grid; place-items:center; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent
+  min-width:var(--tap-min); min-height:var(--tap-min); border-radius:50%; padding:0;
+  display:grid; place-items:center; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  transition:background-color .15s ease, opacity .15s ease, transform .12s ease, filter .15s ease
 }
 svg { width:clamp(21px,2.7vmin,25px); stroke:currentColor; stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round }
 :root:not(.dark) #night svg+svg,.dark #night svg:first-child,[hidden] { display:none !important }
@@ -156,10 +161,10 @@ canvas { display:block; width:100%; height:100% }
   flex:1 0 0; max-width:calc(var(--thumb)*1.55); height:calc(var(--thumb) + 16px);
   scroll-snap-align:center; border-radius:12px
 }
-.sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative }
+.sample { width:var(--thumb); height:var(--thumb); display:grid; place-items:center; border-radius:50%; position:relative; transition:transform .16s ease }
 .sample.wide { border-radius:20%; width:calc(1.22 * var(--thumb)) }
 .sample.wide canvas { height:auto }
-.sample::before { content:""; position:absolute; inset:-5px; border:2px solid transparent; border-radius:inherit }
+.sample::before { content:""; position:absolute; inset:-5px; border:2px solid transparent; border-radius:inherit; transition:border-color .16s ease }
 .wide.sample::before { inset:8% -5px; border-radius:14% / 26% }
 .sample.minimal.wide { height:calc(.62 * var(--thumb)); border-radius:14% / 26% }
 .sample.minimal.wide .digits { padding:3% }
@@ -169,8 +174,8 @@ canvas { display:block; width:100%; height:100% }
 @media (max-width:700px) {
   :root { --thumb:clamp(25px,6.7vw,46px) }
   header { gap:0 } .version-meta { margin-inline-start:7px; font-size:11px }
-  #faces { padding-inline:0; gap:0; margin-inline:calc(7px - var(--gap)) }
-  #faces button { min-width:40px; max-width:none }
+  #faces { padding-inline:0; gap:0; margin-inline:calc(4px - var(--gap)) }
+  #faces button { min-width:var(--tap-min); max-width:none }
 }
 @media (max-width:373px) {
   :root { --thumb:36px }
@@ -188,7 +193,7 @@ canvas { display:block; width:100%; height:100% }
   strong { font-size:14px }
   .version-meta { margin:0 0 2dvh; text-align:center; white-space:normal; line-height:1.25 }
   #faces { touch-action:pan-y pinch-zoom; overflow:hidden auto; scroll-snap-type:y proximity; gap:0 }
-  #faces button { width:100%; max-width:none; min-width:0; min-height:36px; max-height:calc(var(--thumb) + 14px) }
+  #faces button { width:100%; max-width:none; min-width:0; min-height:var(--tap-min); max-height:calc(var(--thumb) + 14px) }
   :root { --thumb:min(7vw,clamp(26px,11.11dvh - 15px,50px)) }
 }
 main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-template-rows:1fr; padding-block:max(0px,var(--clear-top)) max(1.6vmin,env(safe-area-inset-bottom)) }
@@ -198,22 +203,24 @@ main.focus { grid-template-areas:"clock"; grid-template-columns:1fr; grid-templa
 
 dialog {
   width:min(92vw,27rem); max-height:86dvh; overflow:auto; border:1px solid var(--line);
-  color:var(--ink); border-radius:22px; background:var(--panel); padding:0 22px 22px;
-  box-shadow:0 16px 64px #23130033; overflow-wrap:anywhere
+  color:var(--ink); border-radius:22px; background:var(--surface); padding:0 22px 22px;
+  box-shadow:0 20px 64px #000b, inset 0 1px 0 #ffffff14; overflow-wrap:anywhere
 }
-dialog::backdrop { background:#211b1359; backdrop-filter:blur(5px) }
-form { position:sticky; top:0; z-index:1; background:var(--panel); padding-block:12px; justify-content:space-between }
+dialog::backdrop { background:#0009; backdrop-filter:blur(6px) }
+form { position:sticky; top:0; z-index:1; background:var(--surface); padding-block:12px; justify-content:space-between; border-bottom:1px solid var(--line); margin-bottom:.9rem }
+#options form { border-bottom:0; margin-bottom:0 }
 h2,h3,p { margin:0 }
-h2 { font-size:1.25rem }
+h2 { font-size:1.25rem; letter-spacing:-.01em }
 .close { font:26px/1 Arial,sans-serif; margin-inline-end:-10px }
-h3 { margin:1em 0 .25rem; font-size:1rem }
+h3 { margin:1.1em 0 .25rem; font-size:1rem }
 label { position:relative; min-height:58px; cursor:pointer; justify-content:space-between; gap:10px; border-top:1px solid var(--line) }
 .switch {
   flex:none; width:46px; height:28px; padding:3px; border-radius:24px;
-  display:flex; align-items:center; background:#86847e; pointer-events:none
+  display:flex; align-items:center; background:#86847e; pointer-events:none;
+  transition:background-color .16s ease
 }
 .switch::before {
-  content:""; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 3px #0003
+  content:""; width:22px; height:22px; border-radius:50%; background:white; box-shadow:0 1px 3px #0004
 }
 /* Keep the native checkbox interactive without using its intrinsic size to draw the switch. */
 input[role="switch"] {
@@ -222,20 +229,24 @@ input[role="switch"] {
 }
 input:checked + .switch { background:var(--accent); justify-content:flex-end }
 input:focus-visible + .switch { outline:3px solid var(--accent); outline-offset:2px }
-select,#offline,#update { background:var(--line); border-radius:12px; padding:8px 12px; text-align:center }
+select,#offline,#update { background:var(--line); border:1px solid var(--line); border-radius:var(--radius); padding:8px 12px; text-align:center }
 select { max-width:60%; appearance:auto }
 #warning { color:var(--accent); padding-bottom:12px }
 .share-bar { margin:0 0 1rem }
-#share { width:100%; background:var(--accent); color:#1a1410; font-weight:600; border-radius:12px; padding:10px 14px; min-height:44px; overflow-wrap:anywhere }
+#share { width:100%; background:var(--accent); color:#1a1410; font-weight:600; border-radius:var(--radius); padding:10px 14px; min-height:var(--tap-min); overflow-wrap:anywhere }
+#share:active { transform:scale(.985) }
+@media (hover:hover) { #share:hover { filter:brightness(1.06) } #update:hover:not(:disabled), #offline:hover, #pastVersions a:hover, #allVersions:hover { filter:brightness(1.12) } }
 #shareStatus:not(:empty) { display:block; margin-top:.45rem; font-size:.9rem; color:var(--soft); user-select:text; -webkit-user-select:text }
 .usage p + p { margin-top:.75rem }
 .usage strong { font-size:inherit; letter-spacing:normal; font-weight:700; color:var(--ink) }
 #update,#offline { width:100%; margin-top:1rem; overflow-wrap:anywhere }
+#offline small { font-size:.82rem; opacity:.78 }
 #update:disabled { opacity:.6 }
 #updateStatus:not(:empty), #offline + p, p[data-text="fixedVersion"] { display:block; margin-top:.5rem; font-size:.94rem }
 footer { border-top:1px solid var(--line); margin-top:1.5rem; padding-top:1rem; font-size:.92rem; color:var(--soft) }
 footer a,summary { display:block; margin-top:.6em; color:var(--accent); cursor:pointer }
-footer a { display:flex; align-items:center; min-height:44px; margin-top:.2em; overflow-wrap:anywhere }
+footer a { display:flex; align-items:center; min-height:var(--tap-min); margin-top:.2em; overflow-wrap:anywhere; font-weight:500 }
+@media (hover:hover) { footer a:hover { text-decoration:underline; text-underline-offset:3px } }
 pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
 /* Keep the release chooser inside Help. Allow long labels and large text. */
@@ -248,13 +259,40 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
 #pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
 #pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
 #pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
+#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); border:1px solid var(--line); text-decoration:none; padding:8px 12px; border-radius:var(--radius); min-width:48px; min-height:var(--tap-min); text-align:center; touch-action:manipulation }
 #pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
 #pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
 #allVersions { width:100%; margin-top:4px; cursor:pointer }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+
+/* Non-shifting floating toast and defensive error escape hatch. */
+.toast {
+  position:fixed; inset:auto auto max(20px,env(safe-area-inset-bottom)) 50%;
+  margin:0; padding:10px 18px; border-radius:999px;
+  max-width:min(90vw,24rem); text-align:center; font-size:.92rem; font-weight:500;
+  color:var(--ink); background:#1d1b18; border:1px solid var(--accent);
+  box-shadow:0 10px 30px #000b;
+  pointer-events:none; opacity:0; transform:translate(-50%,8px);
+  transition:opacity .2s ease, transform .2s ease
+}
+.toast.show { opacity:1; transform:translate(-50%,0) }
+.error-banner {
+  position:fixed; inset:auto 16px max(16px,env(safe-area-inset-bottom)) 16px;
+  margin:0 auto; max-width:min(92vw,28rem); padding:14px 16px;
+  border-radius:16px; background:#231c18; border:1px solid var(--accent);
+  color:var(--ink); box-shadow:0 16px 48px #000d; font-size:.94rem
+}
+.error-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; justify-content:flex-end }
+.error-actions button {
+  border-radius:var(--radius); padding:8px 14px; font-weight:600;
+  background:var(--line); border:1px solid var(--line); color:var(--ink)
+}
+#errorReload { background:var(--accent); border-color:var(--accent); color:#1a1410 }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important }
+}
 </style>
 </head>
 <body>
@@ -327,8 +365,16 @@ SOFTWARE.</pre></details>
       <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
     </footer>
   </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden></div>
+  <div id="errorBanner" class="error-banner" role="alert" popover="manual" hidden>
+    <p id="errorMessage" data-text="errorNotice">Something went wrong.</p>
+    <div class="error-actions">
+      <button id="errorReset" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="errorReload" type="button" data-text="reloadPage">Reload</button>
+    </div>
+  </div>
 <script>
-const RELEASE = 'v019';
+const RELEASE = 'v020';
 </script>
 <script>
 'use strict';
@@ -386,7 +432,10 @@ const messages = {
     "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
     "share": "Share this app",
     "shareCopied": "Link copied.",
-    "shareFailed": "Copy this link:"
+    "shareFailed": "Copy this link:",
+    "errorNotice": "Something went wrong. You can reload or reset saved settings.",
+    "resetSettings": "Reset settings",
+    "reloadPage": "Reload"
   },
   "zh-TW": {
     "androidDevices": "Android 手機和平板",
@@ -440,7 +489,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
     "share": "分享這個工具",
     "shareCopied": "已複製網址。",
-    "shareFailed": "請複製網址："
+    "shareFailed": "請複製網址：",
+    "errorNotice": "發生未預期的問題，您可以重新載入或重設設定。",
+    "resetSettings": "重設設定",
+    "reloadPage": "重新載入"
   },
   "zh-CN": {
     "androidDevices": "Android 手机和平板",
@@ -494,7 +546,10 @@ const messages = {
     "moreAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）",
     "share": "分享此工具",
     "shareCopied": "已复制链接。",
-    "shareFailed": "请复制链接："
+    "shareFailed": "请复制链接：",
+    "errorNotice": "发生意外问题，您可以重新加载或重置设置。",
+    "resetSettings": "重置设置",
+    "reloadPage": "重新加载"
   },
   "ja": {
     "androidDevices": "Android スマートフォンとタブレット",
@@ -548,7 +603,10 @@ const messages = {
     "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）",
     "share": "このアプリを共有",
     "shareCopied": "リンクをコピーしました。",
-    "shareFailed": "リンクをコピーしてください："
+    "shareFailed": "リンクをコピーしてください：",
+    "errorNotice": "予期しない問題が発生しました。再読み込みするか設定をリセットできます。",
+    "resetSettings": "設定をリセット",
+    "reloadPage": "再読み込み"
   },
   "ko": {
     "androidDevices": "Android 스마트폰 및 태블릿",
@@ -602,7 +660,10 @@ const messages = {
     "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭에서 열림)",
     "share": "이 앱 공유",
     "shareCopied": "링크를 복사했습니다.",
-    "shareFailed": "링크를 복사하세요:"
+    "shareFailed": "링크를 복사하세요:",
+    "errorNotice": "예기치 않은 문제가 발생했습니다. 새로고침하거나 설정을 초기화할 수 있습니다.",
+    "resetSettings": "설정 초기화",
+    "reloadPage": "새로고침"
   },
   "es": {
     "androidDevices": "Teléfonos y tabletas Android",
@@ -656,7 +717,10 @@ const messages = {
     "moreAppsLabel": "Más apps de TaiOne (se abre en una pestaña nueva)",
     "share": "Compartir esta app",
     "shareCopied": "Enlace copiado.",
-    "shareFailed": "Copia este enlace:"
+    "shareFailed": "Copia este enlace:",
+    "errorNotice": "Ocurrió un problema inesperado. Puedes recargar o restablecer los ajustes.",
+    "resetSettings": "Restablecer ajustes",
+    "reloadPage": "Recargar"
   },
   "pt": {
     "androidDevices": "Celulares e tablets Android",
@@ -710,7 +774,10 @@ const messages = {
     "moreAppsLabel": "Mais apps de TaiOne (abre em uma nova aba)",
     "share": "Compartilhar este app",
     "shareCopied": "Link copiado.",
-    "shareFailed": "Copie este link:"
+    "shareFailed": "Copie este link:",
+    "errorNotice": "Ocorreu um problema inesperado. Você pode recarregar ou redefinir as configurações.",
+    "resetSettings": "Redefinir configurações",
+    "reloadPage": "Recarregar"
   },
   "fr": {
     "androidDevices": "Téléphones et tablettes Android",
@@ -764,7 +831,10 @@ const messages = {
     "moreAppsLabel": "Autres applis de TaiOne (ouvre un nouvel onglet)",
     "share": "Partager cette appli",
     "shareCopied": "Lien copié.",
-    "shareFailed": "Copiez ce lien :"
+    "shareFailed": "Copiez ce lien :",
+    "errorNotice": "Un problème est survenu. Vous pouvez recharger ou réinitialiser les réglages.",
+    "resetSettings": "Réinitialiser",
+    "reloadPage": "Recharger"
   },
   "de": {
     "androidDevices": "Android-Smartphones und -Tablets",
@@ -818,7 +888,10 @@ const messages = {
     "moreAppsLabel": "Weitere Apps von TaiOne (öffnet in neuem Tab)",
     "share": "Diese App teilen",
     "shareCopied": "Link kopiert.",
-    "shareFailed": "Link kopieren:"
+    "shareFailed": "Link kopieren:",
+    "errorNotice": "Ein unerwarteter Fehler ist aufgetreten. Du kannst neu laden oder die Einstellungen zurücksetzen.",
+    "resetSettings": "Zurücksetzen",
+    "reloadPage": "Neu laden"
   },
   "it": {
     "androidDevices": "Telefoni e tablet Android",
@@ -872,7 +945,10 @@ const messages = {
     "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)",
     "share": "Condividi questa app",
     "shareCopied": "Link copiato.",
-    "shareFailed": "Copia questo link:"
+    "shareFailed": "Copia questo link:",
+    "errorNotice": "Si è verificato un problema imprevisto. Puoi ricaricare o reimpostare le impostazioni.",
+    "resetSettings": "Reimposta",
+    "reloadPage": "Ricarica"
   },
   "ru": {
     "androidDevices": "Телефоны и планшеты Android",
@@ -926,7 +1002,10 @@ const messages = {
     "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)",
     "share": "Поделиться приложением",
     "shareCopied": "Ссылка скопирована.",
-    "shareFailed": "Скопируйте ссылку:"
+    "shareFailed": "Скопируйте ссылку:",
+    "errorNotice": "Произошла непредвиденная ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "resetSettings": "Сбросить настройки",
+    "reloadPage": "Перезагрузить"
   },
   "tr": {
     "androidDevices": "Android telefonlar ve tabletler",
@@ -980,7 +1059,10 @@ const messages = {
     "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekmede açılır)",
     "share": "Bu uygulamayı paylaş",
     "shareCopied": "Bağlantı kopyalandı.",
-    "shareFailed": "Bu bağlantıyı kopyalayın:"
+    "shareFailed": "Bu bağlantıyı kopyalayın:",
+    "errorNotice": "Beklenmedik bir sorun oluştu. Sayfayı yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
+    "resetSettings": "Ayarları sıfırla",
+    "reloadPage": "Yeniden yükle"
   },
   "ar": {
     "androidDevices": "هواتف Android وأجهزته اللوحية",
@@ -1034,7 +1116,10 @@ const messages = {
     "moreAppsLabel": "تطبيقات أخرى من TaiOne (يفتح في علامة تبويب جديدة)",
     "share": "مشاركة هذا التطبيق",
     "shareCopied": "تم نسخ الرابط.",
-    "shareFailed": "انسخ هذا الرابط:"
+    "shareFailed": "انسخ هذا الرابط:",
+    "errorNotice": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات.",
+    "resetSettings": "إعادة ضبط الإعدادات",
+    "reloadPage": "إعادة التحميل"
   },
   "hi": {
     "androidDevices": "Android फ़ोन और टैबलेट",
@@ -1088,7 +1173,10 @@ const messages = {
     "moreAppsLabel": "TaiOne के अन्य ऐप (नए टैब में खुलता है)",
     "share": "यह ऐप साझा करें",
     "shareCopied": "लिंक कॉपी हो गया।",
-    "shareFailed": "यह लिंक कॉपी करें:"
+    "shareFailed": "यह लिंक कॉपी करें:",
+    "errorNotice": "कुछ अप्रत्याशित समस्या हुई। आप पेज पुनः लोड कर सकते हैं या सेटिंग्स रीसेट कर सकते हैं।",
+    "resetSettings": "सेटिंग्स रीसेट करें",
+    "reloadPage": "पुनः लोड करें"
   },
   "bn": {
     "androidDevices": "Android ফোন ও ট্যাবলেট",
@@ -1142,7 +1230,10 @@ const messages = {
     "moreAppsLabel": "TaiOne-এর আরও অ্যাপ (নতুন ট্যাবে খুলবে)",
     "share": "এই অ্যাপটি শেয়ার করুন",
     "shareCopied": "লিংক কপি হয়েছে।",
-    "shareFailed": "এই লিংকটি কপি করুন:"
+    "shareFailed": "এই লিংকটি কপি করুন:",
+    "errorNotice": "একটি অপ্রত্যাশিত সমস্যা হয়েছে। আপনি রিলোড করতে বা সেটিংস রিসেট করতে পারেন।",
+    "resetSettings": "সেটিংস রিসেট করুন",
+    "reloadPage": "রিলোড করুন"
   },
   "id": {
     "androidDevices": "Ponsel dan tablet Android",
@@ -1196,7 +1287,10 @@ const messages = {
     "moreAppsLabel": "Aplikasi lain dari TaiOne (terbuka di tab baru)",
     "share": "Bagikan aplikasi ini",
     "shareCopied": "Tautan disalin.",
-    "shareFailed": "Salin tautan ini:"
+    "shareFailed": "Salin tautan ini:",
+    "errorNotice": "Terjadi masalah tak terduga. Anda dapat memuat ulang atau mengatur ulang setelan.",
+    "resetSettings": "Atur ulang setelan",
+    "reloadPage": "Muat ulang"
   },
   "vi": {
     "androidDevices": "Điện thoại và máy tính bảng Android",
@@ -1250,7 +1344,10 @@ const messages = {
     "moreAppsLabel": "Ứng dụng khác của TaiOne (mở trong tab mới)",
     "share": "Chia sẻ ứng dụng này",
     "shareCopied": "Đã sao chép liên kết.",
-    "shareFailed": "Sao chép liên kết này:"
+    "shareFailed": "Sao chép liên kết này:",
+    "errorNotice": "Đã xảy ra sự cố bất ngờ. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "resetSettings": "Đặt lại cài đặt",
+    "reloadPage": "Tải lại"
   },
   "th": {
     "androidDevices": "โทรศัพท์และแท็บเล็ต Android",
@@ -1304,7 +1401,10 @@ const messages = {
     "moreAppsLabel": "แอปอื่นๆ จาก TaiOne (เปิดในแท็บใหม่)",
     "share": "แชร์แอปนี้",
     "shareCopied": "คัดลอกลิงก์แล้ว",
-    "shareFailed": "คัดลอกลิงก์นี้:"
+    "shareFailed": "คัดลอกลิงก์นี้:",
+    "errorNotice": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดใหม่หรือรีเซ็ตการตั้งค่าได้",
+    "resetSettings": "รีเซ็ตการตั้งค่า",
+    "reloadPage": "โหลดใหม่"
   }
 };
 
@@ -2086,6 +2186,9 @@ const faces = el('faces');
 const options = el('options');
 const instructions = el('instructions');
 
+const SCHEMA_VERSION = '1';
+const PREF_KEYS = ['schemaVersion','language','face','seconds','format','awake','night'];
+
 function readPref(key) {
   try { return localStorage.getItem('webClock.' + key); } catch { return null; }
 }
@@ -2095,7 +2198,60 @@ function save(key,value) {
     else localStorage.setItem('webClock.' + key, value);
   } catch { /* Storage can be disabled for local files. */ }
 }
+function readJsonPref(key, fallback = null) {
+  const raw = readPref(key);
+  if (raw == null) return fallback;
+  try { return JSON.parse(raw); } catch { return fallback; }
+}
+function initStorage() {
+  const current = readPref('schemaVersion');
+  if (current !== SCHEMA_VERSION) save('schemaVersion', SCHEMA_VERSION);
+}
+function resetSettings() {
+  for (const key of PREF_KEYS) save(key, null);
+  location.replace(location.href);
+}
 
+let toastTimer, toastHideTimer;
+function showToast(text) {
+  const toast = el('toast');
+  if (!toast) return;
+  clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
+  toast.textContent = text;
+  toast.hidden = false;
+  if (typeof toast.showPopover === 'function') {
+    try { if (!toast.matches(':popover-open')) toast.showPopover(); } catch { /* Fallback to fixed positioning. */ }
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    toastHideTimer = setTimeout(() => {
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+      toast.hidden = true;
+    }, 240);
+  }, 1800);
+}
+
+let errorShown = false;
+function showErrorBanner(detail) {
+  const text = typeof detail === 'string' ? detail : String(detail?.message || detail || '');
+  if (/ResizeObserver loop/i.test(text)) return;
+  if (errorShown) return;
+  errorShown = true;
+  const banner = el('errorBanner');
+  if (!banner) return;
+  banner.hidden = false;
+  if (typeof banner.showPopover === 'function') {
+    try { if (!banner.matches(':popover-open')) banner.showPopover(); } catch {}
+  }
+}
+window.addEventListener('error', e => showErrorBanner(e.error || e.message));
+window.addEventListener('unhandledrejection', e => showErrorBanner(e.reason));
+
+initStorage();
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || matchLanguage(readPref('language'));
 let t, active, live, timer;
 const requestedFace = new URLSearchParams(location.search).get('face');
@@ -2104,7 +2260,7 @@ const buttons = [];
 const prefs = {seconds:true, format:true, awake:false, night:false};
 for (const key of Object.keys(prefs)) {
   const pref = readPref(key);
-  if (pref !== null) prefs[key] = pref === 'true';
+  if (pref === 'true' || pref === 'false') prefs[key] = pref === 'true';
 }
 el('version').textContent = RELEASE;
 language.add(new Option('', 'auto'));
@@ -2168,7 +2324,7 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['night','expand','help','settings','faces']) {
     el(id).setAttribute('aria-label',t[id]);
-    if (id !== 'faces') el(id).title = t[id];
+    if (id !== 'faces') el(id).title = id === 'help' ? t[id] + ' (?)' : t[id];
   }
   for (const node of document.querySelectorAll('.close')) node.setAttribute('aria-label',t.close);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
@@ -2330,6 +2486,17 @@ el('expand').onclick = () => {
 };
 document.addEventListener('fullscreenchange',()=>{ if (!document.fullscreenElement) focusMode(false); });
 document.addEventListener('keydown',e => {
+  const target = e.target;
+  const typing = target && (target.tagName === 'INPUT' || target.tagName === 'SELECT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+  if (e.key === '?' && !e.altKey && !e.ctrlKey && !e.metaKey && !typing) {
+    e.preventDefault();
+    if (instructions.open) instructions.close();
+    else {
+      if (options.open) options.close();
+      el('help').click();
+    }
+    return;
+  }
   if (options.open || instructions.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
   if (e.key === 'Escape' && main.classList.contains('focus')) clock.click();
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -2395,12 +2562,14 @@ el('share').onclick = async () => {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(shareUrl);
-      status.textContent = t.shareCopied;
+      showToast(t.shareCopied);
       return;
     } catch { /* Fall back to selectable URL below. */ }
   }
   status.textContent = t.shareFailed + ' ' + shareUrl;
 };
+el('errorReset').onclick = resetSettings;
+el('errorReload').onclick = () => location.replace(location.href);
 for (const dialog of [options,instructions]) {
   dialog.onclick = e => {
     if (e.target !== dialog) return;
