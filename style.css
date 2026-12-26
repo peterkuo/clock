@@ -58,7 +58,7 @@ svg.digits {
   font-optical-sizing:auto
 }
 .digits .colon { stroke:currentColor; stroke-width:13; stroke-linecap:round }
-.digits .period { font-size:11px; letter-spacing:.7px }
+.digits .period { font-size:13px; letter-spacing:.8px }
 .sample.minimal { background:#000; border-radius:22% }
 .sample.minimal .digits { width:100%; height:100%; padding:7% }
 
@@ -134,7 +134,12 @@ svg.digits {
 .turn.flat .falling { box-shadow:none }
 canvas { display:block; width:100%; height:100% }
 #clock canvas { position:absolute; inset:0 }
-.dark #clock { filter:brightness(.63) }
+header, #faces { transition:opacity .2s ease }
+.dark #clock { filter:brightness(.52) contrast(1.06) }
+.dark #clock.light-face { filter:brightness(.48) sepia(.16) contrast(1.05) }
+.dark header, .dark #faces { opacity:.35 }
+.dark header:focus-within, .dark #faces:focus-within { opacity:.85 }
+@media (hover:hover) { .dark header:hover, .dark #faces:hover { opacity:.85 } }
 #faces {
   grid-area:picker; display:flex; min-width:0; min-height:0; justify-content:safe center;
   gap:clamp(2px,1.4vw,22px); padding:6px; overflow:auto hidden; scrollbar-width:none;
@@ -198,6 +203,8 @@ h2 { font-size:1.25rem; letter-spacing:-.01em }
 .close { font:26px/1 Arial,sans-serif; margin-inline-end:-10px }
 h3 { margin:1.1em 0 .25rem; font-size:1rem }
 label { position:relative; min-height:58px; cursor:pointer; justify-content:space-between; gap:10px; border-top:1px solid var(--line) }
+label.disabled { opacity:.48; cursor:not-allowed }
+label.disabled input[role="switch"] { cursor:not-allowed }
 .switch {
   flex:none; width:46px; height:28px; padding:3px; border-radius:24px;
   display:flex; align-items:center; background:#86847e; pointer-events:none;

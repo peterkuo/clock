@@ -81,7 +81,7 @@ async function runBrowserSmoke() {
       await page.goto(url, { waitUntil: 'networkidle' });
       const layout = await page.evaluate(() => {
         const overflow = document.documentElement.scrollWidth > window.innerWidth + 1;
-        const buttons = [...document.querySelectorAll('header button')].map(b => {
+        const buttons = [...document.querySelectorAll('header button:not([hidden])')].map(b => {
           const r = b.getBoundingClientRect();
           return { id: b.id, w: Math.round(r.width), h: Math.round(r.height) };
         });
@@ -132,27 +132,33 @@ async function runBrowserSmoke() {
     await p2.reload({ waitUntil: 'networkidle' });
     const persisted = await p2.evaluate(() => ({
       face: localStorage.getItem('webClock.face'),
-      night: document.documentElement.classList.contains('dark')
+      night: document.documentElement.classList.contains('dark'),
+      headerOpacity: parseFloat(getComputedStyle(document.querySelector('header')).opacity),
+      facesOpacity: parseFloat(getComputedStyle(document.getElementById('faces')).opacity)
     }));
     if (persisted.face !== 'led' || !persisted.night) failures.push(`[persist] state not restored: ${JSON.stringify(persisted)}`);
+    if (persisted.headerOpacity > 0.5 || persisted.facesOpacity > 0.5) failures.push(`[persist] night mode did not dim header/faces: ${JSON.stringify(persisted)}`);
 
-    // '?' shortcut opens Help; Share clipboard fallback shows non-shifting toast that auto-fades (~1.8s).
+    // '?' shortcut opens Help; Share clipboard fallback copies ?face=led and shows non-shifting toast that auto-fades (~1.8s).
     await p2.keyboard.press('Shift+/');
     const helpOpen = await p2.evaluate(() => document.getElementById('instructions')?.open);
     if (!helpOpen) failures.push('[flow] ? shortcut did not open Help');
     const beforeY = await p2.evaluate(() => document.getElementById('usage')?.getBoundingClientRect().top);
     await p2.evaluate(() => {
+      window.__copiedUrl = '';
       Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
-      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} }, configurable: true });
+      Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.__copiedUrl = text; } }, configurable: true });
     });
     await p2.locator('#share').click();
     const toastCheck = await p2.evaluate(() => ({
       usageTop: document.getElementById('usage')?.getBoundingClientRect().top,
       toastText: document.getElementById('toast')?.textContent || '',
-      toastShow: document.getElementById('toast')?.classList.contains('show')
+      toastShow: document.getElementById('toast')?.classList.contains('show'),
+      copiedUrl: window.__copiedUrl || ''
     }));
     if (Math.abs(toastCheck.usageTop - beforeY) > 0.5) failures.push(`[flow] share toast shifted layout: ${beforeY} -> ${toastCheck.usageTop}`);
     if (!toastCheck.toastShow || !toastCheck.toastText) failures.push('[flow] share toast did not appear');
+    if (toastCheck.copiedUrl !== 'https://peterkuo.github.io/clock/?face=led') failures.push(`[flow] share URL expected ?face=led, got: ${toastCheck.copiedUrl}`);
     await p2.waitForTimeout(2150);
     const toastHidden = await p2.evaluate(() => !document.getElementById('toast')?.classList.contains('show'));
     if (!toastHidden) failures.push('[flow] share toast did not auto-fade');

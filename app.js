@@ -10,6 +10,7 @@ const instructions = el('instructions');
 
 const SCHEMA_VERSION = '1';
 const PREF_KEYS = ['schemaVersion','language','face','seconds','format','awake','night'];
+const lightFace = name => ['oak','station','sunburst','lcd'].includes(name);
 
 function readPref(key) {
   try { return localStorage.getItem('webClock.' + key); } catch { return null; }
@@ -217,8 +218,12 @@ function selectFace(index,remember=true) {
   minimal.svg.toggleAttribute('hidden',!plain);
   el('dial').hidden = plain;
   el('hands').hidden = plain || active==='flip';
-  el('seconds').closest('label').hidden = plain;
+  const secondsInput = el('seconds');
+  secondsInput.disabled = plain;
+  secondsInput.checked = plain ? false : prefs.seconds;
+  secondsInput.closest('label').classList.toggle('disabled', plain);
   clock.classList.toggle('minimal',plain);
+  clock.classList.toggle('light-face',lightFace(active));
   const wide = wideFace(active);
   clock.classList.toggle('wide',wide);
   buttons.forEach((button,i) => button.setAttribute('aria-pressed',styles[i] === active));
@@ -306,6 +311,7 @@ el('expand').onclick = () => {
   focusMode(true);
   if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(()=>{});
 };
+if (!document.fullscreenEnabled) el('expand').hidden = true;
 document.addEventListener('fullscreenchange',()=>{ if (!document.fullscreenElement) focusMode(false); });
 document.addEventListener('keydown',e => {
   const target = e.target;
@@ -319,19 +325,34 @@ document.addEventListener('keydown',e => {
     }
     return;
   }
-  if (options.open || instructions.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (options.open || instructions.open || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || typing) return;
   if (e.key === 'Escape' && main.classList.contains('focus')) clock.click();
-  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+  if (e.key === 'n') {
+    e.preventDefault();
+    el('night').click();
+  } else if (e.key === 'f') {
+    e.preventDefault();
+    if (!main.classList.contains('focus') && document.fullscreenEnabled) el('expand').click();
+    else clock.click();
+  } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     e.preventDefault();
     switchBy(e.key==='ArrowLeft' ? -1 : 1);
   }
 });
 
-let lock, requesting = false;
+let lock, requesting = false, wakeWarned = false;
 const wantsLock = () => prefs.awake && !document.hidden;
+function notifyWakeFailed() {
+  el('warning').hidden = false;
+  if (!wakeWarned) {
+    wakeWarned = true;
+    showToast(t.warning);
+  }
+}
 async function keepAwake() {
   el('warning').hidden = true;
   if (!wantsLock()) {
+    wakeWarned = false;
     if (lock) await lock.release().catch(()=>{});
     return;
   }
@@ -339,12 +360,13 @@ async function keepAwake() {
   requesting = true;
   try {
     lock = await navigator.wakeLock.request('screen');
+    wakeWarned = false;
     lock.addEventListener('release',()=>{
       lock = null;
-      if (wantsLock()) el('warning').hidden = false;
+      if (wantsLock()) notifyWakeFailed();
     });
     if (!wantsLock()) await lock.release();
-  } catch { el('warning').hidden = !wantsLock(); }
+  } catch { if (wantsLock()) notifyWakeFailed(); }
   finally { requesting = false; }
 }
 
@@ -362,14 +384,16 @@ for (const key of ['seconds','format','awake']) {
   el(key).onchange = () => {
     prefs[key] = el(key).checked;
     save(key,prefs[key]);
-    if (key==='awake') keepAwake();
+    if (key==='awake') { wakeWarned = false; keepAwake(); }
     resize();
   };
 }
 el('settings').onclick = () => options.showModal();
 el('help').onclick = () => { el('shareStatus').textContent = ''; instructions.showModal(); };
 el('share').onclick = async () => {
-  const shareUrl = 'https://peterkuo.github.io/clock/';
+  const shareUrl = active && active !== 'minimal'
+    ? 'https://peterkuo.github.io/clock/?face=' + encodeURIComponent(active)
+    : 'https://peterkuo.github.io/clock/';
   const title = homeNames[document.documentElement.lang] || 'Clock';
   const status = el('shareStatus');
   status.textContent = '';

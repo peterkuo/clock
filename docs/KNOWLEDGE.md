@@ -58,4 +58,4 @@
 
 > 日常討論拍板、解坑、換題、收尾或點名記錄時自動追加於此；滿 10 則、超過 180 行、滿 30 天或里程碑完成時壓縮上移並清空。
 
-（已於 2026-12-25 壓縮收齊至 v020）
+- `2026-12-26`｜v021 REVIEW.md Top 3 修繕｜夜間模式連同 `header` 與 `#faces` 一併調暗（hover/focus 恢復）並為亮底鐘面加微暖濾鏡；`#share` 非 `minimal` 時改帶 `?face=<active>`；不支援全螢幕時自動隱藏 `#expand`；Wake Lock 失效改以 Top Layer `showToast` 即時提醒一次；`minimal` 下 `#seconds` 改為 disabled 而非隱藏；補 `N`/`F` 快捷鍵。

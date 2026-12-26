@@ -662,3 +662,14 @@ test('R2 baseline: design tokens, reduced-motion, Open Graph, defensive storage,
     for (const key of ['errorNotice','resetSettings','reloadPage']) assert.ok(t[key]?.trim(), lang+' '+key);
   }
 });
+
+test('v021 review fixes: full night dimming, face-aware share URL, fullscreen guard, wake lock toast and disabled minimal seconds', () => {
+  const css = read('style.css'), app = read('app.js');
+  assert.match(css, /\.dark header,\s*\.dark #faces\s*\{[^}]*opacity:\s*\.35/);
+  assert.match(css, /\.dark #clock\.light-face\s*\{[^}]*sepia\(/);
+  assert.match(css, /label\.disabled\s*\{[^}]*cursor:not-allowed/);
+  assert.match(app, /\?face='\s*\+\s*encodeURIComponent\(active\)/);
+  assert.match(app, /if\s*\(!document\.fullscreenEnabled\)\s*el\('expand'\)\.hidden\s*=\s*true/);
+  assert.match(app, /showToast\(t\.warning\)/);
+  assert.match(app, /secondsInput\.disabled\s*=\s*plain/);
+});

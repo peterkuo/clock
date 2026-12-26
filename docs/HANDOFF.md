@@ -1,5 +1,18 @@
 # webClock 接手紀錄
 
+## v021 · 評審團 REVIEW.md Top 3 與關鍵 Bug 修繕（2026-12-26）
+
+- 基準與進度：自 `v020` 升級至 `v021`，依 `docs/REVIEW.md`（原評分 82）完成 Top 3 高槓桿修繕並重建 `offline.html`。
+- 已完成修繕：
+  1. **分享帶出當前鐘面（`app.js` `#share`）**：非預設 `minimal` 款式時分享 `https://peterkuo.github.io/clock/?face=<active>`，善用既有 `remember=false` 單次試看機制，不覆蓋對方本機偏好。
+  2. **夜間模式全域調暗與白底鐘面色溫（`style.css` / `app.js`）**：`.dark` 模式下同步壓暗 `header` 與 `#faces`（`opacity: .35`，hover / `:focus-within` 回升至 `.85`），並將 `.dark #clock` 調為 `brightness(.52) contrast(1.06)`、高亮度白底鐘面（`oak`、`station`、`sunburst`、`lcd`）另套溫暖調暗 `brightness(.48) sepia(.16) contrast(1.05)`；同時微調 `minimal` `AM/PM` 字級至 `13px` 提升夜間可讀性。
+  3. **主頁與狀態回饋收斂（`app.js` / `style.css`）**：若 `!document.fullscreenEnabled` 自動隱藏與點鐘面重複的 `#expand` 按鈕以釋放手機橫放頂欄空間；Wake Lock 遭系統拒絕或意外釋放時，除 `#options` 內 `#warning` 外同步以 `popover="manual"` 的 `showToast(t.warning)` 即時輕提醒一次；`minimal` 下的 `#seconds` 改為禁用呈現（`disabled` + `.disabled` 樣式）而非蒸發消失；並補齊桌面單鍵快捷鍵 `N`（夜間模式）與 `F`（全螢幕／專注）。
+- 驗證結果：
+  - `node tools/offline.mjs` 重建 `offline.html` 通過。
+  - `node --test tools/verify.mjs`：**34/34 通過**（新增 `v021` 靜態契約測試）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs clock`：**PASS（0 error, 0 warn）**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs clock`：**PASS（5/5 gates）**。
+
 ## v020 · R2 規範升級、UI 打磨、CI 與封存 v019（2026-12-25）
 
 - 基準與進度：自 `origin/main` `96a59d2`（`v019`）升級至 `v020`，並以 `node tools/history.mjs 96a59d232cf20b53c6c763050e2dee844a68e70f` 封存上一版 `history/v019.html` 與更新 `history/index.json`（保留 `v001–v019` 完整隔離歷史）。
