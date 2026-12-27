@@ -106,8 +106,8 @@ async function runBrowserSmoke() {
     const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     await context.addInitScript(() => {
       try {
-        localStorage.setItem('webClock.face', 'corrupted-face');
-        localStorage.setItem('webClock.seconds', '{bad-json');
+        localStorage.setItem('clock.face', 'corrupted-face');
+        localStorage.setItem('clock.seconds', '{bad-json');
       } catch {}
     });
     const page = await context.newPage();
@@ -116,7 +116,7 @@ async function runBrowserSmoke() {
     await page.goto(url, { waitUntil: 'networkidle' });
     const recovered = await page.evaluate(() => ({
       face: document.getElementById('clock')?.classList.contains('minimal'),
-      schema: localStorage.getItem('webClock.schemaVersion')
+      schema: localStorage.getItem('clock.schemaVersion')
     }));
     if (!recovered.face || recovered.schema !== '1') failures.push(`[flow] storage recovery failed: ${JSON.stringify(recovered)}`);
     await context.close();
@@ -131,7 +131,7 @@ async function runBrowserSmoke() {
     await p2.locator('#night').click();
     await p2.reload({ waitUntil: 'networkidle' });
     const persisted = await p2.evaluate(() => ({
-      face: localStorage.getItem('webClock.face'),
+      face: localStorage.getItem('clock.face'),
       night: document.documentElement.classList.contains('dark'),
       headerOpacity: parseFloat(getComputedStyle(document.querySelector('header')).opacity),
       facesOpacity: parseFloat(getComputedStyle(document.getElementById('faces')).opacity)

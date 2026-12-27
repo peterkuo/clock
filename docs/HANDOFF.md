@@ -1,5 +1,9 @@
 # webClock 接手紀錄
 
+## v022 · R114 儲存鍵遷移（基準 v021 `70d9643`）
+
+- **本輪重點（`v022`）**：`app.js` 儲存鍵前綴由 `webClock.*` 遷至 `clock.*`（同步更新 `tools/smoke.mjs` 斷言）；升版 `v022` 並重建 `offline.html`；`stability-lint` 達 0 error。`history/v*.html` 與 `tools/history.mjs` 既有封存前綴保留以通過 `tools/verify.mjs`。
+
 ## v021 · 評審團 REVIEW.md Top 3 與關鍵 Bug 修繕（2026-12-26）
 
 - 基準與進度：自 `v020` 升級至 `v021`，依 `docs/REVIEW.md`（原評分 82）完成 Top 3 高槓桿修繕並重建 `offline.html`。

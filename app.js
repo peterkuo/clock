@@ -13,12 +13,12 @@ const PREF_KEYS = ['schemaVersion','language','face','seconds','format','awake',
 const lightFace = name => ['oak','station','sunburst','lcd'].includes(name);
 
 function readPref(key) {
-  try { return localStorage.getItem('webClock.' + key); } catch { return null; }
+  try { return localStorage.getItem('clock.' + key); } catch { return null; }
 }
 function save(key,value) {
   try {
-    if (value == null) localStorage.removeItem('webClock.' + key);
-    else localStorage.setItem('webClock.' + key, value);
+    if (value == null) localStorage.removeItem('clock.' + key);
+    else localStorage.setItem('clock.' + key, value);
   } catch { /* Storage can be disabled for local files. */ }
 }
 function readJsonPref(key, fallback = null) {
