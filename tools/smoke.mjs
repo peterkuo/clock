@@ -140,7 +140,7 @@ async function runBrowserSmoke() {
     if (persisted.headerOpacity > 0.5 || persisted.facesOpacity > 0.5) failures.push(`[persist] night mode did not dim header/faces: ${JSON.stringify(persisted)}`);
 
     // '?' shortcut opens Help; Share clipboard fallback copies ?face=led and shows non-shifting toast that auto-fades (~1.8s).
-    await p2.keyboard.press('Shift+/');
+    await p2.keyboard.press('?');
     const helpOpen = await p2.evaluate(() => document.getElementById('instructions')?.open);
     if (!helpOpen) failures.push('[flow] ? shortcut did not open Help');
     const beforeY = await p2.evaluate(() => document.getElementById('usage')?.getBoundingClientRect().top);
