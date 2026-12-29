@@ -1,5 +1,10 @@
 # webClock 接手紀錄
 
+## v023 · 九款鐘面與切換（定案追溯）
+
+沿用已驗預覽版號，經使用者核准發布。窄螢幕九款均分，保留 44px 高度和橫向操作。見 [知識庫第一層](KNOWLEDGE.md) 的 `keep-clock` 與 [驗收範圍](../tools/test-profile.json)。相關修改先對照原例、邊界和恢復步驟。裝置能力另驗，索引不代表實機通過。
+
+
 ## v022 · R114 儲存鍵遷移（基準 v021 `70d9643`）
 
 - **本輪重點（`v022`）**：`app.js` 儲存鍵前綴由 `webClock.*` 遷至 `clock.*`（同步更新 `tools/smoke.mjs` 斷言）；升版 `v022` 並重建 `offline.html`；`stability-lint` 達 0 error。`history/v*.html` 與 `tools/history.mjs` 既有封存前綴保留以通過 `tools/verify.mjs`。

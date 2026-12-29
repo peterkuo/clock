@@ -673,3 +673,5 @@ test('v021 review fixes: full night dimming, face-aware share URL, fullscreen gu
   assert.match(app, /showToast\(t\.warning\)/);
   assert.match(app, /secondsInput\.disabled\s*=\s*plain/);
 });
+
+import '../tests/constitution.test.mjs';

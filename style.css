@@ -164,12 +164,12 @@ header, #faces { transition:opacity .2s ease }
   :root { --thumb:clamp(25px,6.7vw,46px) }
   header { gap:0 } .version-meta { margin-inline-start:7px; font-size:11px }
   #faces { padding-inline:0; gap:0; margin-inline:calc(4px - var(--gap)) }
-  #faces button { min-width:var(--tap-min); max-width:none }
+  #faces button { min-width:0; max-width:none; min-height:var(--tap-min) }
+  #faces .sample { max-width:calc(100% - 10px) }
 }
 @media (max-width:373px) {
-  :root { --thumb:36px }
+  :root { --thumb:clamp(20px,6.7vw,25px) }
   main { padding-inline:8px }
-  #faces button { min-width:56px }
   header { padding:0 }
   header strong { font-size:16px }
   .version-meta { margin-inline-start:5px; font-size:10.5px }

@@ -7,3 +7,6 @@
 - 鐘面與縮圖由 faces.js 管理，翻頁鐘以 requestAnimationFrame 控制卡片角度與陰影，減少動態模式採短程平面翻折。時間由當下的 Date 換算。預覽前先依 origin/main 準備下一版 version.js，發布沿用該版。修改後執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`，用 `node tools/preview.mjs 4404` 預覽。離線成品 offline.html 要一起提交。按階段本機存檔。
 - 保留「？」歷史版本。依共用規範核對前次正式發布、固定單檔、版本隔離與排除清單。發布後驗證 history/index.json 及開啟和下載，勿將舊版各自登錄目錄。
 - 收到明確「存檔並發布」才依共用流程發布。已確認公開發布到 peterkuo/clock，由 main 根目錄提供 https://peterkuo.github.io/clock/ 。每次核對目的地、授權與 Pages 設定，乾淨的 main 使用 `node tools/publish.mjs`，不可跳過版本更新。另行等待 Pages 部署並核對線上版號及離線檔。
+
+
+維護「九款鐘面與切換」前、送驗與交付前，先讀 [知識庫第一層](docs/KNOWLEDGE.md) 的 `keep-clock` 及原決議。依 [驗收索引](tools/test-profile.json) 與前版獨立封存比對。缺件、衝突或改變真人取捨時，暫停相關自動改寫及放行，保留原始證據。 執行 `node --test tests/constitution.test.mjs`。指紋異動須核對前一份獨立封存與取代授權，不得為使測試通過而重建。
