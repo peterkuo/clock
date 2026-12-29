@@ -67,13 +67,14 @@ async function runBrowserSmoke() {
   const viewports = [
     { name: 'desktop', width: 1280, height: 800 },
     { name: 'mobile', width: 390, height: 844 },
+    { name: 'portrait', width: 375, height: 812 },
     { name: 'narrow', width: 320, height: 568 },
     { name: 'landscape', width: 844, height: 390 }
   ];
 
   try {
     for (const vp of viewports) {
-      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+      const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: vp.width <= 700 });
       const page = await context.newPage();
       page.on('console', msg => { if (msg.type() === 'error') failures.push(`[${vp.name}] console.error: ${msg.text()}`); });
       page.on('pageerror', err => failures.push(`[${vp.name}] pageerror: ${err.message}`));
@@ -85,19 +86,43 @@ async function runBrowserSmoke() {
           const r = b.getBoundingClientRect();
           return { id: b.id, w: Math.round(r.width), h: Math.round(r.height) };
         });
-        const thumbs = [...document.querySelectorAll('#faces button')].map(b => {
+        const picker = document.getElementById('faces');
+        const row = getComputedStyle(picker).flexDirection === 'row';
+        const thumbs = [...picker.querySelectorAll('button')].map(b => {
           const r = b.getBoundingClientRect();
-          return { w: Math.round(r.width), h: Math.round(r.height) };
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { w: r.width, h: r.height, x: r.left, right: r.right, top: r.top, reachable: hit?.closest('button') === b };
         });
-        return { overflow, buttons, thumbs, version: document.getElementById('version')?.textContent || '' };
+        return { overflow, buttons, thumbs, row, available: picker.clientWidth, content: picker.scrollWidth,
+          version: document.getElementById('version')?.textContent || '' };
       });
       if (layout.overflow) failures.push(`[${vp.name}] horizontal overflow detected`);
       if (!/^v\d{3,}$/.test(layout.version)) failures.push(`[${vp.name}] invalid version: ${layout.version}`);
       for (const b of layout.buttons) {
         if (b.w < 44 || b.h < 44) failures.push(`[${vp.name}] header button #${b.id} too small: ${b.w}x${b.h}`);
       }
-      for (const th of layout.thumbs) {
-        if (th.w < 44 || th.h < 44) failures.push(`[${vp.name}] face thumb too small: ${th.w}x${th.h}`);
+      // keep-clock: the nine portrait targets share one row, even on 320px screens.
+      const compact = layout.row && vp.width <= 700 && vp.height >= vp.width;
+      if (layout.thumbs.length !== 9) failures.push(`[${vp.name}] expected nine faces`);
+      if (compact && (layout.content > layout.available || layout.available < vp.width - 8)) {
+        failures.push(`[${vp.name}] face row clipped or inset too far`);
+      }
+      for (const [i, th] of layout.thumbs.entries()) {
+        const minWidth = compact ? Math.min(44, layout.available / 9) : 44;
+        if (th.w < minWidth - 0.05 || th.h < 44) failures.push(`[${vp.name}] face ${i} too small: ${th.w}x${th.h}`);
+        if (compact && (!th.reachable || th.x < 0 || th.right > vp.width + 0.05 ||
+            Math.abs(th.top - layout.thumbs[0].top) > 0.5 ||
+            (i && layout.thumbs[i - 1].right > th.x + 0.05))) {
+          failures.push(`[${vp.name}] face ${i} not individually reachable`);
+        }
+      }
+      if (compact) {
+        const faces = page.locator('#faces button');
+        for (let i = 0; i < layout.thumbs.length; i++) {
+          const button = faces.nth(i);
+          await button.tap({ timeout: 3000 });
+          if (await button.getAttribute('aria-pressed') !== 'true') failures.push(`[${vp.name}] tap missed face ${i}`);
+        }
       }
       await context.close();
     }
@@ -188,7 +213,7 @@ async function runBrowserSmoke() {
     console.error(`FAIL smoke (${failures.length} issues):\n` + failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS smoke: 4 viewports (1280x800, 390x844, 320x568, 844x390), >=44px targets, storage/R053/toast/shortcuts/file:// OK, 0 errors');
+  console.log('PASS smoke: 5 viewports (1280x800, 390x844, 375x812, 320x568, 844x390), 44px controls and nine tappable portrait faces, storage/R053/toast/shortcuts/file:// OK, 0 errors');
 }
 
 const urlFlag = process.argv.indexOf('--url');
